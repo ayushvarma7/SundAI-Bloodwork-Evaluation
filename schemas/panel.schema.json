@@ -132,6 +132,26 @@
         "fasting_insulin": {
           "$ref": "#/$defs/lab",
           "description": "uU/mL; context only"
+        },
+        "random_glucose": {
+          "$ref": "#/$defs/lab",
+          "description": "mg/dL non-fasting (mmol/L accepted); safety rule only"
+        },
+        "ast": {
+          "$ref": "#/$defs/lab",
+          "description": "U/L; FIB-4"
+        },
+        "alt": {
+          "$ref": "#/$defs/lab",
+          "description": "U/L; FIB-4"
+        },
+        "platelets": {
+          "$ref": "#/$defs/lab",
+          "description": "10^3/uL (10^9/L accepted); FIB-4"
+        },
+        "hemoglobin": {
+          "$ref": "#/$defs/lab",
+          "description": "g/dL (g/L accepted); A1c reliability"
         }
       }
     }

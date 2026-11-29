@@ -4,43 +4,136 @@
   "title": "Grade",
   "description": "Grader contracts. $defs/extraction is what the LLM must return (validated). The top-level object is the /grade response.",
   "type": "object",
-  "required": ["extracted", "items", "top_priority_match", "summary", "disclaimer"],
+  "required": [
+    "extracted",
+    "items",
+    "top_priority_match",
+    "summary",
+    "disclaimer"
+  ],
   "properties": {
-    "extracted": { "$ref": "#/$defs/extraction" },
+    "extracted": {
+      "$ref": "#/$defs/extraction"
+    },
     "items": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["status"],
+        "required": [
+          "status"
+        ],
         "properties": {
-          "status": { "enum": ["matched", "missed", "extra", "interval_mismatch"] },
-          "rule_id": { "type": ["string", "null"], "description": "null for extra items with no supporting rule" },
-          "action_type": { "type": ["string", "null"] },
-          "test": { "type": ["string", "null"] },
-          "reference_interval_days": { "type": ["integer", "null"] },
-          "clinician_interval_days": { "type": ["integer", "null"] },
-          "tolerance_days": { "type": ["integer", "null"] },
-          "source_text": { "type": ["string", "null"] },
-          "citation": { "type": ["object", "null"] },
-          "note": { "type": "string" }
+          "status": {
+            "enum": [
+              "matched",
+              "missed",
+              "extra",
+              "interval_mismatch"
+            ]
+          },
+          "rule_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "null for extra items with no supporting rule"
+          },
+          "action_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "test": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reference_interval_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "clinician_interval_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tolerance_days": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "citation": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
         }
       }
     },
-    "top_priority_match": { "type": "boolean" },
-    "reference_top_rule_ids": { "type": "array", "items": { "type": "string" } },
-    "clinician_first_rule_ids": { "type": "array", "items": { "type": "string" } },
-    "summary": {
-      "type": "object",
-      "required": ["matched", "missed", "extra", "interval_mismatch", "score"],
-      "properties": {
-        "matched": { "type": "integer" },
-        "missed": { "type": "integer" },
-        "extra": { "type": "integer" },
-        "interval_mismatch": { "type": "integer" },
-        "score": { "type": "number", "minimum": 0, "maximum": 1, "description": "matched / (matched + missed + interval_mismatch)" }
+    "top_priority_match": {
+      "type": "boolean"
+    },
+    "reference_top_rule_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
       }
     },
-    "disclaimer": { "type": "string" }
+    "clinician_first_rule_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "matched",
+        "missed",
+        "extra",
+        "interval_mismatch",
+        "score"
+      ],
+      "properties": {
+        "matched": {
+          "type": "integer"
+        },
+        "missed": {
+          "type": "integer"
+        },
+        "extra": {
+          "type": "integer"
+        },
+        "interval_mismatch": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "matched / (matched + missed + interval_mismatch)"
+        }
+      }
+    },
+    "disclaimer": {
+      "type": "string"
+    }
   },
   "$defs": {
     "action_type": {
@@ -61,29 +154,65 @@
         "statin_intensify",
         "bp_management",
         "tg_evaluation",
+        "liver_evaluation",
         "other"
       ]
     },
     "test": {
-      "enum": ["hba1c", "fasting_glucose", "uacr", "egfr", "kidney_panel", "lipid_panel", "triglycerides", "blood_pressure", null]
+      "enum": [
+        "hba1c",
+        "fasting_glucose",
+        "uacr",
+        "egfr",
+        "kidney_panel",
+        "lipid_panel",
+        "triglycerides",
+        "blood_pressure",
+        null
+      ]
     },
     "extraction": {
       "type": "object",
-      "required": ["actions"],
+      "required": [
+        "actions"
+      ],
       "additionalProperties": false,
       "properties": {
         "actions": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": ["order", "action_type", "test", "interval_days", "source_text"],
+            "required": [
+              "order",
+              "action_type",
+              "test",
+              "interval_days",
+              "source_text"
+            ],
             "additionalProperties": false,
             "properties": {
-              "order": { "type": "integer", "minimum": 1, "description": "Position in the clinician's plan" },
-              "action_type": { "$ref": "#/$defs/action_type" },
-              "test": { "$ref": "#/$defs/test" },
-              "interval_days": { "type": ["integer", "null"], "minimum": 0 },
-              "source_text": { "type": "string", "description": "Verbatim span from the plan" }
+              "order": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Position in the clinician's plan"
+              },
+              "action_type": {
+                "$ref": "#/$defs/action_type"
+              },
+              "test": {
+                "$ref": "#/$defs/test"
+              },
+              "interval_days": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "source_text": {
+                "type": "string",
+                "description": "Verbatim span from the plan"
+              }
             }
           }
         }

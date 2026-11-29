@@ -248,3 +248,41 @@ def test_fix5_6_wording():
     assert "past 12 months" in get_rule("DM_KIDNEY_ANNUAL").action_text_doctor
     assert "past 12 months" in get_rule("DM_LIPID_ANNUAL").action_text_doctor
     assert "repeat to confirm" in get_rule("DM_EGFR").action_text_doctor
+
+
+# ---------- catalog review additions (2026-11-29) ----------
+
+def test_fib4_computed():
+    env, _ = normalize(base(age=60, labs={"ast": 40, "alt": 25, "platelets": 200}))
+    assert env["fib4"] == pytest.approx(60 * 40 / (200 * 5), abs=0.01)  # 2.4
+    env, _ = normalize(base(labs={"ast": 40}))
+    assert env["fib4"] is None
+
+
+def test_fib4_rules():
+    liver = {"ast": 40, "alt": 25, "platelets": 200}  # age 60 -> 2.4
+    ids = rule_ids(dm(age=60, labs=liver))
+    assert "LIVER_FIB4_INDET" in ids and "LIVER_FIB4_HIGH" not in ids
+    ids = rule_ids(dm(age=60, labs={"ast": 60, "alt": 25, "platelets": 150}))  # 4.8
+    assert "LIVER_FIB4_HIGH" in ids
+    assert "LIVER_FIB4_INDET" in rule_ids(base(age=60, labs={"hba1c": 6.0, **liver}))  # prediabetes
+    assert not {"LIVER_FIB4_INDET", "LIVER_FIB4_HIGH"} & rule_ids(base(age=60, labs={"hba1c": 5.2, **liver}))  # normal glycemia
+    assert not {"LIVER_FIB4_INDET", "LIVER_FIB4_HIGH"} & rule_ids(dm(age=30, labs=liver))  # under 35
+
+
+def test_a1c_reliability_caveat():
+    assert "A1C_RELIABILITY" in rule_ids(dm(sex="F", labs={"hemoglobin": 10.5}))
+    assert "A1C_RELIABILITY" in rule_ids(dm(labs={"creatinine": 3.0}, age=60))  # eGFR < 30
+    assert "A1C_RELIABILITY" not in rule_ids(dm(labs={"hemoglobin": 14.5}))
+
+
+def test_random_glucose_safety():
+    r = plan(base(labs={"random_glucose": 320}))
+    assert r["actions"][0]["rule_ids"] == ["GLY_SAFETY"]
+    assert "GLY_SAFETY" not in rule_ids(base(labs={"random_glucose": 180}))
+
+
+def test_cystatin_wording():
+    from app.guideline.rules import get_rule
+    assert "cystatin C" in get_rule("DM_EGFR").action_text_doctor
+    assert "cystatin C" in get_rule("DM_EGFR_SEVERE").action_text_doctor

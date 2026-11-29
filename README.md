@@ -166,7 +166,7 @@ python scripts/build_nhanes_2017_2020.py --out ../SundAI-Bloodwork-Evaluation/da
 
 | Rule ID | Pathway | Trigger | Action | Priority | Retest | Source |
 |---|---|---|---|---|---|---|
-| `GLY_SAFETY` | any | A1c > 10% **or** FPG ≥ 300 | Prompt clinical contact | urgent | 0–7 d | Threshold adapted from ADA §9 (used there for starting insulin) |
+| `GLY_SAFETY` | any | A1c > 10% **or** glucose ≥ 300 (fasting or random) | Prompt clinical contact | urgent | 0–7 d | Threshold adapted from ADA §9 (used there for starting insulin) |
 | `DM_RANGE_BOTH` | A | A1c ≥ 6.5 **and** FPG ≥ 126 (same sample) | Two tests above threshold → schedule a visit to discuss evaluation | high | 14 d | ADA §2 |
 | `DM_RANGE_A1C` / `DM_RANGE_FPG` | A | Only one test available, ≥ threshold | Repeat the test to confirm | high | 14–28 d | ADA §2 |
 | `DM_DISCORDANT` | A | One test in diabetes range, the other below | Repeat the test that was above threshold | high | 14–28 d | ADA §2 |
@@ -187,6 +187,9 @@ python scripts/build_nhanes_2017_2020.py --out ../SundAI-Bloodwork-Evaluation/da
 | `DM_LIPID_ANNUAL` | B | LDL missing | Order a lipid panel (if not done in 12 months) | routine | 30 d | ADA §10 |
 | `DM_BP` | B | Mean BP ≥ 130/80 | Discuss BP management | moderate | 30 d | ADA §10 |
 | `TG_SEVERE` | any | TG ≥ 500 | Evaluate secondary causes; pancreatitis risk | high | 30 d | ADA §10; 2018 AHA/ACC |
+| `LIVER_FIB4_INDET` | any | Diabetes or prediabetes, age ≥ 35, FIB-4 1.3–2.67 | Discuss liver stiffness assessment (elastography / ELF) | moderate | 90 d | ADA §4; AASLD 2023 |
+| `LIVER_FIB4_HIGH` | any | Diabetes or prediabetes, age ≥ 35, FIB-4 > 2.67 | Discuss hepatology referral | high | 30 d | ADA §4; AASLD 2023 |
+| `A1C_RELIABILITY` | any | A1c present **and** (anemia **or** eGFR < 30) | A1c may mislead; consider glucose-based tests or fructosamine | routine | 30 d | ADA §2, §6 |
 | `METSYN` *(stretch)* | A | ≥ 3 of: waist, TG ≥ 150, low HDL, BP ≥ 130/85, FPG ≥ 100 | Flag metabolic syndrome cluster; lifestyle | moderate | 365 d | Harmonized criteria 2009 |
 
 **Notes for `rules/notes.md`:**

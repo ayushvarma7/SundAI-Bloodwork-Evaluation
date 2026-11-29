@@ -11,7 +11,8 @@ NHANES is a nationally representative survey of the US civilian, non-institution
 | `P_GLU` | fasting glucose `LBXGLU`, `WTSAFPRP` | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_GLU.htm |
 | `P_TRIGLY`, `P_HDL`, `P_TCHOL` | LDL, TG, HDL, total cholesterol | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_TRIGLY.htm |
 | `P_ALB_CR` | urine albumin/creatinine `URDACT` | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_ALB_CR.htm |
-| `P_BIOPRO` | serum creatinine `LBXSCR` (→ eGFR) | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_BIOPRO.htm |
+| `P_BIOPRO` | serum creatinine `LBXSCR` (→ eGFR), AST `LBXSASSI`, ALT `LBXSATSI`, non-fasting glucose `LBXSGL` | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_BIOPRO.htm |
+| `P_CBC` | hemoglobin `LBXHGB`, platelets `LBXPLTSI` (→ FIB-4, A1c reliability) | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_CBC.htm |
 | `P_BMX` | BMI, waist | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_BMX.htm |
 | `P_BPXO` | oscillometric BP, 3 readings | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_BPXO.htm |
 | `P_SMQ` | smoking (`SMQ020`, `SMQ040`) ✓ | https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_SMQ.htm |
@@ -38,6 +39,7 @@ NHANES is a nationally representative survey of the US civilian, non-institution
 | Harmonized metabolic syndrome criteria, Alberti 2009 (PMID 19805654) | https://doi.org/10.1161/CIRCULATIONAHA.109.192644 |
 | 2018 AHA/ACC Cholesterol Guideline | https://doi.org/10.1161/CIR.0000000000000625 |
 | CKD-EPI 2021 eGFR equation, Inker 2021 (PMID 34554658); LOINC 98979-8 | https://loinc.org/98979-8 |
+| AASLD 2023 Practice Guidance on fatty liver disease, Rinella 2023 (PMID 36727674); FIB-4 cut-offs 1.3 / 2.67 | https://doi.org/10.1097/HEP.0000000000000323 |
 
 ## Quality measures (how health systems use the same checks)
 

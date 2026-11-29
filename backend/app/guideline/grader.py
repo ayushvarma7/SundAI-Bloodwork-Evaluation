@@ -19,7 +19,7 @@ from .engine import DISCLAIMER, plan
 from .rules import REPO, load_rules
 
 MODEL = "claude-sonnet-5-5"
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 CACHE_PATH = Path(os.environ.get("GRADER_CACHE", REPO / "backend" / ".cache" / "extractions.json"))
 _lock = threading.Lock()
 
@@ -51,6 +51,7 @@ VOCAB_HELP = {
     "statin_intensify": "increase statin intensity or add lipid-lowering therapy",
     "bp_management": "address blood pressure: discuss, start, or adjust BP treatment, home BP monitoring",
     "tg_evaluation": "evaluate very high triglycerides / secondary causes",
+    "liver_evaluation": "assess fatty liver / liver fibrosis (FIB-4, elastography, ELF test) or refer to hepatology",
     "other": "any action that fits none of the above (e.g. continue current meds, eye exam, foot exam, vaccines)",
 }
 

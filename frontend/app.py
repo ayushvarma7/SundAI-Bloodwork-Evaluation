@@ -42,6 +42,8 @@ ZONES = {
     "dbp": ("Diastolic BP (mean)", "mmHg", 50, 110, [(50, 80, "at target"), (80, 110, "above target")]),
     "ldl": ("LDL-C", "mg/dL", 0, 220, [(0, 70, "low"), (70, 100, "borderline"), (100, 220, "high")]),
     "tg": ("Triglycerides", "mg/dL", 0, 700, [(0, 150, "normal"), (150, 500, "high"), (500, 700, "severe")]),
+    "fib4": ("FIB-4 (liver fibrosis score)", "index", 0, 5, [(0, 1.3, "low"), (1.3, 2.67, "borderline"), (2.67, 5, "high")]),
+    "hemoglobin": ("Hemoglobin", "g/dL", 6, 18, [(6, 12, "reduced"), (12, 18, "normal")]),
 }
 ZONE_COLOR = {"normal": "#d1fadf", "at target": "#d1fadf", "low": "#d1fadf", "prediabetes range": "#fef0c7",
               "borderline": "#fef0c7", "high": "#fef0c7", "elevated": "#fee4e2", "diabetes range": "#fee4e2",
@@ -93,7 +95,10 @@ def panel_editor(p: dict, pid: str) -> dict:
         p["bmi"] = st.number_input("BMI", 10.0, 80.0, float(p.get("bmi") or 25.0), 0.1)
         for k, lbl, step in [("hba1c", "HbA1c %", 0.1), ("fasting_glucose", "Fasting glucose mg/dL", 1.0),
                              ("uacr", "UACR mg/g", 1.0), ("creatinine", "Creatinine mg/dL", 0.05),
-                             ("ldl_c", "LDL mg/dL", 1.0), ("triglycerides", "TG mg/dL", 1.0)]:
+                             ("ldl_c", "LDL mg/dL", 1.0), ("triglycerides", "TG mg/dL", 1.0),
+                             ("random_glucose", "Random glucose mg/dL", 1.0), ("ast", "AST U/L", 1.0),
+                             ("alt", "ALT U/L", 1.0), ("platelets", "Platelets 10^3/uL", 1.0),
+                             ("hemoglobin", "Hemoglobin g/dL", 0.1)]:
             cur = labs.get(k)
             on = st.checkbox(f"Include {lbl}", cur is not None, key=f"on_{k}_{pid}")
             if on:

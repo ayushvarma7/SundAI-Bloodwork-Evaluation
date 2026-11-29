@@ -53,3 +53,14 @@ Rows with `team_judgment = true` in `rule_table.csv` rely on a choice we made, n
 | "If not done in the past 12 months" | `DM_KIDNEY_ANNUAL`, `DM_LIPID_ANNUAL` wording | A test missing from this panel may have been done elsewhere this year |
 
 `retest_days` for the three new rules (30 d) is team judgment. Still open: UACR ≥ 300 escalation, A1c reliability caveat (anemia, hemoglobin variants, eGFR < 30), overtreatment caveat for age ≥ 65 at A1c < 7%, METSYN BP-on-treatment and Asian waist cut-offs, evidence grades, `PRE_METFORMIN` FPG/A1c criteria.
+
+## Catalog review additions (2026-11-29, approved by Mayank; Bioinfo 1 to verify)
+
+| Change | Rule(s) / field | Why |
+|---|---|---|
+| FIB-4 liver fibrosis screening | new `LIVER_FIB4_INDET` (1.3–2.67), `LIVER_FIB4_HIGH` (> 2.67); labs `ast`, `alt`, `platelets` | ADA §4 / AASLD 2023: screen adults with type 2 diabetes or prediabetes with FIB-4. NHANES: 41% of adults with diagnosed diabetes have FIB-4 ≥ 1.3 |
+| A1c reliability caveat | new `A1C_RELIABILITY`; lab `hemoglobin` | Anemia (WHO Hb < 12 F / < 13 M) or eGFR < 30 can distort A1c. 14% of adults with diagnosed diabetes are anemic |
+| Random glucose in the safety net | `GLY_SAFETY`; lab `random_glucose` | ADA §9's ≥ 300 mg/dL threshold is not fasting-only |
+| Cystatin C to confirm eGFR | `DM_EGFR`, `DM_EGFR_SEVERE` wording | KDIGO: cystatin C when creatinine may mislead |
+
+FIB-4 is restricted to age ≥ 35 (poorly validated in younger adults); some guidance uses 2.0 instead of 1.3 above age 65, which we do not model. Intervals for the new rules are team judgment. The panel schema gained 5 optional labs (schema was frozen at 11:30; additive, nothing removed).

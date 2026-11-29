@@ -29,6 +29,7 @@ For every rule in `rules/rule_table.csv`, attach:
 | `papers.csv` | Same, one row per paper |
 | `rule_pmids.json` | `{rule_id: [pmid, ...]}` for the evidence linker |
 | `data_sources.md` | NHANES tables + codebooks, guideline links, quality measures |
+| `build_papers_md.py` | Rebuilds `PAPERS.md` and `rule_pmids.json` from `papers.csv` |
 
 ## Tasks
 

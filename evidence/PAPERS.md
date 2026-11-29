@@ -1,10 +1,10 @@
 # Papers behind each rule
 
-Every PMID below was checked against PubMed (NCBI E-utilities) on 2026-11-29: title, journal, year and DOI come from the PubMed record. `human_subjects` is taken from the record's MeSH tag **Humans**. Machine-readable versions: [`papers.csv`](papers.csv) (one row per paper) and [`rule_pmids.json`](rule_pmids.json) (rule_id → PMIDs, for the backend's evidence linker). Data sources are in [`data_sources.md`](data_sources.md).
+45 references; every PMID checked against PubMed (NCBI E-utilities): title, journal, year and DOI come from the PubMed record, and `human_subjects` from the MeSH tag **Humans** (43 human-subject studies). Machine-readable: [`papers.csv`](papers.csv) and [`rule_pmids.json`](rule_pmids.json) (rule_id → PMIDs). Data sources: [`data_sources.md`](data_sources.md). Rebuild this file with `python evidence/build_papers_md.py`.
 
-Papers support the *rationale* for a rule; the thresholds themselves come from the guideline (ADA Standards of Care 2026, USPSTF 2021, KDIGO 2022), cited in `rules/rule_table.csv`.
+Papers support the *rationale* for a rule; thresholds come from the guideline cited in `rules/rule_table.csv` (ADA Standards of Care 2026, USPSTF 2021, KDIGO 2022, AASLD 2023).
 
-## Safety: very high glucose / A1c
+## Safety: very high glucose / A1c (GLY_SAFETY)
 
 | Paper | Type | Humans | Key finding | Links |
 |---|---|---|---|---|
@@ -32,7 +32,7 @@ Papers support the *rationale* for a rule; the thresholds themselves come from t
 | Diabetes Prevention Program Research Group (2009). *10-year follow-up of diabetes incidence and weight loss in the Diabetes Prevention Program Outcomes Study*. Lancet | RCT follow-up (DPPOS) | yes | DPPOS 10-year: metformin effect persists | [PMID 19878986](https://pubmed.ncbi.nlm.nih.gov/19878986/) · [DOI](https://doi.org/10.1016/S0140-6736(09)61457-4) |
 | Aroda (2017). *Metformin for diabetes prevention: insights gained from the Diabetes Prevention Program/Diabetes Prevention Program Outcomes Study*. Diabetologia | RCT secondary analysis | yes | DPP/DPPOS analysis: metformin most effective with BMI>=35, higher FPG, prior GDM | [PMID 28770322](https://pubmed.ncbi.nlm.nih.gov/28770322/) · [DOI](https://doi.org/10.1007/s00125-017-4361-9) |
 
-## Screening eligibility and rescreening (NORMAL_RESCREEN, ADA vs USPSTF)
+## Screening eligibility, rescreening, ordering a first test (NORMAL_RESCREEN, SCREEN_ORDER)
 
 | Paper | Type | Humans | Key finding | Links |
 |---|---|---|---|---|
@@ -57,7 +57,14 @@ Papers support the *rationale* for a rule; the thresholds themselves come from t
 | Kirkman (2012). *Diabetes in older adults: a consensus report*. J Am Geriatr Soc | Consensus report | yes | ADA/AGS consensus: individualized A1c goals in older adults | [PMID 23106132](https://pubmed.ncbi.nlm.nih.gov/23106132/) · [DOI](https://doi.org/10.1111/jgs.12035) |
 | Lipska (2015). *Potential overtreatment of diabetes mellitus in older adults with tight glycemic control*. JAMA Intern Med | Cross-sectional (NHANES) | yes | NHANES: ~60% of older adults with complex health had A1c <7% (overtreatment) | [PMID 25581565](https://pubmed.ncbi.nlm.nih.gov/25581565/) · [DOI](https://doi.org/10.1001/jamainternmed.2014.7345) |
 
-## Kidney: UACR, eGFR, annual testing (DM_UACR, DM_EGFR, DM_KIDNEY_ANNUAL)
+## When A1c may mislead (A1C_RELIABILITY)
+
+| Paper | Type | Humans | Key finding | Links |
+|---|---|---|---|---|
+| English (2015). *The effect of anaemia and abnormalities of erythrocyte indices on HbA1c analysis: a systematic review*. Diabetologia | Systematic review | yes | Systematic review: iron-deficiency anemia raises HbA1c independent of glucose | [PMID 25994072](https://pubmed.ncbi.nlm.nih.gov/25994072/) · [DOI](https://doi.org/10.1007/s00125-015-3599-3) |
+| Radin (2014). *Pitfalls in hemoglobin A1c measurement: when results may be misleading*. J Gen Intern Med | Narrative review | yes | Review of conditions that make A1c misleading (anemia, hemoglobin variants, CKD) | [PMID 24002631](https://pubmed.ncbi.nlm.nih.gov/24002631/) · [DOI](https://doi.org/10.1007/s11606-013-2595-x) |
+
+## Kidney: UACR, eGFR, annual testing (DM_UACR, DM_EGFR, DM_EGFR_SEVERE, DM_KIDNEY_ANNUAL)
 
 | Paper | Type | Humans | Key finding | Links |
 |---|---|---|---|---|
@@ -65,7 +72,7 @@ Papers support the *rationale* for a rule; the thresholds themselves come from t
 | Fox (2012). *Associations of kidney disease measures with mortality and end-stage renal disease in individuals with and without diabetes: a meta-analysis*. Lancet | Meta-analysis | yes | CKD-PC meta-analysis: eGFR and albuminuria predict mortality/ESRD with and without diabetes | [PMID 23013602](https://pubmed.ncbi.nlm.nih.gov/23013602/) · [DOI](https://doi.org/10.1016/S0140-6736(12)61350-6) |
 | Perkovic (2019). *Canagliflozin and Renal Outcomes in Type 2 Diabetes and Nephropathy*. N Engl J Med | RCT | yes | CREDENCE RCT: kidney-protective therapy in diabetic albuminuric CKD | [PMID 30990260](https://pubmed.ncbi.nlm.nih.gov/30990260/) · [DOI](https://doi.org/10.1056/NEJMoa1811744) |
 
-## Lipids: statins (DM_STATIN_START, DM_STATIN_INTENSIFY, DM_LIPID_ANNUAL)
+## Lipids: statins (DM_STATIN_START, DM_STATIN_ASCVD, DM_STATIN_INTENSIFY, DM_LIPID_ANNUAL)
 
 | Paper | Type | Humans | Key finding | Links |
 |---|---|---|---|---|
@@ -86,6 +93,15 @@ Papers support the *rationale* for a rule; the thresholds themselves come from t
 |---|---|---|---|---|
 | Murphy (2013). *Hypertriglyceridemia and acute pancreatitis*. JAMA Intern Med | Cohort | yes | Cohort: pancreatitis risk rises with TG level | [PMID 23183821](https://pubmed.ncbi.nlm.nih.gov/23183821/) · [DOI](https://doi.org/10.1001/2013.jamainternmed.477) |
 | Pedersen (2016). *Nonfasting Mild-to-Moderate Hypertriglyceridemia and Risk of Acute Pancreatitis*. JAMA Intern Med | Prospective cohort | yes | Copenhagen cohort: graded pancreatitis risk with TG | [PMID 27820614](https://pubmed.ncbi.nlm.nih.gov/27820614/) · [DOI](https://doi.org/10.1001/jamainternmed.2016.6875) |
+
+## Liver fibrosis screening with FIB-4 (LIVER_FIB4_INDET, LIVER_FIB4_HIGH)
+
+| Paper | Type | Humans | Key finding | Links |
+|---|---|---|---|---|
+| Sterling (2006). *Development of a simple noninvasive index to predict significant fibrosis in patients with HIV/HCV coinfection*. Hepatology | Cohort (index derivation) | yes | Original FIB-4 index (age, AST, ALT, platelets) | [PMID 16729309](https://pubmed.ncbi.nlm.nih.gov/16729309/) · [DOI](https://doi.org/10.1002/hep.21178) |
+| Shah (2009). *Comparison of noninvasive markers of fibrosis in patients with nonalcoholic fatty liver disease*. Clin Gastroenterol Hepatol | Cohort (validation) | yes | FIB-4 <1.3 rules out and >2.67 rules in advanced fibrosis in fatty liver disease | [PMID 19523535](https://pubmed.ncbi.nlm.nih.gov/19523535/) · [DOI](https://doi.org/10.1016/j.cgh.2009.05.033) |
+| Rinella (2023). *AASLD Practice Guidance on the clinical assessment and management of nonalcoholic fatty liver disease*. Hepatology | Guideline / practice guidance | yes | AASLD 2023: FIB-4 first, then elastography/ELF; high-risk groups include type 2 diabetes | [PMID 36727674](https://pubmed.ncbi.nlm.nih.gov/36727674/) · [DOI](https://doi.org/10.1097/HEP.0000000000000323) |
+| Younossi (2019). *The global epidemiology of NAFLD and NASH in patients with type 2 diabetes: A systematic review and meta-analysis*. J Hepatol | Meta-analysis | yes | Meta-analysis: fatty liver disease in ~56% and advanced fibrosis in ~17% of people with type 2 diabetes | [PMID 31279902](https://pubmed.ncbi.nlm.nih.gov/31279902/) · [DOI](https://doi.org/10.1016/j.jhep.2019.06.021) |
 
 ## Metabolic syndrome (METSYN)
 

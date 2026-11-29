@@ -15,6 +15,11 @@ LABS: dict[str, tuple[str, str, dict[str, Any], tuple[float, float]]] = {
     "uacr": ("uacr", "mg/g", {"mg/mmol": 8.84}, (0.0, 30000.0)),
     "creatinine": ("creatinine", "mg/dL", {"umol/L": 1 / 88.4, "µmol/L": 1 / 88.4}, (0.1, 25.0)),
     "fasting_insulin": ("insulin", "uU/mL", {"µU/mL": 1.0, "mU/L": 1.0, "pmol/L": 1 / 6.0}, (0.5, 1000.0)),
+    "random_glucose": ("rpg", "mg/dL", {"mmol/L": 18.016}, (20.0, 2000.0)),
+    "ast": ("ast", "U/L", {"IU/L": 1.0}, (3.0, 5000.0)),
+    "alt": ("alt", "U/L", {"IU/L": 1.0}, (3.0, 5000.0)),
+    "platelets": ("platelets", "10^3/uL", {"10^9/L": 1.0, "K/uL": 1.0}, (5.0, 2000.0)),
+    "hemoglobin": ("hemoglobin", "g/dL", {"g/L": 0.1}, (3.0, 25.0)),
 }
 
 _UNIT_ALIASES = {"mg/dl": "mg/dL", "mmol/l": "mmol/L", "percent": "%", "mg/g creatinine": "mg/g",
@@ -120,5 +125,10 @@ def normalize(panel: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     hdl_cut = 40 if sex == "M" else 50
     env["waist_high"] = ge(env["waist"], waist_cut)
     env["hdl_low"] = lt(env["hdl"], hdl_cut)
+    # FIB-4 = age x AST / (platelets x sqrt(ALT))  (Sterling 2006)
+    ast, alt, plt = env["ast"], env["alt"], env["platelets"]
+    env["fib4"] = round(age * ast / (plt * alt ** 0.5), 2) if None not in (age, ast, alt, plt) and alt > 0 and plt > 0 else None
+    hb = env["hemoglobin"]
+    env["anemia"] = hb is not None and hb < (13.0 if sex == "M" else 12.0)  # WHO cut-offs
     env["pathway"] = "B" if env["has_diabetes"] else "A"
     return env, warnings

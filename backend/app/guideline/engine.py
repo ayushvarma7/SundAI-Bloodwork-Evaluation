@@ -84,6 +84,7 @@ def plan(panel: dict[str, Any]) -> dict[str, Any]:
 
     derived = {k: env[k] for k in (
         "hba1c", "fpg", "ldl", "hdl", "tg", "tc", "uacr", "creatinine", "egfr", "sbp", "dbp",
+        "rpg", "ast", "alt", "platelets", "hemoglobin", "fib4", "anemia",
         "prediabetes", "glycemia_normal", "risk_factor", "cv_risk_factor")}
     return {
         "patient_id": panel.get("patient_id"),

@@ -29,6 +29,10 @@
     "creatinine": 0.9,
     "ldl_c": 64,
     "hdl_c": 48,
-    "triglycerides": 168
+    "triglycerides": 168,
+    "ast": 28,
+    "alt": 30,
+    "platelets": 260,
+    "hemoglobin": 13.1
   }
 }
