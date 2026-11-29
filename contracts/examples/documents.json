@@ -1,0 +1,35 @@
+[
+  {
+    "doc_id": "PMC9870667",
+    "title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the American Diabetes Association (ADA) and Kidney Disease: Improving Global Outcomes (KDIGO)",
+    "source": "pmc",
+    "pmcid": "PMC9870667",
+    "year": 2022,
+    "journal": "Diabetes Care",
+    "pages": 14,
+    "n_chunks": 52,
+    "added_at": "2026-11-29T15:00:00Z"
+  },
+  {
+    "doc_id": "PMC4623946",
+    "title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+    "source": "pmc",
+    "pmcid": "PMC4623946",
+    "year": 2015,
+    "journal": "Lancet Diabetes Endocrinol",
+    "pages": 10,
+    "n_chunks": 38,
+    "added_at": "2026-11-29T15:00:00Z"
+  },
+  {
+    "doc_id": "PMC5560685",
+    "title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+    "source": "pmc",
+    "pmcid": "PMC5560685",
+    "year": 2017,
+    "journal": "PLoS One",
+    "pages": 11,
+    "n_chunks": 41,
+    "added_at": "2026-11-29T15:00:00Z"
+  }
+]

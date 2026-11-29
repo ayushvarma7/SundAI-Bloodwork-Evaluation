@@ -18,10 +18,10 @@ import streamlit as st
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "backend"))
-from app.engine import compare_screening, plan  # noqa: E402
-from app.grader import GraderError, grade  # noqa: E402
-from app.main import demo_patients  # noqa: E402
-from app.rules import get_rule  # noqa: E402
+from app.guideline.engine import compare_screening, plan  # noqa: E402
+from app.guideline.grader import GraderError, grade  # noqa: E402
+from app.guideline.api import demo_patients  # noqa: E402
+from app.guideline.rules import get_rule  # noqa: E402
 
 st.set_page_config(page_title="Bloodwork → Action", page_icon="🩸", layout="wide")
 

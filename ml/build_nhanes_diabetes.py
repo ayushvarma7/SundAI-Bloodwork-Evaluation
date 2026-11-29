@@ -23,7 +23,7 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "backend"))
-from app.normalizer import ckd_epi_2021  # noqa: E402
+from app.guideline.normalizer import ckd_epi_2021  # noqa: E402
 
 BASE = REPO / "data" / "processed" / "nhanes_dm.parquet"
 RAW = REPO / "data" / "raw" / "nhanes_extra"

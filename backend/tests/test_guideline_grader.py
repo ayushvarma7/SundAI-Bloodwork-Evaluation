@@ -5,9 +5,9 @@ import pytest
 from fastapi.testclient import TestClient
 from jsonschema import Draft202012Validator
 
-from app import grader
-from app.grader import GraderError, _api_schema, compare, grade, tolerance_days, validate_extraction
-from app.main import SCHEMAS, app, demo_patients
+from app.guideline import grader
+from app.guideline.grader import GraderError, _api_schema, compare, grade, tolerance_days, validate_extraction
+from app.guideline.api import SCHEMAS, app, demo_patients
 
 client = TestClient(app)
 PLANS = Path(__file__).resolve().parents[2] / "gold_set" / "clinician_plans"

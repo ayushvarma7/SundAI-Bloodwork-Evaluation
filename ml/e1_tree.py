@@ -25,9 +25,9 @@ from sklearn.tree import DecisionTreeClassifier, export_text, plot_tree  # noqa:
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "backend"))
-from app.normalizer import normalize  # noqa: E402
-from app.rules import load_screening_criteria  # noqa: E402
-from app.safe_expr import evaluate  # noqa: E402
+from app.guideline.normalizer import normalize  # noqa: E402
+from app.guideline.rules import load_screening_criteria  # noqa: E402
+from app.guideline.safe_expr import evaluate  # noqa: E402
 
 DATA = REPO / "data" / "nhanes_diabetes_2017_2020.csv"
 RES = REPO / "ml" / "results"

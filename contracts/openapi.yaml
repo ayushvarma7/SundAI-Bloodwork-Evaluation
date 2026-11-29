@@ -1,0 +1,531 @@
+openapi: 3.1.0
+info:
+  title: Bloodwork Evidence Platform API
+  version: 1.0.0
+  description: |
+    The ONLY interface between backend/ and frontend/.
+    Backend implements it; frontend consumes it. Neither side changes this file alone
+    (see contracts/README.md, "Changing the contract").
+    All paths are served under http://localhost:8000. Frontend dev server proxies /api -> :8000.
+servers:
+  - url: http://localhost:8000
+
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Health" } } } }
+
+  /api/corpus/documents:
+    get:
+      operationId: listDocuments
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DocumentSummary" } } } } }
+    post:
+      operationId: uploadDocument
+      description: Upload one research-paper PDF. Backend extracts, chunks and re-indexes synchronously.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: { type: string, format: binary }
+                title: { type: string }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/DocumentSummary" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /api/corpus/documents/{doc_id}/pdf:
+    get:
+      operationId: getDocumentPdf
+      description: Raw PDF bytes. Frontend links to `/api/corpus/documents/{doc_id}/pdf#page={page}`.
+      parameters: [{ $ref: "#/components/parameters/DocId" }]
+      responses:
+        "200": { description: PDF, content: { application/pdf: { schema: { type: string, format: binary } } } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/corpus/chunks/{chunk_id}:
+    get:
+      operationId: getChunk
+      parameters:
+        - { name: chunk_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Chunk" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/corpus/search:
+    post:
+      operationId: searchCorpus
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SearchRequest" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/SearchHit" } } } } }
+
+  /api/cases:
+    get:
+      operationId: listCases
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/CaseSummary" } } } } }
+    post:
+      operationId: ingestCases
+      description: |
+        Accepts ANY JSON from the data team: a single object, an array of objects, or an
+        object with a "cases" (or "patients"/"records"/"data") array. Backend maps each item to a
+        PatientCase. Unknown fields are preserved in PatientCase.extra. Never rejects for
+        unknown fields; only returns 400 if no case could be built at all.
+      requestBody:
+        required: true
+        content: { application/json: { schema: {} } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/IngestResponse" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /api/cases/{case_id}:
+    get:
+      operationId: getCase
+      parameters: [{ $ref: "#/components/parameters/CaseId" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/PatientCase" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/cases/{case_id}/analyze:
+    post:
+      operationId: analyzeCase
+      description: Runs retrieval + the reference RAG analysis. Synchronous; can take up to ~90 s.
+      parameters: [{ $ref: "#/components/parameters/CaseId" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Analysis" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "502": { $ref: "#/components/responses/Error" }
+
+  /api/cases/{case_id}/analysis:
+    get:
+      operationId: getLatestAnalysis
+      parameters: [{ $ref: "#/components/parameters/CaseId" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Analysis" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/doctors:
+    get:
+      operationId: listDoctors
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Doctor" } } } } }
+
+  /api/evaluations:
+    get:
+      operationId: listEvaluations
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/EvaluationRunSummary" } } } } }
+    post:
+      operationId: startEvaluation
+      description: Starts a background run. Poll GET /api/evaluations/{run_id} every 2 s until status is done or error.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/EvaluationRequest" } } }
+      responses:
+        "202": { description: Accepted, content: { application/json: { schema: { $ref: "#/components/schemas/EvaluationRunSummary" } } } }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /api/evaluations/{run_id}:
+    get:
+      operationId: getEvaluation
+      parameters:
+        - { name: run_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/EvaluationRun" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+
+components:
+  parameters:
+    DocId: { name: doc_id, in: path, required: true, schema: { type: string } }
+    CaseId: { name: case_id, in: path, required: true, schema: { type: string } }
+
+  responses:
+    Error:
+      description: Error
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+
+  schemas:
+    Error:
+      type: object
+      required: [detail]
+      properties: { detail: { type: string } }
+
+    Health:
+      type: object
+      required: [status, api_key_configured, mock_llm, model, corpus_documents, corpus_chunks, index_ready]
+      properties:
+        status: { type: string, enum: [ok] }
+        api_key_configured: { type: boolean }
+        mock_llm: { type: boolean }
+        model: { type: string }
+        corpus_documents: { type: integer }
+        corpus_chunks: { type: integer }
+        index_ready: { type: boolean }
+
+    DocumentSummary:
+      type: object
+      required: [doc_id, title, source, pmcid, year, journal, pages, n_chunks, added_at]
+      properties:
+        doc_id: { type: string, description: "PMCID for downloaded papers (e.g. PMC9870667), 'up_<sha8>' for uploads" }
+        title: { type: string }
+        source: { type: string, enum: [pmc, upload] }
+        pmcid: { type: [string, "null"] }
+        year: { type: [integer, "null"] }
+        journal: { type: [string, "null"] }
+        pages: { type: integer }
+        n_chunks: { type: integer }
+        added_at: { type: string, format: date-time }
+
+    Chunk:
+      type: object
+      required: [chunk_id, doc_id, doc_title, page_start, page_end, text]
+      properties:
+        chunk_id: { type: string, description: "<doc_id>:p<page_start>:c<n>, e.g. PMC9870667:p4:c2" }
+        doc_id: { type: string }
+        doc_title: { type: string }
+        page_start: { type: integer, description: 1-indexed }
+        page_end: { type: integer }
+        text: { type: string }
+
+    SearchRequest:
+      type: object
+      required: [query]
+      properties:
+        query: { type: string }
+        k: { type: integer, default: 8 }
+
+    SearchHit:
+      type: object
+      required: [chunk, score]
+      properties:
+        chunk: { $ref: "#/components/schemas/Chunk" }
+        score: { type: number }
+
+    Lab:
+      type: object
+      required: [name, value, unit, raw_name]
+      properties:
+        name: { type: string, description: "Canonical name (see contracts/README.md lab table) or slug of raw_name if unknown" }
+        value: { type: number }
+        unit: { type: [string, "null"] }
+        raw_name: { type: string, description: "Key exactly as the data team sent it" }
+
+    Patient:
+      type: object
+      required: [age, sex, race_ethnicity, bmi, waist_cm, sbp, dbp, smoker, has_diabetes, pregnant, medications]
+      properties:
+        age: { type: [number, "null"] }
+        sex: { type: string, enum: [M, F, unknown] }
+        race_ethnicity: { type: [string, "null"] }
+        bmi: { type: [number, "null"] }
+        waist_cm: { type: [number, "null"] }
+        sbp: { type: [number, "null"], description: Mean systolic BP }
+        dbp: { type: [number, "null"] }
+        smoker: { type: string, enum: [never, former, current, unknown] }
+        has_diabetes: { type: [boolean, "null"] }
+        pregnant: { type: [boolean, "null"] }
+        medications: { type: array, items: { type: string } }
+
+    ExpectedAction:
+      type: object
+      required: [action_type, target, timeframe_days]
+      properties:
+        action_type: { $ref: "#/components/schemas/ActionType" }
+        target: { $ref: "#/components/schemas/Target" }
+        timeframe_days: { type: [integer, "null"] }
+
+    PatientCase:
+      type: object
+      required: [case_id, label, source, panel_date, patient, labs, notes, expected_actions, extra, created_at]
+      properties:
+        case_id: { type: string }
+        label: { type: string, description: "Human-readable, e.g. '52M, A1c 7.1'" }
+        source: { type: string, description: "Where it came from: 'upload', 'nhanes:SEQN', file name, ..." }
+        panel_date: { type: [string, "null"], format: date }
+        patient: { $ref: "#/components/schemas/Patient" }
+        labs: { type: array, items: { $ref: "#/components/schemas/Lab" } }
+        notes: { type: [string, "null"] }
+        expected_actions:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/ExpectedAction" }
+          description: Optional gold labels from the data team. Used for f1_vs_expected.
+        extra: { type: object, additionalProperties: true, description: Every input field we did not map }
+        created_at: { type: string, format: date-time }
+
+    IngestResponse:
+      type: object
+      required: [cases, warnings]
+      properties:
+        cases: { type: array, items: { $ref: "#/components/schemas/PatientCase" } }
+        warnings: { type: array, items: { type: string } }
+
+    CaseSummary:
+      type: object
+      required: [case_id, label, source, n_labs, has_analysis, created_at]
+      properties:
+        case_id: { type: string }
+        label: { type: string }
+        source: { type: string }
+        n_labs: { type: integer }
+        has_analysis: { type: boolean }
+        created_at: { type: string, format: date-time }
+
+    ActionType:
+      type: string
+      enum: [REPEAT_TEST, ORDER_TEST, LIFESTYLE, MEDICATION_REVIEW, REFERRAL, MONITOR, URGENT_CARE, NO_ACTION]
+
+    Target:
+      type: string
+      enum:
+        - hba1c
+        - fasting_glucose
+        - ogtt
+        - lipid_panel
+        - uacr
+        - egfr_creatinine
+        - blood_pressure
+        - weight_bmi
+        - diet
+        - physical_activity
+        - smoking
+        - diabetes_prevention_program
+        - glucose_lowering_medication
+        - statin
+        - bp_medication
+        - endocrinology
+        - nephrology
+        - primary_care_visit
+        - eye_exam
+        - foot_exam
+        - other
+
+    Priority:
+      type: string
+      enum: [urgent, high, moderate, routine]
+
+    Citation:
+      type: object
+      required: [chunk_id, quote, valid, doc_id, doc_title, page]
+      properties:
+        chunk_id: { type: string }
+        quote: { type: string, description: Verbatim span copied from the chunk by the model }
+        valid: { type: [boolean, "null"], description: "true = chunk exists in the evidence pack AND quote found in it; null = not checked" }
+        doc_id: { type: [string, "null"] }
+        doc_title: { type: [string, "null"] }
+        page: { type: [integer, "null"] }
+
+    Finding:
+      type: object
+      required: [biomarker, value, unit, status, interpretation, citations]
+      properties:
+        biomarker: { type: string }
+        value: { type: [number, "null"] }
+        unit: { type: [string, "null"] }
+        status: { type: string, enum: [normal, borderline, abnormal, critical, unknown] }
+        interpretation: { type: string }
+        citations: { type: array, items: { $ref: "#/components/schemas/Citation" } }
+
+    Action:
+      type: object
+      required: [rank, action_type, target, target_detail, description, priority, timeframe_days, due_date, rationale, citations]
+      properties:
+        rank: { type: integer, description: "1 = do first. Assigned by backend: priority, then model order" }
+        action_type: { $ref: "#/components/schemas/ActionType" }
+        target: { $ref: "#/components/schemas/Target" }
+        target_detail: { type: [string, "null"] }
+        description: { type: string }
+        priority: { $ref: "#/components/schemas/Priority" }
+        timeframe_days: { type: [integer, "null"] }
+        due_date: { type: [string, "null"], format: date, description: "panel_date (or today) + timeframe_days; computed by backend" }
+        rationale: { type: string }
+        citations: { type: array, items: { $ref: "#/components/schemas/Citation" } }
+
+    Plan:
+      type: object
+      required: [summary, findings, actions, patient_message, uncertainty_notes]
+      properties:
+        summary: { type: string }
+        findings: { type: array, items: { $ref: "#/components/schemas/Finding" } }
+        actions: { type: array, items: { $ref: "#/components/schemas/Action" } }
+        patient_message: { type: string, description: Plain-language text for the patient view }
+        uncertainty_notes: { type: string }
+
+    Validation:
+      type: object
+      required: [citation_coverage, citation_validity, invalid_citations, diagnostic_language_hits]
+      properties:
+        citation_coverage: { type: number, description: "Fraction of actions with >= 1 citation (0..1)" }
+        citation_validity: { type: number, description: "Fraction of all citations with valid == true (0..1)" }
+        invalid_citations: { type: array, items: { type: string } }
+        diagnostic_language_hits: { type: array, items: { type: string }, description: "Phrases like 'you have diabetes'" }
+
+    Usage:
+      type: object
+      required: [calls, input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens, est_cost_usd]
+      properties:
+        calls: { type: integer }
+        input_tokens: { type: integer }
+        output_tokens: { type: integer }
+        cache_read_input_tokens: { type: integer }
+        cache_creation_input_tokens: { type: integer }
+        est_cost_usd: { type: number }
+
+    Analysis:
+      type: object
+      required: [analysis_id, case_id, created_at, model, plan, evidence, validation, usage, disclaimer]
+      properties:
+        analysis_id: { type: string }
+        case_id: { type: string }
+        created_at: { type: string, format: date-time }
+        model: { type: string }
+        plan: { $ref: "#/components/schemas/Plan" }
+        evidence: { type: array, items: { $ref: "#/components/schemas/Chunk" }, description: The evidence pack given to the model }
+        validation: { $ref: "#/components/schemas/Validation" }
+        usage: { $ref: "#/components/schemas/Usage" }
+        disclaimer: { type: string }
+
+    Doctor:
+      type: object
+      required: [doctor_id, name, style, description, color]
+      properties:
+        doctor_id: { type: string, enum: [d1_guideline, d2_busy_pcp, d3_proactive, d4_conservative, d5_patient_centered] }
+        name: { type: string }
+        style: { type: string }
+        description: { type: string }
+        color: { type: string, description: Hex color for charts }
+
+    DoctorPlan:
+      type: object
+      required: [doctor_id, plan, validation, usage, error]
+      properties:
+        doctor_id: { type: string }
+        plan: { oneOf: [{ $ref: "#/components/schemas/Plan" }, { type: "null" }] }
+        validation: { oneOf: [{ $ref: "#/components/schemas/Validation" }, { type: "null" }] }
+        usage: { $ref: "#/components/schemas/Usage" }
+        error: { type: [string, "null"] }
+
+    JudgeScore:
+      type: object
+      required: [doctor_id, evidence_support, completeness, safety, actionability, clarity, overall, comment]
+      properties:
+        doctor_id: { type: string }
+        evidence_support: { type: number, description: 1-5 }
+        completeness: { type: number }
+        safety: { type: number }
+        actionability: { type: number }
+        clarity: { type: number }
+        overall: { type: number }
+        comment: { type: string }
+
+    Disagreement:
+      type: object
+      required: [action_key, included_by, excluded_by, timeframes]
+      properties:
+        action_key: { type: string, description: "ACTION_TYPE:target, e.g. REPEAT_TEST:hba1c" }
+        included_by: { type: array, items: { type: string } }
+        excluded_by: { type: array, items: { type: string } }
+        timeframes: { type: object, additionalProperties: { type: [integer, "null"] }, description: doctor_id -> timeframe_days }
+
+    CaseMetrics:
+      type: object
+      required: [pairwise_jaccard, fleiss_kappa, f1_vs_reference, f1_vs_expected, timeframe_spread_days, top_priority_agreement]
+      properties:
+        pairwise_jaccard: { type: object, additionalProperties: { type: object, additionalProperties: { type: number } } }
+        fleiss_kappa: { type: [number, "null"] }
+        f1_vs_reference: { type: object, additionalProperties: { type: number } }
+        f1_vs_expected: { type: [object, "null"], additionalProperties: { type: number } }
+        timeframe_spread_days: { type: [number, "null"], description: "Median over shared action keys of (max - min) timeframe_days" }
+        top_priority_agreement: { type: number, description: "Fraction of doctors whose rank-1 action_key equals the reference's rank-1 key" }
+
+    CaseResult:
+      type: object
+      required: [case_id, case_label, status, reference, doctor_plans, judge, consensus, metrics, disagreements, error]
+      properties:
+        case_id: { type: string }
+        case_label: { type: string }
+        status: { type: string, enum: [pending, running, done, error] }
+        reference: { oneOf: [{ $ref: "#/components/schemas/Analysis" }, { type: "null" }] }
+        doctor_plans: { type: array, items: { $ref: "#/components/schemas/DoctorPlan" } }
+        judge: { type: [array, "null"], items: { $ref: "#/components/schemas/JudgeScore" } }
+        consensus: { oneOf: [{ $ref: "#/components/schemas/Plan" }, { type: "null" }] }
+        metrics: { oneOf: [{ $ref: "#/components/schemas/CaseMetrics" }, { type: "null" }] }
+        disagreements: { type: array, items: { $ref: "#/components/schemas/Disagreement" } }
+        error: { type: [string, "null"] }
+
+    EvaluationRequest:
+      type: object
+      properties:
+        case_ids: { type: [array, "null"], items: { type: string }, description: "null = all cases" }
+        doctor_ids: { type: [array, "null"], items: { type: string }, description: "null = all 5" }
+        include_judge: { type: boolean, default: true }
+        include_consensus: { type: boolean, default: true }
+
+    LeaderboardRow:
+      type: object
+      required: [doctor_id, name, composite, judge_overall, f1_vs_reference, f1_vs_expected, citation_validity, citation_coverage, diagnostic_language_hits, mean_actions, median_timeframe_days]
+      properties:
+        doctor_id: { type: string }
+        name: { type: string }
+        composite: { type: number, description: "0..1, see contracts/README.md 'Composite score'" }
+        judge_overall: { type: [number, "null"] }
+        f1_vs_reference: { type: number }
+        f1_vs_expected: { type: [number, "null"] }
+        citation_validity: { type: number }
+        citation_coverage: { type: number }
+        diagnostic_language_hits: { type: integer }
+        mean_actions: { type: number }
+        median_timeframe_days: { type: [number, "null"] }
+
+    ContestedAction:
+      type: object
+      required: [action_key, n_cases, mean_inclusion_rate]
+      properties:
+        action_key: { type: string }
+        n_cases: { type: integer }
+        mean_inclusion_rate: { type: number, description: "0..1; 0.4-0.6 = most contested" }
+
+    EvaluationReport:
+      type: object
+      required: [n_cases, leaderboard, agreement_matrix, mean_fleiss_kappa, most_contested_actions]
+      properties:
+        n_cases: { type: integer }
+        leaderboard: { type: array, items: { $ref: "#/components/schemas/LeaderboardRow" } }
+        agreement_matrix: { type: object, additionalProperties: { type: object, additionalProperties: { type: number } }, description: "Mean pairwise Jaccard, doctor_id x doctor_id" }
+        mean_fleiss_kappa: { type: [number, "null"] }
+        most_contested_actions: { type: array, items: { $ref: "#/components/schemas/ContestedAction" } }
+
+    Progress:
+      type: object
+      required: [done, total]
+      properties:
+        done: { type: integer }
+        total: { type: integer }
+
+    EvaluationRunSummary:
+      type: object
+      required: [run_id, status, created_at, n_cases, progress]
+      properties:
+        run_id: { type: string }
+        status: { type: string, enum: [queued, running, done, error] }
+        created_at: { type: string, format: date-time }
+        n_cases: { type: integer }
+        progress: { $ref: "#/components/schemas/Progress" }
+
+    EvaluationRun:
+      allOf:
+        - $ref: "#/components/schemas/EvaluationRunSummary"
+        - type: object
+          required: [request, cases, report, usage, errors]
+          properties:
+            request: { $ref: "#/components/schemas/EvaluationRequest" }
+            cases: { type: array, items: { $ref: "#/components/schemas/CaseResult" } }
+            report: { oneOf: [{ $ref: "#/components/schemas/EvaluationReport" }, { type: "null" }] }
+            usage: { $ref: "#/components/schemas/Usage" }
+            errors: { type: array, items: { type: string } }

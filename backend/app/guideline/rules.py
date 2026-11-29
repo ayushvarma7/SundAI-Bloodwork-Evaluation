@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .safe_expr import compile_expr
 
-REPO = Path(__file__).resolve().parents[2]
+REPO = Path(__file__).resolve().parents[3]
 RULES_DIR = Path(os.environ.get("RULES_DIR", REPO / "rules"))
 
 PRIORITIES = ("urgent", "high", "moderate", "routine")

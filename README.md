@@ -7,6 +7,16 @@
 
 ---
 
+## 0. Platform build (two developers, independent)
+
+| Who | Folder | Executes |
+|---|---|---|
+| Dev A | `backend/` (FastAPI, RAG over research-paper PDFs, 5-doctor evaluation) | [`backend/PLAN.md`](backend/PLAN.md) |
+| Dev B | `frontend/` (React dashboard) | [`frontend/PLAN.md`](frontend/PLAN.md) |
+| Both (frozen) | `contracts/` (OpenAPI + example JSON) | [`contracts/README.md`](contracts/README.md) |
+
+The data team hands over **any JSON**; `POST /api/cases` adapts it. **Run:** `cp .env.example .env` → paste `ANTHROPIC_API_KEY` → `make setup && make dev` → http://localhost:5173. Research-paper PDFs from the evidence teammate go in `backend/corpus/papers/` (git-ignored); the backend indexes them on start.
+
 ## 1. Problem
 
 Track 2 asks for:
@@ -319,6 +329,7 @@ cd frontend && npm install && npm run dev
 ```
 .
 ├── README.md            ← this plan
+├── contracts/           frozen API contract between backend and frontend (openapi.yaml + examples)
 ├── schemas/             shared contracts (panel, plan, grade, rule table)
 ├── rules/               Bioinfo 1: rule_table.csv, notes.md, guideline sources
 ├── evidence/            Bioinfo 2: PubMed / Europe PMC / Consensus cache

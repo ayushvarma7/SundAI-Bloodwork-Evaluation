@@ -1,0 +1,18 @@
+[
+  {
+    "case_id": "demo-a",
+    "label": "Patient A (52M, undiagnosed)",
+    "source": "upload",
+    "n_labs": 6,
+    "has_analysis": true,
+    "created_at": "2026-11-29T15:00:00Z"
+  },
+  {
+    "case_id": "nhanes-93711",
+    "label": "61F, A1c 8.4",
+    "source": "nhanes:93711",
+    "n_labs": 4,
+    "has_analysis": false,
+    "created_at": "2026-11-29T15:00:00Z"
+  }
+]

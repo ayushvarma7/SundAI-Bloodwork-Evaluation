@@ -23,3 +23,6 @@ dist/
 # grader extraction cache
 backend/.cache/
 data/*.csv
+# platform runtime data
+backend/storage/
+backend/corpus/papers/*.pdf

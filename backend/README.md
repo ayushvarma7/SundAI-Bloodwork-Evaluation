@@ -1,34 +1,21 @@
-# backend/: Normalizer, rule engine, planner, API
+# backend/: FastAPI + RAG + doctor-panel evaluation
 
-**Owner:** CS 1 · **Suggested stack:** Python 3.11, FastAPI, pydantic
+**Owner:** Dev A · **Build instructions:** [`PLAN.md`](PLAN.md), executed top to bottom · **Interface:** [`../contracts/openapi.yaml`](../contracts/openapi.yaml)
 
-## Components
+What it does:
+1. Indexes the research-paper PDFs in `corpus/papers/` (from the evidence teammate; metadata in `corpus/manifest.json`) with BM25.
+2. Accepts any patient JSON from the data team and normalizes it into `PatientCase`.
+3. **RAG analysis:** retrieves evidence for the patient's labs, then Claude writes a ranked, dated follow-up plan where every action cites a verbatim quote from a paper.
+4. **Doctor panel:** five prompt-defined doctor styles (`prompts/doctors/`) write plans from the same evidence. A blinded judge scores them, an adjudicator writes a consensus plan, and agreement metrics quantify how much "doctors" disagree.
 
-| Module | Responsibility |
-|---|---|
-| `app/normalize.py` | Validate the `Panel`; convert units (glucose mmol/L × 18.016 → mg/dL); compute `egfr` (CKD-EPI 2021, race-free), `sbp_mean`/`dbp_mean`, optional `homa_ir`; pick the pathway A or B from `has_diabetes`; drop FPG rules if `fasting = false`; refuse pregnant or under-18 patients with a clear out-of-scope message |
-| `app/rules.py` | Load `rules/rule_table.csv`; evaluate single-marker rules; dedicated functions for the composite rules (`DM_RANGE_BOTH`, `DM_DISCORDANT`, `METSYN`) |
-| `app/screening.py` | ADA vs USPSTF screening-eligibility verdicts for `/compare` |
-| `app/planner.py` | Findings → ranked, dated actions (README §7); merge duplicate retests, keeping the earliest date |
-| `app/evidence.py` | Serve `evidence/cache/evidence.json` |
-| `app/tree.py` | Wrap `ml/predict.py` → risk + decision path |
-| `app/main.py` | Routes |
-| `tests/` | Each threshold at, just below, and just above its cut-off; unit conversion; composite rules |
+Run it from the repo root: `make setup && make dev`. Without an API key it runs in mock mode.
 
-## API
+## Status (2026-11-29)
 
+B0–B10 implemented on branch `backend/main`. `uv run pytest -q` → 30 passed (mock mode, offline).
+
+```bash
+cd backend
+uv run python -m app.corpus.build_index          # after adding PDFs to corpus/papers/
+uv run uvicorn app.main:app --reload --port 8000 # API docs at /docs
 ```
-POST /analyze             Panel → Plan
-GET  /rules               list
-GET  /rules/{rule_id}     rule + evidence
-GET  /patients/demo       demo panels (demo/patients/)
-GET  /compare/{patient}   {ada: {eligible, reasons[]}, uspstf: {eligible, reasons[]}, tree: {risk, path}}
-GET  /health
-```
-
-## Tasks
-
-- [ ] **(by 1:00)** `/analyze` returns findings from the CSV (single-marker rules).
-- [ ] **(by 2:30)** Composite rules, planner, evidence endpoint, CORS.
-- [ ] **(by 4:30)** `/compare`, tree integration, all gold cases run.
-- [ ] Stretch: `POST /grade`, which scores an external plan (clinician or LLM) against the engine's plan.

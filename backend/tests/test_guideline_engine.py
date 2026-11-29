@@ -4,11 +4,11 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from app.engine import plan
-from app.main import app, demo_patients
-from app.normalizer import ckd_epi_2021, normalize
-from app.rules import load_rules
-from app.safe_expr import ExprError, evaluate
+from app.guideline.engine import plan
+from app.guideline.api import app, demo_patients
+from app.guideline.normalizer import ckd_epi_2021, normalize
+from app.guideline.rules import load_rules
+from app.guideline.safe_expr import ExprError, evaluate
 
 client = TestClient(app)
 PTS = demo_patients()
@@ -199,7 +199,7 @@ def test_api_endpoints():
 def test_plan_matches_schema():
     import json
     from jsonschema import Draft202012Validator
-    from app.main import SCHEMAS
+    from app.guideline.api import SCHEMAS
     v = Draft202012Validator(json.loads((SCHEMAS / "plan.schema.json").read_text()))
     for p in PTS.values():
         v.validate(plan(p))

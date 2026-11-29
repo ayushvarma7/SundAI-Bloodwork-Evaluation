@@ -1,0 +1,8 @@
+{
+  "case_ids": [
+    "demo-a"
+  ],
+  "doctor_ids": null,
+  "include_judge": true,
+  "include_consensus": true
+}

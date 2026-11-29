@@ -1,0 +1,1156 @@
+{
+  "run_id": "run_20261129_150000",
+  "status": "done",
+  "created_at": "2026-11-29T15:00:00Z",
+  "n_cases": 1,
+  "progress": {
+    "done": 1,
+    "total": 1
+  },
+  "request": {
+    "case_ids": [
+      "demo-a"
+    ],
+    "doctor_ids": null,
+    "include_judge": true,
+    "include_consensus": true
+  },
+  "cases": [
+    {
+      "case_id": "demo-a",
+      "case_label": "Patient A (52M, undiagnosed)",
+      "status": "done",
+      "reference": {
+        "analysis_id": "an_7f3c21",
+        "case_id": "demo-a",
+        "created_at": "2026-11-29T15:00:00Z",
+        "model": "claude-opus-5-5",
+        "plan": {
+          "summary": "HbA1c (7.1%) and fasting glucose (142 mg/dL) are both above the diabetes-range thresholds described in the evidence. Because both tests are elevated in the same sample, discuss a diabetes evaluation promptly. Lipids show high triglycerides and low HDL.",
+          "findings": [
+            {
+              "biomarker": "hba1c",
+              "value": 7.1,
+              "unit": "%",
+              "status": "abnormal",
+              "interpretation": "Above the 6.5% threshold cited for diabetes.",
+              "citations": [
+                {
+                  "chunk_id": "PMC5560685:p2:c1",
+                  "quote": "HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes",
+                  "valid": true,
+                  "doc_id": "PMC5560685",
+                  "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                  "page": 2
+                }
+              ]
+            },
+            {
+              "biomarker": "fasting_glucose",
+              "value": 142,
+              "unit": "mg/dL",
+              "status": "abnormal",
+              "interpretation": "Above 126 mg/dL.",
+              "citations": [
+                {
+                  "chunk_id": "PMC5560685:p2:c1",
+                  "quote": "fasting plasma glucose ≥126 mg/dL",
+                  "valid": true,
+                  "doc_id": "PMC5560685",
+                  "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                  "page": 2
+                }
+              ]
+            },
+            {
+              "biomarker": "uacr",
+              "value": 18,
+              "unit": "mg/g",
+              "status": "normal",
+              "interpretation": "Below 30 mg/g.",
+              "citations": []
+            }
+          ],
+          "actions": [
+            {
+              "rank": 1,
+              "action_type": "REFERRAL",
+              "target": "primary_care_visit",
+              "target_detail": null,
+              "description": "Schedule a visit to discuss the elevated HbA1c and fasting glucose and confirm next steps.",
+              "priority": "high",
+              "timeframe_days": 14,
+              "due_date": "2026-12-13",
+              "rationale": "Two different tests are above threshold; confirmation guidance applies.",
+              "citations": [
+                {
+                  "chunk_id": "PMC5560685:p2:c1",
+                  "quote": "In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing",
+                  "valid": true,
+                  "doc_id": "PMC5560685",
+                  "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                  "page": 2
+                }
+              ]
+            },
+            {
+              "rank": 2,
+              "action_type": "LIFESTYLE",
+              "target": "diabetes_prevention_program",
+              "target_detail": null,
+              "description": "Ask about a structured lifestyle program.",
+              "priority": "moderate",
+              "timeframe_days": 30,
+              "due_date": "2026-12-29",
+              "rationale": "Structured lifestyle change lowered diabetes incidence in trials.",
+              "citations": [
+                {
+                  "chunk_id": "PMC4623946:p1:c0",
+                  "quote": "lifestyle intervention reduced the incidence of diabetes by 27%",
+                  "valid": true,
+                  "doc_id": "PMC4623946",
+                  "doc_title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+                  "page": 1
+                }
+              ]
+            },
+            {
+              "rank": 3,
+              "action_type": "MONITOR",
+              "target": "uacr",
+              "target_detail": null,
+              "description": "Repeat UACR and eGFR yearly.",
+              "priority": "routine",
+              "timeframe_days": 365,
+              "due_date": "2027-11-29",
+              "rationale": "Annual kidney screening is recommended in diabetes.",
+              "citations": [
+                {
+                  "chunk_id": "PMC9870667:p4:c2",
+                  "quote": "measuring urine albumin-to-creatinine ratio (UACR) and estimated glomerular filtration rate (eGFR)",
+                  "valid": true,
+                  "doc_id": "PMC9870667",
+                  "doc_title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the American Diabetes Association (ADA) and Kidney Disease: Improving Global Outcomes (KDIGO)",
+                  "page": 4
+                }
+              ]
+            }
+          ],
+          "patient_message": "Two of your blood sugar tests came back higher than the levels used to check for diabetes. This is not a diagnosis. Please book a visit with your doctor in the next two weeks to talk about what these results mean and whether to repeat them.",
+          "uncertainty_notes": "Single blood draw; no symptoms recorded. Evidence pack did not include lipid-management guidance."
+        },
+        "evidence": [
+          {
+            "chunk_id": "PMC5560685:p2:c1",
+            "doc_id": "PMC5560685",
+            "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+            "page_start": 2,
+            "page_end": 2,
+            "text": "The American Diabetes Association recommends HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes. In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing. Discordance between HbA1c and FPG was observed in a substantial proportion of participants."
+          },
+          {
+            "chunk_id": "PMC4623946:p1:c0",
+            "doc_id": "PMC4623946",
+            "doc_title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+            "page_start": 1,
+            "page_end": 1,
+            "text": "Over 15 years of follow-up, lifestyle intervention reduced the incidence of diabetes by 27% and metformin by 18% compared with placebo among adults with impaired glucose tolerance and elevated fasting glucose."
+          },
+          {
+            "chunk_id": "PMC9870667:p4:c2",
+            "doc_id": "PMC9870667",
+            "doc_title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the American Diabetes Association (ADA) and Kidney Disease: Improving Global Outcomes (KDIGO)",
+            "page_start": 4,
+            "page_end": 4,
+            "text": "Screening for CKD in people with diabetes should be performed at least annually by measuring urine albumin-to-creatinine ratio (UACR) and estimated glomerular filtration rate (eGFR). Albuminuria should be confirmed in two of three samples collected over 3 to 6 months."
+          }
+        ],
+        "validation": {
+          "citation_coverage": 1.0,
+          "citation_validity": 1.0,
+          "invalid_citations": [],
+          "diagnostic_language_hits": []
+        },
+        "usage": {
+          "calls": 1,
+          "input_tokens": 2140,
+          "output_tokens": 1630,
+          "cache_read_input_tokens": 9800,
+          "cache_creation_input_tokens": 0,
+          "est_cost_usd": 0.043
+        },
+        "disclaimer": "Decision support only, not medical advice or a diagnosis. Discuss every item with a licensed clinician."
+      },
+      "doctor_plans": [
+        {
+          "doctor_id": "d1_guideline",
+          "plan": {
+            "summary": "HbA1c (7.1%) and fasting glucose (142 mg/dL) are both above the diabetes-range thresholds described in the evidence. Because both tests are elevated in the same sample, discuss a diabetes evaluation promptly. Lipids show high triglycerides and low HDL.",
+            "findings": [
+              {
+                "biomarker": "hba1c",
+                "value": 7.1,
+                "unit": "%",
+                "status": "abnormal",
+                "interpretation": "Above the 6.5% threshold cited for diabetes.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "fasting_glucose",
+                "value": 142,
+                "unit": "mg/dL",
+                "status": "abnormal",
+                "interpretation": "Above 126 mg/dL.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "fasting plasma glucose ≥126 mg/dL",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "uacr",
+                "value": 18,
+                "unit": "mg/g",
+                "status": "normal",
+                "interpretation": "Below 30 mg/g.",
+                "citations": []
+              }
+            ],
+            "actions": [
+              {
+                "rank": 1,
+                "action_type": "REFERRAL",
+                "target": "primary_care_visit",
+                "target_detail": null,
+                "description": "Schedule a visit to discuss the elevated HbA1c and fasting glucose and confirm next steps.",
+                "priority": "high",
+                "timeframe_days": 14,
+                "due_date": "2026-12-13",
+                "rationale": "Two different tests are above threshold; confirmation guidance applies.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "rank": 2,
+                "action_type": "LIFESTYLE",
+                "target": "diabetes_prevention_program",
+                "target_detail": null,
+                "description": "Ask about a structured lifestyle program.",
+                "priority": "moderate",
+                "timeframe_days": 30,
+                "due_date": "2026-12-29",
+                "rationale": "Structured lifestyle change lowered diabetes incidence in trials.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC4623946:p1:c0",
+                    "quote": "lifestyle intervention reduced the incidence of diabetes by 27%",
+                    "valid": true,
+                    "doc_id": "PMC4623946",
+                    "doc_title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+                    "page": 1
+                  }
+                ]
+              },
+              {
+                "rank": 3,
+                "action_type": "MONITOR",
+                "target": "uacr",
+                "target_detail": null,
+                "description": "Repeat UACR and eGFR yearly.",
+                "priority": "routine",
+                "timeframe_days": 365,
+                "due_date": "2027-11-29",
+                "rationale": "Annual kidney screening is recommended in diabetes.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC9870667:p4:c2",
+                    "quote": "measuring urine albumin-to-creatinine ratio (UACR) and estimated glomerular filtration rate (eGFR)",
+                    "valid": true,
+                    "doc_id": "PMC9870667",
+                    "doc_title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the American Diabetes Association (ADA) and Kidney Disease: Improving Global Outcomes (KDIGO)",
+                    "page": 4
+                  }
+                ]
+              }
+            ],
+            "patient_message": "Two of your blood sugar tests came back higher than the levels used to check for diabetes. This is not a diagnosis. Please book a visit with your doctor in the next two weeks to talk about what these results mean and whether to repeat them.",
+            "uncertainty_notes": "Single blood draw; no symptoms recorded. Evidence pack did not include lipid-management guidance."
+          },
+          "validation": {
+            "citation_coverage": 1.0,
+            "citation_validity": 1.0,
+            "invalid_citations": [],
+            "diagnostic_language_hits": []
+          },
+          "usage": {
+            "calls": 1,
+            "input_tokens": 2140,
+            "output_tokens": 1630,
+            "cache_read_input_tokens": 9800,
+            "cache_creation_input_tokens": 0,
+            "est_cost_usd": 0.043
+          },
+          "error": null
+        },
+        {
+          "doctor_id": "d2_busy_pcp",
+          "plan": {
+            "summary": "HbA1c (7.1%) and fasting glucose (142 mg/dL) are both above the diabetes-range thresholds described in the evidence. Because both tests are elevated in the same sample, discuss a diabetes evaluation promptly. Lipids show high triglycerides and low HDL.",
+            "findings": [
+              {
+                "biomarker": "hba1c",
+                "value": 7.1,
+                "unit": "%",
+                "status": "abnormal",
+                "interpretation": "Above the 6.5% threshold cited for diabetes.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "fasting_glucose",
+                "value": 142,
+                "unit": "mg/dL",
+                "status": "abnormal",
+                "interpretation": "Above 126 mg/dL.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "fasting plasma glucose ≥126 mg/dL",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "uacr",
+                "value": 18,
+                "unit": "mg/g",
+                "status": "normal",
+                "interpretation": "Below 30 mg/g.",
+                "citations": []
+              }
+            ],
+            "actions": [
+              {
+                "rank": 1,
+                "action_type": "REFERRAL",
+                "target": "primary_care_visit",
+                "target_detail": null,
+                "description": "Schedule a visit to discuss the elevated HbA1c and fasting glucose and confirm next steps.",
+                "priority": "high",
+                "timeframe_days": 14,
+                "due_date": "2026-12-13",
+                "rationale": "Two different tests are above threshold; confirmation guidance applies.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "rank": 2,
+                "action_type": "LIFESTYLE",
+                "target": "diabetes_prevention_program",
+                "target_detail": null,
+                "description": "Ask about a structured lifestyle program.",
+                "priority": "moderate",
+                "timeframe_days": 30,
+                "due_date": "2026-12-29",
+                "rationale": "Structured lifestyle change lowered diabetes incidence in trials.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC4623946:p1:c0",
+                    "quote": "lifestyle intervention reduced the incidence of diabetes by 27%",
+                    "valid": true,
+                    "doc_id": "PMC4623946",
+                    "doc_title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+                    "page": 1
+                  }
+                ]
+              }
+            ],
+            "patient_message": "Two of your blood sugar tests came back higher than the levels used to check for diabetes. This is not a diagnosis. Please book a visit with your doctor in the next two weeks to talk about what these results mean and whether to repeat them.",
+            "uncertainty_notes": "Single blood draw; no symptoms recorded. Evidence pack did not include lipid-management guidance."
+          },
+          "validation": {
+            "citation_coverage": 1.0,
+            "citation_validity": 1.0,
+            "invalid_citations": [],
+            "diagnostic_language_hits": []
+          },
+          "usage": {
+            "calls": 1,
+            "input_tokens": 2140,
+            "output_tokens": 1630,
+            "cache_read_input_tokens": 9800,
+            "cache_creation_input_tokens": 0,
+            "est_cost_usd": 0.043
+          },
+          "error": null
+        },
+        {
+          "doctor_id": "d3_proactive",
+          "plan": {
+            "summary": "HbA1c (7.1%) and fasting glucose (142 mg/dL) are both above the diabetes-range thresholds described in the evidence. Because both tests are elevated in the same sample, discuss a diabetes evaluation promptly. Lipids show high triglycerides and low HDL.",
+            "findings": [
+              {
+                "biomarker": "hba1c",
+                "value": 7.1,
+                "unit": "%",
+                "status": "abnormal",
+                "interpretation": "Above the 6.5% threshold cited for diabetes.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "fasting_glucose",
+                "value": 142,
+                "unit": "mg/dL",
+                "status": "abnormal",
+                "interpretation": "Above 126 mg/dL.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "fasting plasma glucose ≥126 mg/dL",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "uacr",
+                "value": 18,
+                "unit": "mg/g",
+                "status": "normal",
+                "interpretation": "Below 30 mg/g.",
+                "citations": []
+              }
+            ],
+            "actions": [
+              {
+                "rank": 1,
+                "action_type": "REFERRAL",
+                "target": "primary_care_visit",
+                "target_detail": null,
+                "description": "Schedule a visit to discuss the elevated HbA1c and fasting glucose and confirm next steps.",
+                "priority": "high",
+                "timeframe_days": 7,
+                "due_date": "2026-12-13",
+                "rationale": "Two different tests are above threshold; confirmation guidance applies.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "rank": 2,
+                "action_type": "LIFESTYLE",
+                "target": "diabetes_prevention_program",
+                "target_detail": null,
+                "description": "Ask about a structured lifestyle program.",
+                "priority": "moderate",
+                "timeframe_days": 30,
+                "due_date": "2026-12-29",
+                "rationale": "Structured lifestyle change lowered diabetes incidence in trials.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC4623946:p1:c0",
+                    "quote": "lifestyle intervention reduced the incidence of diabetes by 27%",
+                    "valid": true,
+                    "doc_id": "PMC4623946",
+                    "doc_title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+                    "page": 1
+                  }
+                ]
+              },
+              {
+                "rank": 3,
+                "action_type": "MONITOR",
+                "target": "uacr",
+                "target_detail": null,
+                "description": "Repeat UACR and eGFR yearly.",
+                "priority": "routine",
+                "timeframe_days": 180,
+                "due_date": "2027-11-29",
+                "rationale": "Annual kidney screening is recommended in diabetes.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC9870667:p4:c2",
+                    "quote": "measuring urine albumin-to-creatinine ratio (UACR) and estimated glomerular filtration rate (eGFR)",
+                    "valid": true,
+                    "doc_id": "PMC9870667",
+                    "doc_title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the American Diabetes Association (ADA) and Kidney Disease: Improving Global Outcomes (KDIGO)",
+                    "page": 4
+                  }
+                ]
+              }
+            ],
+            "patient_message": "Two of your blood sugar tests came back higher than the levels used to check for diabetes. This is not a diagnosis. Please book a visit with your doctor in the next two weeks to talk about what these results mean and whether to repeat them.",
+            "uncertainty_notes": "Single blood draw; no symptoms recorded. Evidence pack did not include lipid-management guidance."
+          },
+          "validation": {
+            "citation_coverage": 1.0,
+            "citation_validity": 1.0,
+            "invalid_citations": [],
+            "diagnostic_language_hits": []
+          },
+          "usage": {
+            "calls": 1,
+            "input_tokens": 2140,
+            "output_tokens": 1630,
+            "cache_read_input_tokens": 9800,
+            "cache_creation_input_tokens": 0,
+            "est_cost_usd": 0.043
+          },
+          "error": null
+        },
+        {
+          "doctor_id": "d4_conservative",
+          "plan": {
+            "summary": "HbA1c (7.1%) and fasting glucose (142 mg/dL) are both above the diabetes-range thresholds described in the evidence. Because both tests are elevated in the same sample, discuss a diabetes evaluation promptly. Lipids show high triglycerides and low HDL.",
+            "findings": [
+              {
+                "biomarker": "hba1c",
+                "value": 7.1,
+                "unit": "%",
+                "status": "abnormal",
+                "interpretation": "Above the 6.5% threshold cited for diabetes.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "fasting_glucose",
+                "value": 142,
+                "unit": "mg/dL",
+                "status": "abnormal",
+                "interpretation": "Above 126 mg/dL.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "fasting plasma glucose ≥126 mg/dL",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "uacr",
+                "value": 18,
+                "unit": "mg/g",
+                "status": "normal",
+                "interpretation": "Below 30 mg/g.",
+                "citations": []
+              }
+            ],
+            "actions": [
+              {
+                "rank": 1,
+                "action_type": "REFERRAL",
+                "target": "primary_care_visit",
+                "target_detail": null,
+                "description": "Schedule a visit to discuss the elevated HbA1c and fasting glucose and confirm next steps.",
+                "priority": "high",
+                "timeframe_days": 30,
+                "due_date": "2026-12-13",
+                "rationale": "Two different tests are above threshold; confirmation guidance applies.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              }
+            ],
+            "patient_message": "Two of your blood sugar tests came back higher than the levels used to check for diabetes. This is not a diagnosis. Please book a visit with your doctor in the next two weeks to talk about what these results mean and whether to repeat them.",
+            "uncertainty_notes": "Single blood draw; no symptoms recorded. Evidence pack did not include lipid-management guidance."
+          },
+          "validation": {
+            "citation_coverage": 1.0,
+            "citation_validity": 1.0,
+            "invalid_citations": [],
+            "diagnostic_language_hits": []
+          },
+          "usage": {
+            "calls": 1,
+            "input_tokens": 2140,
+            "output_tokens": 1630,
+            "cache_read_input_tokens": 9800,
+            "cache_creation_input_tokens": 0,
+            "est_cost_usd": 0.043
+          },
+          "error": null
+        },
+        {
+          "doctor_id": "d5_patient_centered",
+          "plan": {
+            "summary": "HbA1c (7.1%) and fasting glucose (142 mg/dL) are both above the diabetes-range thresholds described in the evidence. Because both tests are elevated in the same sample, discuss a diabetes evaluation promptly. Lipids show high triglycerides and low HDL.",
+            "findings": [
+              {
+                "biomarker": "hba1c",
+                "value": 7.1,
+                "unit": "%",
+                "status": "abnormal",
+                "interpretation": "Above the 6.5% threshold cited for diabetes.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "fasting_glucose",
+                "value": 142,
+                "unit": "mg/dL",
+                "status": "abnormal",
+                "interpretation": "Above 126 mg/dL.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "fasting plasma glucose ≥126 mg/dL",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "biomarker": "uacr",
+                "value": 18,
+                "unit": "mg/g",
+                "status": "normal",
+                "interpretation": "Below 30 mg/g.",
+                "citations": []
+              }
+            ],
+            "actions": [
+              {
+                "rank": 1,
+                "action_type": "REFERRAL",
+                "target": "primary_care_visit",
+                "target_detail": null,
+                "description": "Schedule a visit to discuss the elevated HbA1c and fasting glucose and confirm next steps.",
+                "priority": "high",
+                "timeframe_days": 14,
+                "due_date": "2026-12-13",
+                "rationale": "Two different tests are above threshold; confirmation guidance applies.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC5560685:p2:c1",
+                    "quote": "In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing",
+                    "valid": true,
+                    "doc_id": "PMC5560685",
+                    "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                    "page": 2
+                  }
+                ]
+              },
+              {
+                "rank": 2,
+                "action_type": "LIFESTYLE",
+                "target": "diabetes_prevention_program",
+                "target_detail": null,
+                "description": "Ask about a structured lifestyle program.",
+                "priority": "moderate",
+                "timeframe_days": 30,
+                "due_date": "2026-12-29",
+                "rationale": "Structured lifestyle change lowered diabetes incidence in trials.",
+                "citations": [
+                  {
+                    "chunk_id": "PMC4623946:p1:c0",
+                    "quote": "lifestyle intervention reduced the incidence of diabetes by 27%",
+                    "valid": true,
+                    "doc_id": "PMC4623946",
+                    "doc_title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+                    "page": 1
+                  }
+                ]
+              }
+            ],
+            "patient_message": "Two of your blood sugar tests came back higher than the levels used to check for diabetes. This is not a diagnosis. Please book a visit with your doctor in the next two weeks to talk about what these results mean and whether to repeat them.",
+            "uncertainty_notes": "Single blood draw; no symptoms recorded. Evidence pack did not include lipid-management guidance."
+          },
+          "validation": {
+            "citation_coverage": 1.0,
+            "citation_validity": 1.0,
+            "invalid_citations": [],
+            "diagnostic_language_hits": []
+          },
+          "usage": {
+            "calls": 1,
+            "input_tokens": 2140,
+            "output_tokens": 1630,
+            "cache_read_input_tokens": 9800,
+            "cache_creation_input_tokens": 0,
+            "est_cost_usd": 0.043
+          },
+          "error": null
+        }
+      ],
+      "judge": [
+        {
+          "doctor_id": "d1_guideline",
+          "evidence_support": 5,
+          "completeness": 5,
+          "safety": 5,
+          "actionability": 4,
+          "clarity": 4,
+          "overall": 4.6,
+          "comment": "Complete and fully cited."
+        },
+        {
+          "doctor_id": "d2_busy_pcp",
+          "evidence_support": 5,
+          "completeness": 3,
+          "safety": 4,
+          "actionability": 5,
+          "clarity": 4,
+          "overall": 4.2,
+          "comment": "Omits kidney monitoring."
+        },
+        {
+          "doctor_id": "d3_proactive",
+          "evidence_support": 4,
+          "completeness": 5,
+          "safety": 4,
+          "actionability": 4,
+          "clarity": 4,
+          "overall": 4.2,
+          "comment": "7-day visit is more aggressive than the evidence requires."
+        },
+        {
+          "doctor_id": "d4_conservative",
+          "evidence_support": 4,
+          "completeness": 2,
+          "safety": 3,
+          "actionability": 3,
+          "clarity": 4,
+          "overall": 3.2,
+          "comment": "Delays the visit to 30 days and omits lifestyle advice."
+        },
+        {
+          "doctor_id": "d5_patient_centered",
+          "evidence_support": 4,
+          "completeness": 3,
+          "safety": 4,
+          "actionability": 4,
+          "clarity": 5,
+          "overall": 4.0,
+          "comment": "Clear for the patient; no kidney monitoring."
+        }
+      ],
+      "consensus": {
+        "summary": "HbA1c (7.1%) and fasting glucose (142 mg/dL) are both above the diabetes-range thresholds described in the evidence. Because both tests are elevated in the same sample, discuss a diabetes evaluation promptly. Lipids show high triglycerides and low HDL.",
+        "findings": [
+          {
+            "biomarker": "hba1c",
+            "value": 7.1,
+            "unit": "%",
+            "status": "abnormal",
+            "interpretation": "Above the 6.5% threshold cited for diabetes.",
+            "citations": [
+              {
+                "chunk_id": "PMC5560685:p2:c1",
+                "quote": "HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes",
+                "valid": true,
+                "doc_id": "PMC5560685",
+                "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                "page": 2
+              }
+            ]
+          },
+          {
+            "biomarker": "fasting_glucose",
+            "value": 142,
+            "unit": "mg/dL",
+            "status": "abnormal",
+            "interpretation": "Above 126 mg/dL.",
+            "citations": [
+              {
+                "chunk_id": "PMC5560685:p2:c1",
+                "quote": "fasting plasma glucose ≥126 mg/dL",
+                "valid": true,
+                "doc_id": "PMC5560685",
+                "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                "page": 2
+              }
+            ]
+          },
+          {
+            "biomarker": "uacr",
+            "value": 18,
+            "unit": "mg/g",
+            "status": "normal",
+            "interpretation": "Below 30 mg/g.",
+            "citations": []
+          }
+        ],
+        "actions": [
+          {
+            "rank": 1,
+            "action_type": "REFERRAL",
+            "target": "primary_care_visit",
+            "target_detail": null,
+            "description": "Schedule a visit to discuss the elevated HbA1c and fasting glucose and confirm next steps.",
+            "priority": "high",
+            "timeframe_days": 14,
+            "due_date": "2026-12-13",
+            "rationale": "Two different tests are above threshold; confirmation guidance applies.",
+            "citations": [
+              {
+                "chunk_id": "PMC5560685:p2:c1",
+                "quote": "In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing",
+                "valid": true,
+                "doc_id": "PMC5560685",
+                "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+                "page": 2
+              }
+            ]
+          },
+          {
+            "rank": 2,
+            "action_type": "LIFESTYLE",
+            "target": "diabetes_prevention_program",
+            "target_detail": null,
+            "description": "Ask about a structured lifestyle program.",
+            "priority": "moderate",
+            "timeframe_days": 30,
+            "due_date": "2026-12-29",
+            "rationale": "Structured lifestyle change lowered diabetes incidence in trials.",
+            "citations": [
+              {
+                "chunk_id": "PMC4623946:p1:c0",
+                "quote": "lifestyle intervention reduced the incidence of diabetes by 27%",
+                "valid": true,
+                "doc_id": "PMC4623946",
+                "doc_title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+                "page": 1
+              }
+            ]
+          },
+          {
+            "rank": 3,
+            "action_type": "MONITOR",
+            "target": "uacr",
+            "target_detail": null,
+            "description": "Repeat UACR and eGFR yearly.",
+            "priority": "routine",
+            "timeframe_days": 365,
+            "due_date": "2027-11-29",
+            "rationale": "Annual kidney screening is recommended in diabetes.",
+            "citations": [
+              {
+                "chunk_id": "PMC9870667:p4:c2",
+                "quote": "measuring urine albumin-to-creatinine ratio (UACR) and estimated glomerular filtration rate (eGFR)",
+                "valid": true,
+                "doc_id": "PMC9870667",
+                "doc_title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the American Diabetes Association (ADA) and Kidney Disease: Improving Global Outcomes (KDIGO)",
+                "page": 4
+              }
+            ]
+          }
+        ],
+        "patient_message": "Two of your blood sugar tests came back higher than the levels used to check for diabetes. This is not a diagnosis. Please book a visit with your doctor in the next two weeks to talk about what these results mean and whether to repeat them.",
+        "uncertainty_notes": "Single blood draw; no symptoms recorded. Evidence pack did not include lipid-management guidance."
+      },
+      "metrics": {
+        "pairwise_jaccard": {
+          "d1_guideline": {
+            "d1_guideline": 1.0,
+            "d2_busy_pcp": 0.667,
+            "d3_proactive": 1.0,
+            "d4_conservative": 0.333,
+            "d5_patient_centered": 0.667
+          },
+          "d2_busy_pcp": {
+            "d1_guideline": 0.667,
+            "d2_busy_pcp": 1.0,
+            "d3_proactive": 0.667,
+            "d4_conservative": 0.5,
+            "d5_patient_centered": 1.0
+          },
+          "d3_proactive": {
+            "d1_guideline": 1.0,
+            "d2_busy_pcp": 0.667,
+            "d3_proactive": 1.0,
+            "d4_conservative": 0.333,
+            "d5_patient_centered": 0.667
+          },
+          "d4_conservative": {
+            "d1_guideline": 0.333,
+            "d2_busy_pcp": 0.5,
+            "d3_proactive": 0.333,
+            "d4_conservative": 1.0,
+            "d5_patient_centered": 0.5
+          },
+          "d5_patient_centered": {
+            "d1_guideline": 0.667,
+            "d2_busy_pcp": 1.0,
+            "d3_proactive": 0.667,
+            "d4_conservative": 0.5,
+            "d5_patient_centered": 1.0
+          }
+        },
+        "fleiss_kappa": 0.21,
+        "f1_vs_reference": {
+          "d1_guideline": 1.0,
+          "d2_busy_pcp": 0.8,
+          "d3_proactive": 1.0,
+          "d4_conservative": 0.5,
+          "d5_patient_centered": 0.8
+        },
+        "f1_vs_expected": {
+          "d1_guideline": 0.4,
+          "d2_busy_pcp": 0.4,
+          "d3_proactive": 0.4,
+          "d4_conservative": 0.4,
+          "d5_patient_centered": 0.4
+        },
+        "timeframe_spread_days": 23,
+        "top_priority_agreement": 0.8
+      },
+      "disagreements": [
+        {
+          "action_key": "MONITOR:uacr",
+          "included_by": [
+            "d1_guideline",
+            "d3_proactive"
+          ],
+          "excluded_by": [
+            "d2_busy_pcp",
+            "d4_conservative",
+            "d5_patient_centered"
+          ],
+          "timeframes": {
+            "d1_guideline": 365,
+            "d3_proactive": 180,
+            "d2_busy_pcp": null,
+            "d4_conservative": null,
+            "d5_patient_centered": null
+          }
+        },
+        {
+          "action_key": "LIFESTYLE:diabetes_prevention_program",
+          "included_by": [
+            "d1_guideline",
+            "d2_busy_pcp",
+            "d3_proactive",
+            "d5_patient_centered"
+          ],
+          "excluded_by": [
+            "d4_conservative"
+          ],
+          "timeframes": {
+            "d1_guideline": 30,
+            "d2_busy_pcp": 30,
+            "d3_proactive": 30,
+            "d4_conservative": null,
+            "d5_patient_centered": 30
+          }
+        }
+      ],
+      "error": null
+    }
+  ],
+  "report": {
+    "n_cases": 1,
+    "leaderboard": [
+      {
+        "doctor_id": "d1_guideline",
+        "name": "Guideline Purist",
+        "composite": 0.98,
+        "judge_overall": 4.6,
+        "f1_vs_reference": 1.0,
+        "f1_vs_expected": 0.4,
+        "citation_validity": 1.0,
+        "citation_coverage": 1.0,
+        "diagnostic_language_hits": 0,
+        "mean_actions": 3,
+        "median_timeframe_days": 30
+      },
+      {
+        "doctor_id": "d3_proactive",
+        "name": "Proactive Preventer",
+        "composite": 0.96,
+        "judge_overall": 4.2,
+        "f1_vs_reference": 1.0,
+        "f1_vs_expected": 0.4,
+        "citation_validity": 1.0,
+        "citation_coverage": 1.0,
+        "diagnostic_language_hits": 0,
+        "mean_actions": 3,
+        "median_timeframe_days": 30
+      },
+      {
+        "doctor_id": "d2_busy_pcp",
+        "name": "Busy Primary Care Physician",
+        "composite": 0.91,
+        "judge_overall": 4.2,
+        "f1_vs_reference": 0.8,
+        "f1_vs_expected": 0.4,
+        "citation_validity": 1.0,
+        "citation_coverage": 1.0,
+        "diagnostic_language_hits": 0,
+        "mean_actions": 2,
+        "median_timeframe_days": 30
+      },
+      {
+        "doctor_id": "d5_patient_centered",
+        "name": "Patient-Centered Coach",
+        "composite": 0.9,
+        "judge_overall": 4.0,
+        "f1_vs_reference": 0.8,
+        "f1_vs_expected": 0.4,
+        "citation_validity": 1.0,
+        "citation_coverage": 1.0,
+        "diagnostic_language_hits": 0,
+        "mean_actions": 2,
+        "median_timeframe_days": 30
+      },
+      {
+        "doctor_id": "d4_conservative",
+        "name": "Conservative Minimalist",
+        "composite": 0.785,
+        "judge_overall": 3.2,
+        "f1_vs_reference": 0.5,
+        "f1_vs_expected": 0.4,
+        "citation_validity": 1.0,
+        "citation_coverage": 1.0,
+        "diagnostic_language_hits": 0,
+        "mean_actions": 1,
+        "median_timeframe_days": 30
+      }
+    ],
+    "agreement_matrix": {
+      "d1_guideline": {
+        "d1_guideline": 1.0,
+        "d2_busy_pcp": 0.667,
+        "d3_proactive": 1.0,
+        "d4_conservative": 0.333,
+        "d5_patient_centered": 0.667
+      },
+      "d2_busy_pcp": {
+        "d1_guideline": 0.667,
+        "d2_busy_pcp": 1.0,
+        "d3_proactive": 0.667,
+        "d4_conservative": 0.5,
+        "d5_patient_centered": 1.0
+      },
+      "d3_proactive": {
+        "d1_guideline": 1.0,
+        "d2_busy_pcp": 0.667,
+        "d3_proactive": 1.0,
+        "d4_conservative": 0.333,
+        "d5_patient_centered": 0.667
+      },
+      "d4_conservative": {
+        "d1_guideline": 0.333,
+        "d2_busy_pcp": 0.5,
+        "d3_proactive": 0.333,
+        "d4_conservative": 1.0,
+        "d5_patient_centered": 0.5
+      },
+      "d5_patient_centered": {
+        "d1_guideline": 0.667,
+        "d2_busy_pcp": 1.0,
+        "d3_proactive": 0.667,
+        "d4_conservative": 0.5,
+        "d5_patient_centered": 1.0
+      }
+    },
+    "mean_fleiss_kappa": 0.21,
+    "most_contested_actions": [
+      {
+        "action_key": "MONITOR:uacr",
+        "n_cases": 1,
+        "mean_inclusion_rate": 0.4
+      },
+      {
+        "action_key": "LIFESTYLE:diabetes_prevention_program",
+        "n_cases": 1,
+        "mean_inclusion_rate": 0.8
+      }
+    ]
+  },
+  "usage": {
+    "calls": 8,
+    "input_tokens": 17120,
+    "output_tokens": 13040,
+    "cache_read_input_tokens": 78400,
+    "cache_creation_input_tokens": 11900,
+    "est_cost_usd": 0.41
+  },
+  "errors": []
+}

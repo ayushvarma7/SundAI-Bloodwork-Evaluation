@@ -1,33 +1,30 @@
-# frontend/: Doctor + patient views
+# frontend/: React dashboard
 
-**Owner:** CS 2 · **Suggested stack:** React + Vite + Tailwind (fallback: Streamlit)
+**Owner:** Dev B · **Build instructions:** [`PLAN.md`](PLAN.md), executed top to bottom · **Interface:** [`../contracts/openapi.yaml`](../contracts/openapi.yaml)
 
-## Screens
+Screens: Home · Cases (upload any JSON) · Case detail (doctor view / patient view / evidence with click-through to the PDF page) · Evidence Library · Doctor Panel (5 doctor styles, leaderboard, agreement heatmap, per-case comparison).
 
-1. **Patient picker:** demo patients A/B/C, or paste a panel.
-2. **Doctor view**
-   - A value table: A1c, FPG, lipids, UACR, eGFR, BP, each with its threshold and a status chip
-   - A pathway badge: *Screening* or *Known diabetes*
-   - The ranked action list with due dates, priority, rule ID, and evidence grade
-   - A click on a finding opens a drawer with the guideline section and link, plus the papers (title, year, study type, PubMed link)
-   - The **Guidelines compared** panel: ADA vs USPSTF screening verdicts with reasons, plus the tree's risk score and decision path
-3. **Patient view**
-   - A "not a diagnosis" banner that is always visible
-   - A plain-language summary, "questions to ask your doctor," and a retest timeline
-4. **Results page:** E2 headline number, E3 advice-variation chart, E1 comparison table, E4 gold-set score.
+Develop against mocks (`VITE_USE_MOCKS=true`, the default in `.env.development`), which serve `contracts/examples/*.json`. Switch to the real backend at checkpoint C1.
+Run it from the repo root: `make dev` → http://localhost:5173
 
-## Tasks
+## Commands
 
-- [ ] **(by 1:00)** Skeleton on `src/mock/plan.json` (matching `schemas/plan.schema.json`).
-- [ ] **(by 2:30)** Both views plus the evidence drawer working on mock data.
-- [ ] **(by 4:30)** Live backend; Guidelines-compared panel.
-- [ ] **(by 6:00)** Polish, check readability on the projector, fall back to mock data if the API is down.
+| Command | What it does |
+|---|---|
+| `npm install` | Install dependencies (first time) |
+| `npm run dev` | Start the dev server on http://localhost:5173 (proxies `/api` to `localhost:8000`) |
+| `npm run build` | Typecheck + production build (must pass with zero TS errors before every commit) |
+| `npm run gen:types` | Regenerate `src/api/schema.d.ts` from `../contracts/openapi.yaml` |
 
-## Streamlit demo (current)
+**Mock mode:** `.env.development` sets `VITE_USE_MOCKS=true`, so the app serves `contracts/examples/*.json` with a 300 ms delay and shows a "MOCK DATA" badge. Set it to `false` to talk to the real backend.
+
+TypeScript is pinned to 5.9 because `openapi-typescript` does not yet support TypeScript 7.
+
+## Streamlit demo (rule engine + grader)
 
 ```bash
 source .venv/bin/activate   # repo root venv with backend deps + streamlit
 streamlit run frontend/app.py   # http://localhost:8501
 ```
 
-Tabs: **Doctor** (values vs threshold zones, ranked cited actions with trigger/values/papers, ADA vs USPSTF), **Patient** (plain language, retest calendar, questions to ask), **Grader** (Patient C's two clinician plans side by side, per-item marks; paste any plan when `ANTHROPIC_API_KEY` is set), **Results** (E1–E3 headline numbers and charts). It imports the backend package directly, so no server is needed.
+Tabs: **Doctor** (values vs threshold zones, ranked cited actions with trigger/values/papers, ADA vs USPSTF), **Patient** (plain language, retest calendar, questions to ask), **Grader** (Patient C's two clinician plans side by side, per-item marks; paste any plan when `ANTHROPIC_API_KEY` is set), **Results** (E1–E3 headline numbers and charts). It imports `backend/app/guideline` directly, so no server is needed.

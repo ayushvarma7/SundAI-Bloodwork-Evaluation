@@ -1,0 +1,16 @@
+# app/guideline: deterministic rule engine + grader
+
+Lives beside the platform backend (`app/main.py`, RAG + doctor panel) without touching it.
+
+| File | What it does |
+|---|---|
+| `rules.py` | Loads `rules/rule_table.csv`, `rules/action_vocab.csv`, `rules/screening_criteria.csv` |
+| `safe_expr.py` | Whitelisted `ast` evaluator for `trigger_expr` (never `eval`) |
+| `normalizer.py` | Units, BP means, CKD-EPI 2021 eGFR, composite flags, pathway A/B |
+| `engine.py` | Fires rules, ranks (priority → evidence grade → exceedance), dates, merges → plan; ADA vs USPSTF |
+| `grader.py` | Claude extracts a clinician plan into a fixed vocabulary (schema-validated, cached); pure-Python comparison |
+| `api.py` | Standalone FastAPI app: `POST /analyze`, `POST /grade`, `GET /rules`, `/rules/{id}`, `/patients/demo`, `/compare/{patient}`, `/health` |
+
+Run its API on its own port: `cd backend && uv run uvicorn app.guideline.api:app --port 8100`
+Used directly by the Streamlit demo (`frontend/app.py`) and `ml/` (eGFR, screening criteria).
+Tests: `backend/tests/test_guideline_*.py` (run with the rest: `cd backend && uv run pytest`).
