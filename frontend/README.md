@@ -22,3 +22,12 @@
 - [ ] **(by 2:30)** Both views plus the evidence drawer working on mock data.
 - [ ] **(by 4:30)** Live backend; Guidelines-compared panel.
 - [ ] **(by 6:00)** Polish, check readability on the projector, fall back to mock data if the API is down.
+
+## Streamlit demo (current)
+
+```bash
+source .venv/bin/activate   # repo root venv with backend deps + streamlit
+streamlit run frontend/app.py   # http://localhost:8501
+```
+
+Tabs: **Doctor** (values vs threshold zones, ranked cited actions with trigger/values/papers, ADA vs USPSTF), **Patient** (plain language, retest calendar, questions to ask), **Grader** (Patient C's two clinician plans side by side, per-item marks; paste any plan when `ANTHROPIC_API_KEY` is set), **Results** (E1–E3 headline numbers and charts). It imports the backend package directly, so no server is needed.
