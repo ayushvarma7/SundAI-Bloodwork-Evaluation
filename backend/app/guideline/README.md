@@ -12,6 +12,6 @@ Lives beside the platform backend (`app/main.py`, RAG + doctor panel) without to
 | `evidence_watch.py` | New-evidence search (PubMed), ADA edition check, PubChem records; reports only, reviewer accepts papers |
 | `api.py` | Standalone FastAPI app: `POST /analyze`, `POST /grade`, `GET /rules`, `/rules/{id}`, `/patients/demo`, `/compare/{patient}`, `/health`, `/evidence/{rule_id}`, `POST /evidence/check`, `/guidelines/ada` |
 
-Run its API on its own port: `cd backend && uv run uvicorn app.guideline.api:app --port 8100`
+Mounted in the platform backend at `/api/guideline` (docs: http://localhost:8000/api/guideline/docs; through the React dev proxy: http://localhost:5173/api/guideline/...). Standalone: `cd backend && uv run uvicorn app.guideline.api:app --port 8100`
 Used directly by `ml/` (eGFR, screening criteria).
 Tests: `backend/tests/test_guideline_*.py` (run with the rest: `cd backend && uv run pytest`).

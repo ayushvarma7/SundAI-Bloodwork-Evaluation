@@ -12,6 +12,7 @@ from .config import settings
 from .corpus import build_index, fetch
 from .corpus.index import INDEX
 from .evaluation.runner import load_runs
+from .guideline.api import app as guideline_app
 from .routers import cases, corpus, evaluations, health
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -54,3 +55,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
                    allow_methods=["*"], allow_headers=["*"])
 for r in (health.router, corpus.router, cases.router, evaluations.router):
     app.include_router(r, prefix="/api")
+
+# Deterministic rule engine, grader and evidence watch (rules/rule_table.csv), same server:
+# /api/guideline/analyze, /grade, /rules, /compare/{patient}, /evidence/{rule_id}, /evidence/check, /guidelines/ada
+app.mount("/api/guideline", guideline_app)
