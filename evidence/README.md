@@ -25,6 +25,11 @@ For every rule in `rules/rule_table.csv`, attach:
 | `queries.yaml` | Search query per `rule_id` |
 | `fetch_evidence.py` | Runs the queries, dedupes, writes the cache |
 | `cache/evidence.json` | `{rule_id: [{pmid, title, journal, year, study_type, n, why}]}`; no live API calls during the demo |
+| `PAPERS.md` | Verified papers per rule (PubMed-checked PMIDs, study type, humans flag, key finding, links) |
+| `papers.csv` | Same, one row per paper |
+| `rule_pmids.json` | `{rule_id: [pmid, ...]}` for the evidence linker |
+| `data_sources.md` | NHANES tables + codebooks, guideline links, quality measures |
+| `build_papers_md.py` | Rebuilds `PAPERS.md` and `rule_pmids.json` from `papers.csv` |
 
 ## Tasks
 
