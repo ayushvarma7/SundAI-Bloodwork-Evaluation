@@ -1,0 +1,1511 @@
+{
+ "syn-controlled_to_uncontrolled-01-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-01-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-01-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-01-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-02-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-02-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-02-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-02-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-03-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-03-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-03-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-03-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-04-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_EGFR"
+ ],
+ "syn-controlled_to_uncontrolled-04-v2": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_EGFR"
+ ],
+ "syn-controlled_to_uncontrolled-04-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_EGFR"
+ ],
+ "syn-controlled_to_uncontrolled-04-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_EGFR"
+ ],
+ "syn-controlled_to_uncontrolled-05-v1": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-controlled_to_uncontrolled-05-v2": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-controlled_to_uncontrolled-05-v3": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-controlled_to_uncontrolled-05-v4": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-controlled_to_uncontrolled-06-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-controlled_to_uncontrolled-06-v2": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-controlled_to_uncontrolled-06-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-controlled_to_uncontrolled-06-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-07-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-controlled_to_uncontrolled-07-v2": [
+  "DM_A1C_INDIVIDUALIZE"
+ ],
+ "syn-controlled_to_uncontrolled-07-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-controlled_to_uncontrolled-07-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-controlled_to_uncontrolled-08-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-08-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-08-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-controlled_to_uncontrolled-08-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-dm_kidney_progression-01-v1": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP"
+ ],
+ "syn-dm_kidney_progression-01-v2": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-01-v3": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-01-v4": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_EGFR",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-02-v1": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP"
+ ],
+ "syn-dm_kidney_progression-02-v2": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-02-v3": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-02-v4": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_EGFR",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-03-v1": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP"
+ ],
+ "syn-dm_kidney_progression-03-v2": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-03-v3": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-03-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_EGFR",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-04-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-dm_kidney_progression-04-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-04-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-04-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_EGFR",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-05-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-dm_kidney_progression-05-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-05-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-05-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_EGFR",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-06-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-dm_kidney_progression-06-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-06-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-06-v4": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_EGFR",
+  "DM_STATIN_INTENSIFY",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-07-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-dm_kidney_progression-07-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-07-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-07-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_EGFR",
+  "DM_STATIN_INTENSIFY",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-08-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-dm_kidney_progression-08-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-08-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_UACR"
+ ],
+ "syn-dm_kidney_progression-08-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_EGFR",
+  "DM_UACR"
+ ],
+ "syn-new_onset_severe-01-v1": [
+  "DM_RANGE_BOTH",
+  "GLY_SAFETY",
+  "METSYN"
+ ],
+ "syn-new_onset_severe-01-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-01-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-new_onset_severe-01-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-new_onset_severe-02-v1": [
+  "DM_RANGE_BOTH",
+  "GLY_SAFETY",
+  "METSYN"
+ ],
+ "syn-new_onset_severe-02-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-02-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-new_onset_severe-02-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-new_onset_severe-03-v1": [
+  "DM_RANGE_BOTH",
+  "GLY_SAFETY",
+  "METSYN"
+ ],
+ "syn-new_onset_severe-03-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-03-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-new_onset_severe-03-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-new_onset_severe-04-v1": [
+  "DM_RANGE_BOTH",
+  "GLY_SAFETY",
+  "METSYN"
+ ],
+ "syn-new_onset_severe-04-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-04-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-new_onset_severe-04-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-new_onset_severe-05-v1": [
+  "DM_RANGE_BOTH",
+  "GLY_SAFETY",
+  "METSYN"
+ ],
+ "syn-new_onset_severe-05-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-05-v3": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-new_onset_severe-05-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-new_onset_severe-06-v1": [
+  "DM_RANGE_BOTH",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-06-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-06-v3": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-new_onset_severe-06-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-new_onset_severe-07-v1": [
+  "DM_RANGE_BOTH",
+  "GLY_SAFETY",
+  "METSYN"
+ ],
+ "syn-new_onset_severe-07-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-07-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-new_onset_severe-07-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-new_onset_severe-08-v1": [
+  "DM_RANGE_BOTH",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-08-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "GLY_SAFETY"
+ ],
+ "syn-new_onset_severe-08-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-new_onset_severe-08-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-normal_dm_rapid-01-v1": [
+  "METSYN",
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_dm_rapid-01-v2": [
+  "DM_RANGE_BOTH",
+  "METSYN"
+ ],
+ "syn-normal_dm_rapid-01-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_dm_rapid-01-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_dm_rapid-02-v1": [
+  "PRE_FPG"
+ ],
+ "syn-normal_dm_rapid-02-v2": [
+  "DM_RANGE_BOTH",
+  "METSYN"
+ ],
+ "syn-normal_dm_rapid-02-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_dm_rapid-02-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_dm_rapid-03-v1": [
+  "PRE_FPG"
+ ],
+ "syn-normal_dm_rapid-03-v2": [
+  "DM_RANGE_BOTH",
+  "METSYN"
+ ],
+ "syn-normal_dm_rapid-03-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-normal_dm_rapid-03-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-normal_dm_rapid-04-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_dm_rapid-04-v2": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_dm_rapid-04-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-normal_dm_rapid-04-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_dm_rapid-05-v1": [
+  "PRE_FPG"
+ ],
+ "syn-normal_dm_rapid-05-v2": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_dm_rapid-05-v3": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-normal_dm_rapid-05-v4": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-normal_dm_rapid-06-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_dm_rapid-06-v2": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_dm_rapid-06-v3": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_dm_rapid-06-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_dm_rapid-07-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_dm_rapid-07-v2": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_dm_rapid-07-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_dm_rapid-07-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-normal_dm_rapid-08-v1": [
+  "PRE_FPG"
+ ],
+ "syn-normal_dm_rapid-08-v2": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_dm_rapid-08-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-normal_dm_rapid-08-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_pre_dm-01-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_pre_dm-01-v2": [
+  "PRE_A1C"
+ ],
+ "syn-normal_pre_dm-01-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_pre_dm-01-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_pre_dm-02-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_pre_dm-02-v2": [
+  "DM_DISCORDANT"
+ ],
+ "syn-normal_pre_dm-02-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_pre_dm-02-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-normal_pre_dm-03-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_pre_dm-03-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-normal_pre_dm-03-v3": [
+  "DM_RANGE_BOTH",
+  "METSYN"
+ ],
+ "syn-normal_pre_dm-03-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-normal_pre_dm-04-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_pre_dm-04-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-normal_pre_dm-04-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_pre_dm-04-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-normal_pre_dm-05-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_pre_dm-05-v2": [
+  "DM_DISCORDANT"
+ ],
+ "syn-normal_pre_dm-05-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_pre_dm-05-v4": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-normal_pre_dm-06-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_pre_dm-06-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-normal_pre_dm-06-v3": [
+  "DM_DISCORDANT"
+ ],
+ "syn-normal_pre_dm-06-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-normal_pre_dm-07-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_pre_dm-07-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-normal_pre_dm-07-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_pre_dm-07-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-normal_pre_dm-08-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-normal_pre_dm-08-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-normal_pre_dm-08-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-normal_pre_dm-08-v4": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-overtreated_elderly-01-v1": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP"
+ ],
+ "syn-overtreated_elderly-01-v2": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-overtreated_elderly-01-v3": [
+  "DM_BP",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-01-v4": [
+  "DM_BP",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-02-v1": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP"
+ ],
+ "syn-overtreated_elderly-02-v2": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-overtreated_elderly-02-v3": [
+  "DM_BP",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-02-v4": [
+  "DM_BP",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-03-v1": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_EGFR"
+ ],
+ "syn-overtreated_elderly-03-v2": [
+  "DM_A1C_AT_GOAL",
+  "DM_EGFR"
+ ],
+ "syn-overtreated_elderly-03-v3": [
+  "DM_BP",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-03-v4": [
+  "DM_EGFR",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-04-v1": [
+  "DM_A1C_INDIVIDUALIZE"
+ ],
+ "syn-overtreated_elderly-04-v2": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-overtreated_elderly-04-v3": [
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-04-v4": [
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-05-v1": [
+  "DM_A1C_INDIVIDUALIZE"
+ ],
+ "syn-overtreated_elderly-05-v2": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-overtreated_elderly-05-v3": [
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-05-v4": [
+  "DM_BP",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-06-v1": [
+  "DM_A1C_INDIVIDUALIZE"
+ ],
+ "syn-overtreated_elderly-06-v2": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-overtreated_elderly-06-v3": [
+  "DM_BP",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-06-v4": [
+  "DM_BP",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-07-v1": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_EGFR"
+ ],
+ "syn-overtreated_elderly-07-v2": [
+  "DM_A1C_AT_GOAL",
+  "DM_EGFR"
+ ],
+ "syn-overtreated_elderly-07-v3": [
+  "DM_BP",
+  "DM_EGFR",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-07-v4": [
+  "DM_BP",
+  "DM_EGFR",
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-08-v1": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP"
+ ],
+ "syn-overtreated_elderly-08-v2": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-overtreated_elderly-08-v3": [
+  "DM_OVERTREATMENT"
+ ],
+ "syn-overtreated_elderly-08-v4": [
+  "DM_OVERTREATMENT"
+ ],
+ "syn-pre_dm-01-v1": [
+  "PRE_A1C"
+ ],
+ "syn-pre_dm-01-v2": [
+  "DM_DISCORDANT"
+ ],
+ "syn-pre_dm-01-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-pre_dm-01-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-pre_dm-02-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_dm-02-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_dm-02-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-pre_dm-02-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-pre_dm-03-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_dm-03-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_dm-03-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-pre_dm-03-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-pre_dm-04-v1": [
+  "DM_DISCORDANT",
+  "METSYN"
+ ],
+ "syn-pre_dm-04-v2": [
+  "DM_DISCORDANT"
+ ],
+ "syn-pre_dm-04-v3": [
+  "DM_DISCORDANT",
+  "METSYN"
+ ],
+ "syn-pre_dm-04-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-pre_dm-05-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_dm-05-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_dm-05-v3": [
+  "DM_DISCORDANT"
+ ],
+ "syn-pre_dm-05-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-pre_dm-06-v1": [
+  "PRE_A1C"
+ ],
+ "syn-pre_dm-06-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_dm-06-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-pre_dm-06-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-pre_dm-07-v1": [
+  "PRE_A1C",
+  "PRE_FPG",
+  "PRE_METFORMIN"
+ ],
+ "syn-pre_dm-07-v2": [
+  "PRE_A1C",
+  "PRE_FPG",
+  "PRE_METFORMIN"
+ ],
+ "syn-pre_dm-07-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-pre_dm-07-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-pre_dm-08-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_dm-08-v2": [
+  "DM_DISCORDANT"
+ ],
+ "syn-pre_dm-08-v3": [
+  "DM_RANGE_BOTH"
+ ],
+ "syn-pre_dm-08-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-pre_to_normal-01-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-01-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-01-v3": [
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-01-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-02-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-02-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-02-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-02-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-03-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-03-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-03-v3": [
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-03-v4": [
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-04-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-04-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-04-v3": [
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-04-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-05-v1": [
+  "METSYN",
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-05-v2": [
+  "DM_DISCORDANT",
+  "METSYN"
+ ],
+ "syn-pre_to_normal-05-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-05-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-06-v1": [
+  "METSYN",
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-06-v2": [
+  "DM_DISCORDANT",
+  "METSYN"
+ ],
+ "syn-pre_to_normal-06-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-06-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-07-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-07-v2": [
+  "LDL_SEVERE",
+  "PRE_A1C"
+ ],
+ "syn-pre_to_normal-07-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-07-v4": [
+  "LDL_SEVERE",
+  "METSYN",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-08-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-08-v2": [
+  "METSYN",
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-pre_to_normal-08-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-pre_to_normal-08-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-relapse_recovery-01-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-relapse_recovery-01-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START"
+ ],
+ "syn-relapse_recovery-01-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-relapse_recovery-01-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-relapse_recovery-02-v1": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-relapse_recovery-02-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START"
+ ],
+ "syn-relapse_recovery-02-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-relapse_recovery-02-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-relapse_recovery-03-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-relapse_recovery-03-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START"
+ ],
+ "syn-relapse_recovery-03-v3": [
+  "DM_A1C_INDIVIDUALIZE"
+ ],
+ "syn-relapse_recovery-03-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-relapse_recovery-04-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-relapse_recovery-04-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START"
+ ],
+ "syn-relapse_recovery-04-v3": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-relapse_recovery-04-v4": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP"
+ ],
+ "syn-relapse_recovery-05-v1": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-relapse_recovery-05-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START"
+ ],
+ "syn-relapse_recovery-05-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-relapse_recovery-05-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-relapse_recovery-06-v1": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-relapse_recovery-06-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_STATIN_START"
+ ],
+ "syn-relapse_recovery-06-v3": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-relapse_recovery-06-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-relapse_recovery-07-v1": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP",
+  "DM_EGFR"
+ ],
+ "syn-relapse_recovery-07-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_EGFR"
+ ],
+ "syn-relapse_recovery-07-v3": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_EGFR"
+ ],
+ "syn-relapse_recovery-07-v4": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_EGFR"
+ ],
+ "syn-relapse_recovery-08-v1": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-relapse_recovery-08-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-relapse_recovery-08-v3": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP"
+ ],
+ "syn-relapse_recovery-08-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-severe_to_controlled-01-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START",
+  "GLY_SAFETY"
+ ],
+ "syn-severe_to_controlled-01-v2": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-severe_to_controlled-01-v3": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-severe_to_controlled-01-v4": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-severe_to_controlled-02-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START",
+  "GLY_SAFETY"
+ ],
+ "syn-severe_to_controlled-02-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-severe_to_controlled-02-v3": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP"
+ ],
+ "syn-severe_to_controlled-02-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-severe_to_controlled-03-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_STATIN_START",
+  "GLY_SAFETY"
+ ],
+ "syn-severe_to_controlled-03-v2": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-severe_to_controlled-03-v3": [
+  "DM_A1C_INDIVIDUALIZE"
+ ],
+ "syn-severe_to_controlled-03-v4": [
+  "DM_A1C_INDIVIDUALIZE"
+ ],
+ "syn-severe_to_controlled-04-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START",
+  "GLY_SAFETY"
+ ],
+ "syn-severe_to_controlled-04-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-severe_to_controlled-04-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-severe_to_controlled-04-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-severe_to_controlled-05-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START",
+  "GLY_SAFETY"
+ ],
+ "syn-severe_to_controlled-05-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-severe_to_controlled-05-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-severe_to_controlled-05-v4": [
+  "DM_A1C_INDIVIDUALIZE",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-severe_to_controlled-06-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_STATIN_START",
+  "GLY_SAFETY"
+ ],
+ "syn-severe_to_controlled-06-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-severe_to_controlled-06-v3": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-severe_to_controlled-06-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-severe_to_controlled-07-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_STATIN_START",
+  "GLY_SAFETY"
+ ],
+ "syn-severe_to_controlled-07-v2": [
+  "DM_A1C_ABOVE_GOAL"
+ ],
+ "syn-severe_to_controlled-07-v3": [
+  "DM_A1C_INDIVIDUALIZE"
+ ],
+ "syn-severe_to_controlled-07-v4": [
+  "DM_A1C_AT_GOAL"
+ ],
+ "syn-severe_to_controlled-08-v1": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_START",
+  "GLY_SAFETY"
+ ],
+ "syn-severe_to_controlled-08-v2": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP"
+ ],
+ "syn-severe_to_controlled-08-v3": [
+  "DM_A1C_ABOVE_GOAL",
+  "DM_BP",
+  "DM_STATIN_INTENSIFY"
+ ],
+ "syn-severe_to_controlled-08-v4": [
+  "DM_A1C_AT_GOAL",
+  "DM_BP"
+ ],
+ "syn-stable_normal-01-v1": [
+  "LDL_SEVERE",
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-01-v2": [
+  "LDL_SEVERE",
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-01-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-01-v4": [
+  "LDL_SEVERE",
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-02-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-02-v2": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-02-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-02-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-03-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-03-v2": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-03-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-03-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-04-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-04-v2": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-04-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-04-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-05-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-05-v2": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-05-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-05-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-06-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-06-v2": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-06-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-06-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-07-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-07-v2": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-07-v3": [
+  "PRE_FPG"
+ ],
+ "syn-stable_normal-07-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-08-v1": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-08-v2": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-08-v3": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_normal-08-v4": [
+  "NORMAL_RESCREEN"
+ ],
+ "syn-stable_pre-01-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-01-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-01-v3": [
+  "PRE_A1C"
+ ],
+ "syn-stable_pre-01-v4": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-02-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-02-v2": [
+  "DM_DISCORDANT"
+ ],
+ "syn-stable_pre-02-v3": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-02-v4": [
+  "DM_DISCORDANT"
+ ],
+ "syn-stable_pre-03-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-03-v2": [
+  "DM_DISCORDANT"
+ ],
+ "syn-stable_pre-03-v3": [
+  "DM_DISCORDANT"
+ ],
+ "syn-stable_pre-03-v4": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-04-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-04-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-04-v3": [
+  "PRE_A1C"
+ ],
+ "syn-stable_pre-04-v4": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-05-v1": [
+  "METSYN",
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-05-v2": [
+  "METSYN",
+  "PRE_A1C"
+ ],
+ "syn-stable_pre-05-v3": [
+  "METSYN",
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-05-v4": [
+  "METSYN",
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-06-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-06-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-06-v3": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-06-v4": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-07-v1": [
+  "PRE_A1C"
+ ],
+ "syn-stable_pre-07-v2": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-07-v3": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-07-v4": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-08-v1": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-08-v2": [
+  "DM_DISCORDANT"
+ ],
+ "syn-stable_pre-08-v3": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ],
+ "syn-stable_pre-08-v4": [
+  "PRE_A1C",
+  "PRE_FPG"
+ ]
+}

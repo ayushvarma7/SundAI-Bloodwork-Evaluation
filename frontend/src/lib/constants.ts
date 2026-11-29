@@ -62,6 +62,13 @@ const LAB: Record<string, string> = {
   uacr: "UACR",
   egfr: "eGFR",
   creatinine: "Creatinine",
+  random_glucose: "Random glucose",
+  fasting_insulin: "Fasting insulin",
+  hs_crp: "hs-CRP",
+  alt: "ALT",
+  ast: "AST",
+  platelets: "Platelets",
+  hemoglobin: "Hemoglobin",
 };
 export const labLabel = (name: string) => LAB[name] ?? name.replace(/_/g, " ");
 

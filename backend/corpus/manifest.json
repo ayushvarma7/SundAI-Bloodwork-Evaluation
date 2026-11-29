@@ -59,7 +59,8 @@
    "title": "Efficacy and safety of more intensive lowering of LDL cholesterol: a meta-analysis of data from 170,000 participants in 26 randomised trials",
    "rule_ids": [
     "DM_STATIN_ASCVD",
-    "DM_STATIN_INTENSIFY"
+    "DM_STATIN_INTENSIFY",
+    "LDL_SEVERE"
    ]
   },
   {
@@ -100,8 +101,7 @@
     "DM_EGFR_SEVERE",
     "DM_KIDNEY_ANNUAL",
     "DM_UACR"
-   ],
-   "rendering": "text"
+   ]
   },
   {
    "file": "PMC3816889.pdf",
@@ -149,7 +149,8 @@
    "journal": "JAMA Intern Med",
    "title": "Potential overtreatment of diabetes mellitus in older adults with tight glycemic control",
    "rule_ids": [
-    "DM_A1C_INDIVIDUALIZE"
+    "DM_A1C_INDIVIDUALIZE",
+    "DM_OVERTREATMENT"
    ]
   },
   {
@@ -161,7 +162,8 @@
    "journal": "J Am Geriatr Soc",
    "title": "Diabetes in older adults: a consensus report",
    "rule_ids": [
-    "DM_A1C_INDIVIDUALIZE"
+    "DM_A1C_INDIVIDUALIZE",
+    "DM_OVERTREATMENT"
    ]
   },
   {
@@ -190,6 +192,18 @@
    ]
   },
   {
+   "file": "PMC5405769.pdf",
+   "doc_id": "PMC5405769",
+   "pmcid": "PMC5405769",
+   "pmid": "27050191",
+   "year": 2016,
+   "journal": "J Am Coll Cardiol",
+   "title": "Diagnostic Yield and Clinical Utility of Sequencing Familial Hypercholesterolemia Genes in Patients With Severe Hypercholesterolemia",
+   "rule_ids": [
+    "LDL_SEVERE"
+   ]
+  },
+  {
    "file": "PMC5560685.pdf",
    "doc_id": "PMC5560685",
    "pmcid": "PMC5560685",
@@ -212,6 +226,19 @@
    "title": "Metformin for diabetes prevention: insights gained from the Diabetes Prevention Program/Diabetes Prevention Program Outcomes Study",
    "rule_ids": [
     "PRE_METFORMIN"
+   ]
+  },
+  {
+   "file": "PMC7403606.pdf",
+   "doc_id": "PMC7403606",
+   "pmcid": "PMC7403606",
+   "pmid": "30586774",
+   "year": 2019,
+   "journal": "Circulation",
+   "title": "2018 AHA/ACC/AACVPR/AAPA/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Blood Cholesterol",
+   "rule_ids": [
+    "DM_STATIN_START",
+    "LDL_SEVERE"
    ]
   },
   {
@@ -276,29 +303,463 @@
    ]
   },
   {
-   "file": "PMC7403606.pdf",
-   "doc_id": "PMC7403606",
-   "pmcid": "PMC7403606",
-   "pmid": "30586774",
-   "year": 2019,
-   "journal": "Circulation",
-   "title": "2018 AHA/ACC/AACVPR/AAPA/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Blood Cholesterol: Executive Summary",
+   "file": "PMID11333990.pdf",
+   "doc_id": "PMID11333990",
+   "pmcid": null,
+   "pmid": "11333990",
+   "year": 2001,
+   "journal": "N Engl J Med",
+   "title": "[Abstract] Prevention of type 2 diabetes mellitus by changes in lifestyle among subjects with impaired glucose tolerance",
    "rule_ids": [
-    "LDL_SEVERE",
-    "DM_STATIN_START"
-   ]
+    "PRE_A1C",
+    "PRE_FPG"
+   ],
+   "rendering": "abstract"
   },
   {
-   "file": "PMC5405769.pdf",
-   "doc_id": "PMC5405769",
-   "pmcid": "PMC5405769",
-   "pmid": "27050191",
-   "year": 2016,
-   "journal": "J Am Coll Cardiol",
-   "title": "Diagnostic Yield and Clinical Utility of Sequencing Familial Hypercholesterolemia Genes in Patients With Severe Hypercholesterolemia",
+   "file": "PMID11832527.pdf",
+   "doc_id": "PMID11832527",
+   "pmcid": null,
+   "pmid": "11832527",
+   "year": 2002,
+   "journal": "N Engl J Med",
+   "title": "[Abstract] Reduction in the incidence of type 2 diabetes with lifestyle intervention or metformin",
    "rule_ids": [
-    "LDL_SEVERE"
-   ]
+    "PRE_A1C",
+    "PRE_FPG",
+    "PRE_METFORMIN"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID14726171.pdf",
+   "doc_id": "PMID14726171",
+   "pmcid": null,
+   "pmid": "14726171",
+   "year": 2004,
+   "journal": "Lancet",
+   "title": "[Abstract] Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies",
+   "rule_ids": [
+    "NORMAL_RESCREEN"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID15325833.pdf",
+   "doc_id": "PMID15325833",
+   "pmcid": null,
+   "pmid": "15325833",
+   "year": 2004,
+   "journal": "Lancet",
+   "title": "[Abstract] Primary prevention of cardiovascular disease with atorvastatin in type 2 diabetes in the Collaborative Atorvastatin Diabetes Study (CARDS): multicentre randomised placebo-controlled trial",
+   "rule_ids": [
+    "DM_STATIN_START"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID15767266.pdf",
+   "doc_id": "PMID15767266",
+   "pmcid": null,
+   "pmid": "15767266",
+   "year": 2005,
+   "journal": "BMJ",
+   "title": "[Abstract] Improving clinical practice using clinical decision support systems: a systematic review of trials to identify features critical to success",
+   "rule_ids": [],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID16729309.pdf",
+   "doc_id": "PMID16729309",
+   "pmcid": null,
+   "pmid": "16729309",
+   "year": 2006,
+   "journal": "Hepatology",
+   "title": "[Abstract] Development of a simple noninvasive index to predict significant fibrosis in patients with HIV/HCV coinfection",
+   "rule_ids": [
+    "LIVER_FIB4_HIGH",
+    "LIVER_FIB4_INDET"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID17646610.pdf",
+   "doc_id": "PMID17646610",
+   "pmcid": null,
+   "pmid": "17646610",
+   "year": 2007,
+   "journal": "Arch Intern Med",
+   "title": "[Abstract] Short-term variability in measures of glycemia and implications for the classification of diabetes",
+   "rule_ids": [
+    "DM_DISCORDANT",
+    "DM_RANGE_A1C",
+    "DM_RANGE_FPG"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID18191683.pdf",
+   "doc_id": "PMID18191683",
+   "pmcid": null,
+   "pmid": "18191683",
+   "year": 2008,
+   "journal": "Lancet",
+   "title": "[Abstract] Efficacy of cholesterol-lowering therapy in 18,686 people with diabetes in 14 randomised trials of statins: a meta-analysis",
+   "rule_ids": [
+    "DM_LIPID_ANNUAL",
+    "DM_STATIN_ASCVD",
+    "DM_STATIN_INTENSIFY",
+    "DM_STATIN_START"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID18539916.pdf",
+   "doc_id": "PMID18539916",
+   "pmcid": null,
+   "pmid": "18539916",
+   "year": 2008,
+   "journal": "N Engl J Med",
+   "title": "[Abstract] Intensive blood glucose control and vascular outcomes in patients with type 2 diabetes",
+   "rule_ids": [
+    "DM_A1C_ABOVE_GOAL"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID18539917.pdf",
+   "doc_id": "PMID18539917",
+   "pmcid": null,
+   "pmid": "18539917",
+   "year": 2008,
+   "journal": "N Engl J Med",
+   "title": "[Abstract] Effects of intensive glucose lowering in type 2 diabetes",
+   "rule_ids": [
+    "DM_A1C_ABOVE_GOAL",
+    "DM_A1C_INDIVIDUALIZE",
+    "DM_OVERTREATMENT"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID18784090.pdf",
+   "doc_id": "PMID18784090",
+   "pmcid": null,
+   "pmid": "18784090",
+   "year": 2008,
+   "journal": "N Engl J Med",
+   "title": "[Abstract] 10-year follow-up of intensive glucose control in type 2 diabetes",
+   "rule_ids": [
+    "DM_A1C_ABOVE_GOAL",
+    "DM_A1C_AT_GOAL",
+    "DM_A1C_MISSING"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID19805654.pdf",
+   "doc_id": "PMID19805654",
+   "pmcid": null,
+   "pmid": "19805654",
+   "year": 2009,
+   "journal": "Circulation",
+   "title": "[Abstract] Harmonizing the metabolic syndrome: a joint interim statement of the International Diabetes Federation Task Force on Epidemiology and Prevention; National Heart, Lung, and Blood Institute; American Heart Association; World Heart Federation; International Atherosclerosis Society; and International Association for the Study of Obesity",
+   "rule_ids": [
+    "METSYN"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID20863953.pdf",
+   "doc_id": "PMID20863953",
+   "pmcid": null,
+   "pmid": "20863953",
+   "year": 2010,
+   "journal": "J Am Coll Cardiol",
+   "title": "[Abstract] The metabolic syndrome and cardiovascular risk a systematic review and meta-analysis",
+   "rule_ids": [
+    "METSYN"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID24002631.pdf",
+   "doc_id": "PMID24002631",
+   "pmcid": null,
+   "pmid": "24002631",
+   "year": 2014,
+   "journal": "J Gen Intern Med",
+   "title": "[Abstract] Pitfalls in hemoglobin A1c measurement: when results may be misleading",
+   "rule_ids": [
+    "A1C_RELIABILITY"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID25665815.pdf",
+   "doc_id": "PMID25665815",
+   "pmcid": null,
+   "pmid": "25665815",
+   "year": 2015,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] Optimum BMI cut points to screen asian americans for type 2 diabetes",
+   "rule_ids": [
+    "NORMAL_RESCREEN"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID25668264.pdf",
+   "doc_id": "PMID25668264",
+   "pmcid": null,
+   "pmid": "25668264",
+   "year": 2015,
+   "journal": "JAMA",
+   "title": "[Abstract] Blood pressure lowering in type 2 diabetes: a systematic review and meta-analysis",
+   "rule_ids": [
+    "DM_BP"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID25994072.pdf",
+   "doc_id": "PMID25994072",
+   "pmcid": null,
+   "pmid": "25994072",
+   "year": 2015,
+   "journal": "Diabetologia",
+   "title": "[Abstract] The effect of anaemia and abnormalities of erythrocyte indices on HbA1c analysis: a systematic review",
+   "rule_ids": [
+    "A1C_RELIABILITY"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID27820614.pdf",
+   "doc_id": "PMID27820614",
+   "pmcid": null,
+   "pmid": "27820614",
+   "year": 2016,
+   "journal": "JAMA Intern Med",
+   "title": "[Abstract] Nonfasting Mild-to-Moderate Hypertriglyceridemia and Risk of Acute Pancreatitis",
+   "rule_ids": [
+    "TG_SEVERE"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID30990260.pdf",
+   "doc_id": "PMID30990260",
+   "pmcid": null,
+   "pmid": "30990260",
+   "year": 2019,
+   "journal": "N Engl J Med",
+   "title": "[Abstract] Canagliflozin and Renal Outcomes in Type 2 Diabetes and Nephropathy",
+   "rule_ids": [
+    "DM_UACR"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID31279902.pdf",
+   "doc_id": "PMID31279902",
+   "pmcid": null,
+   "pmid": "31279902",
+   "year": 2019,
+   "journal": "J Hepatol",
+   "title": "[Abstract] The global epidemiology of NAFLD and NASH in patients with type 2 diabetes: A systematic review and meta-analysis",
+   "rule_ids": [
+    "LIVER_FIB4_HIGH",
+    "LIVER_FIB4_INDET"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID34427594.pdf",
+   "doc_id": "PMID34427594",
+   "pmcid": null,
+   "pmid": "34427594",
+   "year": 2021,
+   "journal": "JAMA",
+   "title": "[Abstract] Screening for Prediabetes and Type 2 Diabetes: US Preventive Services Task Force Recommendation Statement",
+   "rule_ids": [
+    "NORMAL_RESCREEN",
+    "SCREEN_ORDER"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID34427595.pdf",
+   "doc_id": "PMID34427595",
+   "pmcid": null,
+   "pmid": "34427595",
+   "year": 2021,
+   "journal": "JAMA",
+   "title": "[Abstract] Screening for Prediabetes and Type 2 Diabetes: Updated Evidence Report and Systematic Review for the US Preventive Services Task Force",
+   "rule_ids": [
+    "NORMAL_RESCREEN",
+    "SCREEN_ORDER"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID39052901.pdf",
+   "doc_id": "PMID39052901",
+   "pmcid": null,
+   "pmid": "39052901",
+   "year": 2024,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] Hyperglycemic Crises in Adults With Diabetes: A Consensus Report",
+   "rule_ids": [
+    "GLY_SAFETY"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID41358881.pdf",
+   "doc_id": "PMID41358881",
+   "pmcid": null,
+   "pmid": "41358881",
+   "year": 2025,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] 11. Chronic Kidney Disease and Risk Management: Standards of Care in Diabetes-2026",
+   "rule_ids": [
+    "DM_EGFR",
+    "DM_EGFR_SEVERE",
+    "DM_KIDNEY_ANNUAL",
+    "DM_UACR"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID41358888.pdf",
+   "doc_id": "PMID41358888",
+   "pmcid": null,
+   "pmid": "41358888",
+   "year": 2025,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] 13. Older Adults: Standards of Care in Diabetes-2026",
+   "rule_ids": [
+    "DM_A1C_ABOVE_GOAL",
+    "DM_A1C_INDIVIDUALIZE",
+    "DM_OVERTREATMENT"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID41358891.pdf",
+   "doc_id": "PMID41358891",
+   "pmcid": null,
+   "pmid": "41358891",
+   "year": 2025,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] 3. Prevention or Delay of Diabetes and Associated Comorbidities: Standards of Care in Diabetes-2026",
+   "rule_ids": [
+    "PRE_A1C",
+    "PRE_FPG",
+    "PRE_METFORMIN"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID41358893.pdf",
+   "doc_id": "PMID41358893",
+   "pmcid": null,
+   "pmid": "41358893",
+   "year": 2025,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] 2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026",
+   "rule_ids": [
+    "A1C_RELIABILITY",
+    "DM_DISCORDANT",
+    "DM_RANGE_A1C",
+    "DM_RANGE_BOTH",
+    "DM_RANGE_FPG",
+    "NORMAL_RESCREEN",
+    "PRE_A1C",
+    "PRE_FPG",
+    "SCREEN_ORDER"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID41358894.pdf",
+   "doc_id": "PMID41358894",
+   "pmcid": null,
+   "pmid": "41358894",
+   "year": 2025,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] 6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026",
+   "rule_ids": [
+    "A1C_RELIABILITY",
+    "DM_A1C_ABOVE_GOAL",
+    "DM_A1C_AT_GOAL",
+    "DM_A1C_INDIVIDUALIZE",
+    "DM_A1C_MISSING",
+    "DM_OVERTREATMENT"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID41358897.pdf",
+   "doc_id": "PMID41358897",
+   "pmcid": null,
+   "pmid": "41358897",
+   "year": 2025,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] 4. Comprehensive Medical Evaluation and Assessment of Comorbidities: Standards of Care in Diabetes-2026",
+   "rule_ids": [
+    "LIVER_FIB4_HIGH",
+    "LIVER_FIB4_INDET"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID41358899.pdf",
+   "doc_id": "PMID41358899",
+   "pmcid": null,
+   "pmid": "41358899",
+   "year": 2025,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] 10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2026",
+   "rule_ids": [
+    "DM_BP",
+    "DM_LIPID_ANNUAL",
+    "DM_STATIN_ASCVD",
+    "DM_STATIN_INTENSIFY",
+    "DM_STATIN_START",
+    "LDL_SEVERE",
+    "TG_SEVERE"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID41358900.pdf",
+   "doc_id": "PMID41358900",
+   "pmcid": null,
+   "pmid": "41358900",
+   "year": 2025,
+   "journal": "Diabetes Care",
+   "title": "[Abstract] 9. Pharmacologic Approaches to Glycemic Treatment: Standards of Care in Diabetes-2026",
+   "rule_ids": [
+    "GLY_SAFETY"
+   ],
+   "rendering": "abstract"
+  },
+  {
+   "file": "PMID9742976.pdf",
+   "doc_id": "PMID9742976",
+   "pmcid": null,
+   "pmid": "9742976",
+   "year": 1998,
+   "journal": "Lancet",
+   "title": "[Abstract] Intensive blood-glucose control with sulphonylureas or insulin compared with conventional treatment and risk of complications in patients with type 2 diabetes (UKPDS 33). UK Prospective Diabetes Study (UKPDS) Group",
+   "rule_ids": [
+    "DM_A1C_ABOVE_GOAL",
+    "DM_A1C_AT_GOAL",
+    "DM_A1C_MISSING"
+   ],
+   "rendering": "abstract"
   }
  ]
 }

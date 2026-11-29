@@ -1,0 +1,32 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Length 2090 >>
+stream
+BT /F1 10 Tf 12 TL 50 760 Td (Development of a simple noninvasive index to predict significant fibrosis in patients with) ' (HIV/HCV coinfection. Sterling RK, Lissen E, Clumeck N, Sola R, Correa MC, Montaner J, S) ' (Sulkowski M, Torriani FJ, Dieterich DT, Thomas DL, Messinger D, Nelson M, APRICOT Clinical) ' (Investigators. 2006. PMID 16729309. ABSTRACT ONLY: the full text is not open access. Source:) ' (https://pubmed.ncbi.nlm.nih.gov/16729309/) ' () ' (Liver biopsy remains the gold standard in the assessment of severity of liver disease.) ' (Noninvasive tests have gained popularity to predict histology in view of the associated risks) ' (of biopsy. However, many models include tests not readily available, and there are limited data) ' (from patients with HIV/hepatitis C virus \(HCV\) coinfection. We aimed to develop a model using) ' (routine tests to predict liver fibrosis in patients with HIV/HCV coinfection. A retrospective) ' (analysis of liver histology was performed in 832 patients. Liver fibrosis was assessed via) ' (Ishak score; patients were categorized as 0-1, 2-3, or 4-6 and were randomly assigned to) ' (training \(n = 555\) or validation \(n = 277\) sets. Multivariate logistic regression analysis) ' (revealed that platelet count \(PLT\), age, AST, and INR were significantly associated with) ' (fibrosis. Additional analysis revealed PLT, age, AST, and ALT as an alternative model. Based on) ' (this, a simple index \(FIB-4\) was developed: age \([yr] x AST [U/L]\) / \(\(PLT [10\(9\)/L]\) x \(ALT) ' ([U/L]\)\(1/2\)\). The AUROC of the index was 0.765 for differentiation between Ishak stage 0-3 and) ' (4-6. At a cutoff of 3.25 had a positive predictive value of 65% and a specificity of 97%. Using) ' (these cutoffs, 87% of the 198 patients with FIB-4 values outside 1.45-3.25 would be correctly) ' (classified, and liver biopsy could be avoided in 71% of the validation group. In conclusion,) ' (noninvasive tests can accurately predict hepatic fibrosis and may reduce the need for liver) ' (biopsy in the majority of HIV/HCV-coinfected patients.) ' ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000002327 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2453
+%%EOF
