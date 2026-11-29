@@ -12,5 +12,5 @@ Lives beside the platform backend (`app/main.py`, RAG + doctor panel) without to
 | `api.py` | Standalone FastAPI app: `POST /analyze`, `POST /grade`, `GET /rules`, `/rules/{id}`, `/patients/demo`, `/compare/{patient}`, `/health` |
 
 Run its API on its own port: `cd backend && uv run uvicorn app.guideline.api:app --port 8100`
-Used directly by the Streamlit demo (`frontend/app.py`) and `ml/` (eGFR, screening criteria).
+Used directly by `ml/` (eGFR, screening criteria).
 Tests: `backend/tests/test_guideline_*.py` (run with the rest: `cd backend && uv run pytest`).
