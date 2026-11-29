@@ -1,11 +1,15 @@
 """The ONLY module that calls the Anthropic API."""
 import asyncio
+import hashlib
+import json
 import logging
+from pathlib import Path
 from typing import TypeVar
 
 import anthropic
 from pydantic import BaseModel
 
+from . import storage
 from .config import settings
 from .models import Usage
 
@@ -46,13 +50,44 @@ def _usage(u, model: str) -> Usage:
                  est_cost_usd=round(cost, 4))
 
 
+def _cache_file(system: str, context: str, instruction: str, schema: type[BaseModel]) -> Path:
+    """Disk cache key: identical prompt + output schema + model chain → identical answer."""
+    h = hashlib.sha256()
+    for part in (settings.model, settings.fallback_model, schema.__name__,
+                 json.dumps(schema.model_json_schema(), sort_keys=True), system, context, instruction):
+        h.update(part.encode())
+        h.update(b"\x00")
+    return storage.path("llm_cache", f"{h.hexdigest()}.json")
+
+
 async def call_structured(*, system: str, context: str, instruction: str,
                           schema: type[T]) -> tuple[T, Usage]:
     """system: constant text. context: evidence pack + case (cached prefix).
-    instruction: role-specific text placed AFTER the cache breakpoint."""
+    instruction: role-specific text placed AFTER the cache breakpoint.
+
+    Real responses are cached on disk (storage/llm_cache/), so repeating an identical
+    request costs no tokens. Set LLM_CACHE=false to always call the API."""
     if settings.mock_llm:
         from .mock_llm import mock_response
         return mock_response(schema, context, instruction), Usage()
+
+    cache = _cache_file(system, context, instruction, schema) if settings.llm_cache else None
+    if cache and cache.exists():
+        try:
+            out = schema.model_validate(storage.read_json(cache)["output"])
+            log.info("llm cache hit %s (%s)", schema.__name__, cache.stem[:12])
+            return out, Usage()
+        except Exception as e:  # stale or corrupt entry: fall through to the API
+            log.warning("ignoring bad llm cache entry %s: %s", cache.name, e)
+
+    out, usage = await _call_api(system=system, context=context, instruction=instruction, schema=schema)
+    if cache:
+        storage.write_json(cache, {"schema": schema.__name__, "output": out, "usage": usage})
+    return out, usage
+
+
+async def _call_api(*, system: str, context: str, instruction: str,
+                    schema: type[T]) -> tuple[T, Usage]:
 
     messages = [{"role": "user", "content": [
         {"type": "text", "text": context, "cache_control": {"type": "ephemeral"}},

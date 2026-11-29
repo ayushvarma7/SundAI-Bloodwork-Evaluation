@@ -21,6 +21,8 @@ class Settings:
     max_tokens: int = int(os.getenv("LLM_MAX_TOKENS", "16000"))
     # Mock when explicitly asked OR when no key is present
     mock_llm: bool = _bool("MOCK_LLM", False) or not os.getenv("ANTHROPIC_API_KEY", "").strip()
+    # Cache real LLM responses on disk so identical requests never spend tokens twice
+    llm_cache: bool = _bool("LLM_CACHE", True)
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BACKEND_DIR / "storage")))
     prompts_dir: Path = BACKEND_DIR / "prompts"
     papers_dir: Path = Path(os.getenv("PAPERS_DIR", str(BACKEND_DIR / "corpus" / "papers")))
