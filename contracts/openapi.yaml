@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Bloodwork Evidence Platform API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     The ONLY interface between backend/ and frontend/.
     Backend implements it; frontend consumes it. Neither side changes this file alone
@@ -171,7 +171,7 @@ components:
 
     DocumentSummary:
       type: object
-      required: [doc_id, title, source, pmcid, year, journal, pages, n_chunks, added_at]
+      required: [doc_id, title, source, format, pmcid, year, journal, citation, source_url, pages, n_chunks, added_at]
       properties:
         doc_id: { type: string, description: "PMCID for downloaded papers (e.g. PMC9870667), 'up_<sha8>' for uploads" }
         title: { type: string }
@@ -179,6 +179,12 @@ components:
         pmcid: { type: [string, "null"] }
         year: { type: [integer, "null"] }
         journal: { type: [string, "null"] }
+        format:
+          type: string
+          enum: [original_pdf, pmc_full_text, upload]
+          description: "original_pdf = the article PDF from PubMed Central; pmc_full_text = PMC distributes only the article text (no figures), stored as a plain-text PDF; upload = added through the API"
+        citation: { type: [string, "null"], description: "Journal citation as recorded by PMC, e.g. 'Lancet. Author manuscript; Available in PMC 2011 Jul 13.'" }
+        source_url: { type: [string, "null"], description: "Original article page (PMC), e.g. https://pmc.ncbi.nlm.nih.gov/articles/PMC9870667/" }
         pages: { type: integer }
         n_chunks: { type: integer }
         added_at: { type: string, format: date-time }

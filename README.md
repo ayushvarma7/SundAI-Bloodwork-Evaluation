@@ -17,13 +17,13 @@ make setup               # first time: backend (uv) + frontend (npm) dependencie
 make dev                 # backend http://localhost:8000 (API docs /docs) + frontend http://localhost:5173
 ```
 
-On first start the backend loads everything automatically (about 5 s): **8,880 real NHANES adults + 384 synthetic visits + 3 demo cases** and the evidence library (**56 documents**). Without an API key the doctor panel runs in mock mode, with labelled fake plans. The rule analysis never needs a key.
+On first start the backend loads everything automatically (about 5 s): **8,880 real NHANES adults + 384 synthetic visits + 3 demo cases** and the evidence library (**24 published papers from PubMed Central**). Without an API key the doctor panel runs in mock mode, with labelled fake plans. The rule analysis never needs a key.
 
 | Piece | What it does | Where |
 |---|---|---|
 | **Rule engine** | 30 guideline rules (ADA 2026, USPSTF, KDIGO, AHA/ACC) evaluated deterministically | `rules/rule_table.csv`, `backend/app/guideline/` |
 | **Analysis** | `POST /api/cases/{id}/analyze`, the "Analyze with evidence" button. Runs the rules and returns ranked, dated actions, each with a verbatim quote from a paper linked to that rule. `ANALYSIS_MODE=llm` switches to Claude instead | `backend/app/rag/rules_plan.py` |
-| **Evidence library** | Papers from `evidence/papers.csv`: open-access full text when available, otherwise the PubMed abstract (marked *[Abstract]*). Every rule has at least one linked document (`backend/corpus/manifest.json` `rule_ids`) | `backend/corpus/`, `make corpus` |
+| **Evidence library** | 24 published journal articles from `evidence/papers.csv`, all from **PubMed Central**: 8 as the original PDF, 16 as PMC full text (PMC distributes only the text for these, mostly author manuscripts; stored as plain text with a header naming PMC). Each document shows its PMC citation and links to the original article. 20 of 30 rules have linked papers (`backend/corpus/manifest.json` `rule_ids`) | `backend/corpus/`, `make corpus` |
 | **Real data** | `data/processed/nhanes_dm.parquet`: one visit per adult. Fasting glucose only for fasters, diabetes meds count as diagnosed, usual-care answers kept | `backend/app/data/datasets.py`, `make data` |
 | **Synthetic data** | 96 fictional patients × 4 visits in 12 scenarios (normal → pre → diabetes, severe → controlled, kidney progression, overtreatment, …) for testing rules over time | `data/synthetic/` |
 | **Doctor panel** | 5 LLM doctor styles + blinded judge + consensus, scored against the rule plan (max 25 cases per run) | `POST /api/evaluations`, `backend/prompts/doctors/` |
@@ -40,6 +40,7 @@ On first start the backend loads everything automatically (about 5 s): **8,880 r
 - NHANES has no blood pressure, BMI or CVD history, so `DM_BP`, `DM_STATIN_ASCVD` and the BMI-based screening criteria only fire on synthetic data.
 - NHANES exam dates aren't public, so due dates for NHANES cases count from today.
 - Each NHANES adult has a single time point; only the synthetic patients have trajectories.
+- 10 rules have no linked paper whose full text is in PMC (`GLY_SAFETY`, `NORMAL_RESCREEN`, `SCREEN_ORDER`, `DM_A1C_ABOVE_GOAL`, `DM_A1C_MISSING`, `DM_A1C_AT_GOAL`, `DM_LIPID_ANNUAL`, `TG_SEVERE`, `A1C_RELIABILITY`, `METSYN`); their sources (ADA Standards 2026, UKPDS, USPSTF 2021, …) are paywalled. These rules quote the closest passage from the library instead.
 - The hand-labelled gold set for scoring accuracy against clinicians is still empty.
 
 Original build plan (kept for reference): [`backend/PLAN.md`](backend/PLAN.md), [`frontend/PLAN.md`](frontend/PLAN.md), interface [`contracts/`](contracts/README.md). The sections below are the design plan from the start of the day.
@@ -282,7 +283,7 @@ We avoid circularity: **the tree never sees HbA1c or FPG when predicting a label
 
 ## 10. Evidence retrieval
 
-> **As built:** `evidence/papers.csv` → `make corpus` (`backend/app/corpus/fetch.py`) downloads open-access full text from the PMC Open Access dataset, or falls back to the PubMed abstract → `backend/corpus/manifest.json` links each document to its `rule_ids` → each fired rule quotes a passage from its own documents.
+> **As built:** `evidence/papers.csv` → `make corpus` (`backend/app/corpus/fetch.py`) downloads full text from the PMC Open Access dataset (original PDF when PMC provides one, otherwise PMC's article text) and records the PMC citation + article URL → `backend/corpus/manifest.json` links each paper to its `rule_ids` → each fired rule quotes a passage from its own papers. Papers whose full text is not in PMC are not used.
 
 Bio 2 pulls 2–3 papers per rule from PubMed / Europe PMC and Consensus, preferring meta-analyses and RCTs, and saves PMIDs in `evidence/`. Suggested Consensus questions:
 

@@ -18,6 +18,7 @@ from .. import storage
 from ..config import settings
 from ..models import Chunk, DocumentSummary, now
 from .index import chunks_path, documents_path, pdf_path
+from .fetch import pdf_format
 from .pdf import chunk_pages, extract_pages
 
 log = logging.getLogger("build_index")
@@ -54,14 +55,20 @@ def library_files() -> list[Path]:
 
 
 def needs_rebuild() -> bool:
-    """True if any PDF in papers_dir is not indexed yet."""
-    indexed = {d["doc_id"] for d in (storage.read_json(documents_path()) or [])}
+    """True if the library files and the index disagree (a PDF added, removed, or its metadata changed)."""
+    files = library_files()
+    if not files:                       # no library on disk: never wipe an existing index
+        return False
+    indexed = {d["doc_id"]: d for d in (storage.read_json(documents_path()) or [])}
     manifest = load_manifest()
-    for f in library_files():
+    expected = set()
+    for f in files:
         entry = manifest.get(f.name, {})
-        if (entry.get("doc_id") or entry.get("pmcid") or slug(f.stem)) not in indexed:
+        doc_id = entry.get("doc_id") or entry.get("pmcid") or slug(f.stem)
+        expected.add(doc_id)
+        if doc_id not in indexed or indexed[doc_id].get("format", "upload") != (entry.get("format") or indexed[doc_id].get("format", "upload")):
             return True
-    return False
+    return any(d not in expected and not d.startswith("up_") for d in indexed)
 
 
 def main() -> tuple[int, int]:
@@ -89,6 +96,10 @@ def main() -> tuple[int, int]:
                 pmcid=entry.get("pmcid"),
                 year=entry.get("year"),
                 journal=entry.get("journal"),
+                format=(entry.get("format") or pdf_format(f)) if entry.get("pmcid") else "upload",
+                citation=entry.get("citation"),
+                source_url=entry.get("source_url")
+                or (f"https://pmc.ncbi.nlm.nih.gov/articles/{entry['pmcid']}/" if entry.get("pmcid") else None),
                 pages=0, n_chunks=0,
                 added_at=previous[doc_id].added_at if doc_id in previous else now(),
             )
@@ -104,7 +115,8 @@ def main() -> tuple[int, int]:
 
     # keep documents uploaded through the API
     for doc_id, doc in previous.items():
-        if doc_id in seen or not pdf_path(doc_id).exists():
+        # only genuine API uploads ("up_<sha8>") survive; anything else must come from papers_dir + manifest
+        if doc_id in seen or not doc_id.startswith("up_") or not pdf_path(doc_id).exists():
             continue
         try:
             doc, chunks = chunk_document(pdf_path(doc_id), doc)

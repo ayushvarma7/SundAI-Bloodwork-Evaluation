@@ -4,8 +4,11 @@ Usage:  uv run python -m app.corpus.fetch      (then: uv run python -m app.corpu
 
 Source list: evidence/papers.csv (PubMed-verified, one row per paper, with rule_ids) plus any papers already in
 corpus/manifest.json. PMIDs are mapped to PMCIDs with the NCBI ID converter; PDFs come from the PMC Open Access
-dataset on AWS (s3://pmc-oa-opendata, public, no credentials). Papers without open-access full text fall back to
-their PubMed abstract (Europe PMC REST), rendered as an "ABSTRACT ONLY" document so their rules still cite them. The manifest is rewritten with title / year / journal / rule_ids so the library shows real metadata.
+dataset on AWS (s3://pmc-oa-opendata, public, no credentials). Papers without an open-access PDF are skipped and
+listed. When PMC distributes only the article text (e.g. author manuscripts under a text-mining licence), the text is
+wrapped in a plain PDF with a header naming PMC as the source; the manifest records this as format "pmc_full_text"
+(vs "original_pdf"), plus the PMC citation and article URL, so the app can show where every document came from.
+Only papers whose full text is in PMC are used: no abstracts, no other sources.
 """
 from __future__ import annotations
 
@@ -21,8 +24,6 @@ from ..config import REPO_DIR, settings
 
 log = logging.getLogger("fetch")
 IDCONV = "https://www.ncbi.nlm.nih.gov/pmc/utils/idconv/v1.0/"
-EUROPEPMC = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-MIN_ABSTRACT_WORDS = 40
 BUCKET = "https://pmc-oa-opendata.s3.amazonaws.com"
 EVIDENCE_CSV = REPO_DIR / "evidence" / "papers.csv"
 MAX_BYTES = 40 * 1024 * 1024
@@ -99,16 +100,26 @@ def text_to_pdf(text: str, header: str) -> bytes:
     return out
 
 
-def abstract_for(pmid: str) -> dict | None:
-    """PubMed abstract + metadata from Europe PMC (free for every PubMed record, open access or not)."""
-    q = urllib.parse.urlencode({"query": f"EXT_ID:{pmid} AND SRC:MED", "resultType": "core", "format": "json"})
-    res = json.loads(_get(f"{EUROPEPMC}?{q}", timeout=30))["resultList"]["result"]
-    if not res:
-        return None
-    text = re.sub(r"<[^>]+>", " ", res[0].get("abstractText") or "")
-    text = re.sub(r"\s+", " ", text).strip()
-    return {"abstract": text, "authors": res[0].get("authorString", ""),
-            "citation": f"{res[0].get('journalTitle', '')} {res[0].get('pubYear', '')}".strip()}
+GENERATED_PDF_SIGNATURE = b"%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>"   # written by text_to_pdf
+
+
+def pmc_article_url(pmcid: str) -> str:
+    return f"https://pmc.ncbi.nlm.nih.gov/articles/{pmcid}/"
+
+
+def pmc_citation(pmcid: str) -> str | None:
+    """Journal citation as PMC records it, e.g. 'Lancet. Author manuscript; Available in PMC 2011 Jul 13.'"""
+    for v in range(6, 0, -1):
+        try:
+            return json.loads(_get(f"{BUCKET}/metadata/{pmcid}.{v}.json", timeout=20)).get("citation")
+        except Exception:
+            continue
+    return None
+
+
+def pdf_format(path) -> str:
+    with open(path, "rb") as f:
+        return "pmc_full_text" if f.read(len(GENERATED_PDF_SIGNATURE)) == GENERATED_PDF_SIGNATURE else "original_pdf"
 
 
 def main() -> dict:
@@ -116,12 +127,9 @@ def main() -> dict:
     manifest_path = settings.manifest_file
     old = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
     entries: dict[str, dict] = {}
-    abstracts: dict[str, dict] = {}                       # doc_id -> entry for abstract-only documents
     for p in old.get("papers", []):
         if p.get("pmcid"):
             entries[p["pmcid"]] = dict(p)
-        elif p.get("rendering") == "abstract" and (settings.papers_dir / p["file"]).exists():
-            abstracts[p["doc_id"]] = dict(p)
 
     papers = evidence_papers()
     ids = pmcids_for([p["pmid"] for p in papers]) if papers else {}
@@ -131,7 +139,7 @@ def main() -> dict:
             continue
         e = entries.get(pmc, {})
         rules = sorted(set(e.get("rule_ids", [])) | set(p["rule_ids"]))
-        entries[pmc] = {"file": f"{pmc}.pdf", "doc_id": pmc, "pmcid": pmc, "pmid": p["pmid"], "year": p["year"],
+        entries[pmc] = {**e, "file": f"{pmc}.pdf", "doc_id": pmc, "pmcid": pmc, "pmid": p["pmid"], "year": p["year"],
                         "journal": p["journal"], "title": p["title"], "rule_ids": rules}
 
     got, skipped = [], []
@@ -163,38 +171,19 @@ def main() -> dict:
         except Exception as ex:  # network hiccup: skip, never crash startup
             skipped.append((pmc, str(ex)[:80]))
 
-    # Abstract fallback: every evidence paper without open-access full text in the library
-    covered = {entries[pmc].get("pmid") for pmc in got}
-    for p in papers:
-        if p["pmid"] in covered:
-            continue
-        doc_id = f"PMID{p['pmid']}"
-        dest = settings.papers_dir / f"{doc_id}.pdf"
-        e = {"file": dest.name, "doc_id": doc_id, "pmcid": None, "pmid": p["pmid"], "year": p["year"],
-             "journal": p["journal"], "title": f"[Abstract] {p['title']}", "rule_ids": p["rule_ids"],
-             "rendering": "abstract"}
-        if not (dest.exists() and dest.stat().st_size > 500):
-            try:
-                a = abstract_for(p["pmid"])
-            except Exception as ex:
-                skipped.append((doc_id, f"abstract lookup failed: {str(ex)[:60]}"))
-                continue
-            if not a or len(a["abstract"].split()) < MIN_ABSTRACT_WORDS:
-                skipped.append((doc_id, "no usable abstract"))
-                continue
-            header = (f"{p['title']}. {a['authors']} {a['citation']}. PMID {p['pmid']}. ABSTRACT ONLY: the full "
-                      f"text is not open access. Source: https://pubmed.ncbi.nlm.nih.gov/{p['pmid']}/")
-            dest.write_bytes(text_to_pdf(a["abstract"], header))
-            log.info("abstract %s", doc_id)
-        abstracts[doc_id] = {**abstracts.get(doc_id, {}), **e,
-                             "rule_ids": sorted(set(abstracts.get(doc_id, {}).get("rule_ids", [])) | set(p["rule_ids"]))}
-
-    keep = [entries[p] for p in sorted(got)] + [abstracts[d] for d in sorted(abstracts)]
+    for pmc in got:
+        e = entries[pmc]
+        e["format"] = pdf_format(settings.papers_dir / e["file"])
+        e["source_url"] = pmc_article_url(pmc)
+        if not e.get("citation"):
+            e["citation"] = pmc_citation(pmc)
+        e.pop("rendering", None)                        # superseded by "format"
+    keep = [entries[p] for p in sorted(got)]
     manifest_path.write_text(json.dumps({
         "_comment": "Generated by app.corpus.fetch from evidence/papers.csv (open-access PDFs from the PMC Open Access "
                     "dataset). Only 'file' is required; rule_ids link papers to rules/rule_table.csv.",
         "papers": keep}, indent=1) + "\n")
-    print(f"library: {len(got)} open-access full texts + {len(abstracts)} abstract-only documents; skipped {len(skipped)}")
+    print(f"library: {len(got)} open-access PDFs; skipped {len(skipped)}")
     for pmc, why in skipped:
         print(f"  skipped {pmc}: {why}")
     return {"downloaded": got, "skipped": skipped}
