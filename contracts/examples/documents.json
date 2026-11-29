@@ -8,7 +8,10 @@
     "journal": "Diabetes Care",
     "pages": 14,
     "n_chunks": 52,
-    "added_at": "2026-11-29T15:00:00Z"
+    "added_at": "2026-11-29T15:00:00Z",
+    "format": "original_pdf",
+    "citation": "Diabetes Care. 2022 Oct 3;45(12):3075–90. doi: 10.2337/dci22-0027",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9870667/"
   },
   {
     "doc_id": "PMC4623946",
@@ -19,7 +22,10 @@
     "journal": "Lancet Diabetes Endocrinol",
     "pages": 10,
     "n_chunks": 38,
-    "added_at": "2026-11-29T15:00:00Z"
+    "added_at": "2026-11-29T15:00:00Z",
+    "format": "original_pdf",
+    "citation": "Lancet Diabetes Endocrinol. Author manuscript; Available in PMC 2016 Nov 1.",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4623946/"
   },
   {
     "doc_id": "PMC5560685",
@@ -30,6 +36,9 @@
     "journal": "PLoS One",
     "pages": 11,
     "n_chunks": 41,
-    "added_at": "2026-11-29T15:00:00Z"
+    "added_at": "2026-11-29T15:00:00Z",
+    "format": "original_pdf",
+    "citation": "PLoS One. 2017 Aug 17;12(8):e0182192. doi: 10.1371/journal.pone.0182192",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5560685/"
   }
 ]

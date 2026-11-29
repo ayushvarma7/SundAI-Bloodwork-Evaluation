@@ -87,7 +87,7 @@ export default function LibraryPage() {
                 <tr>
                   <th className="py-2 pr-3 font-medium">Title</th>
                   <th className="py-2 pr-3 font-medium">Year</th>
-                  <th className="py-2 pr-3 font-medium">Journal</th>
+                  <th className="py-2 pr-3 font-medium">Citation (as recorded by PMC)</th>
                   <th className="py-2 pr-3 text-right font-medium">Pages</th>
                   <th className="py-2 pr-3 text-right font-medium">Chunks</th>
                   <th className="py-2 font-medium">Source</th>
@@ -97,14 +97,21 @@ export default function LibraryPage() {
                 {docs.data.map((d) => (
                   <tr key={d.doc_id} className="border-t border-slate-100 align-top">
                     <td className="py-2 pr-3">
-                      <a href={pdfUrl(d.doc_id)} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">{d.title}</a>
+                      <a href={d.source_url ?? pdfUrl(d.doc_id)} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">{d.title}</a>
+                      {d.source_url && (
+                        <a href={pdfUrl(d.doc_id)} target="_blank" rel="noreferrer" className="ml-2 text-xs text-slate-500 hover:underline">
+                          {d.format === "pmc_full_text" ? "stored text" : "PDF"}
+                        </a>
+                      )}
                     </td>
                     <td className="py-2 pr-3">{d.year ?? "—"}</td>
-                    <td className="py-2 pr-3 text-slate-600">{d.journal ?? "—"}</td>
-                    <td className="py-2 pr-3 text-right tabular-nums">{d.pages}</td>
+                    <td className="py-2 pr-3 text-slate-600">{d.citation ?? d.journal ?? "—"}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{d.format === "pmc_full_text" ? "—" : d.pages}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{d.n_chunks}</td>
                     <td className="py-2">
-                      {d.source === "pmc" ? <Badge color="blue">PubMed Central</Badge> : <Badge color="violet">Uploaded</Badge>}
+                      {d.format === "original_pdf" && <Badge color="blue">PMC · original PDF</Badge>}
+                      {d.format === "pmc_full_text" && <Badge color="slate">PMC · full text</Badge>}
+                      {d.format === "upload" && <Badge color="violet">Uploaded</Badge>}
                     </td>
                   </tr>
                 ))}

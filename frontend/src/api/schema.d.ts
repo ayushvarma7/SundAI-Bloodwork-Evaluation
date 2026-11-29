@@ -232,6 +232,15 @@ export interface components {
             pmcid: string | null;
             year: number | null;
             journal: string | null;
+            /**
+             * @description original_pdf = the article PDF from PubMed Central; pmc_full_text = PMC distributes only the article text (no figures), stored as a plain-text PDF; upload = added through the API
+             * @enum {string}
+             */
+            format: "original_pdf" | "pmc_full_text" | "upload";
+            /** @description Journal citation as recorded by PMC, e.g. 'Lancet. Author manuscript; Available in PMC 2011 Jul 13.' */
+            citation: string | null;
+            /** @description Original article page (PMC), e.g. https://pmc.ncbi.nlm.nih.gov/articles/PMC9870667/ */
+            source_url: string | null;
             pages: number;
             n_chunks: number;
             /** Format: date-time */

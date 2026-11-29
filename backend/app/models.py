@@ -36,6 +36,9 @@ class DocumentSummary(BaseModel):
     pmcid: str | None = None
     year: int | None = None
     journal: str | None = None
+    format: Literal["original_pdf", "pmc_full_text", "upload"] = "upload"
+    citation: str | None = None
+    source_url: str | None = None
     pages: int
     n_chunks: int
     added_at: datetime

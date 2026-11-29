@@ -18,6 +18,7 @@ from .. import storage
 from ..config import settings
 from ..models import Chunk, DocumentSummary, now
 from .index import chunks_path, documents_path, pdf_path
+from .fetch import pdf_format
 from .pdf import chunk_pages, extract_pages
 
 log = logging.getLogger("build_index")
@@ -89,6 +90,10 @@ def main() -> tuple[int, int]:
                 pmcid=entry.get("pmcid"),
                 year=entry.get("year"),
                 journal=entry.get("journal"),
+                format=(entry.get("format") or pdf_format(f)) if entry.get("pmcid") else "upload",
+                citation=entry.get("citation"),
+                source_url=entry.get("source_url")
+                or (f"https://pmc.ncbi.nlm.nih.gov/articles/{entry['pmcid']}/" if entry.get("pmcid") else None),
                 pages=0, n_chunks=0,
                 added_at=previous[doc_id].added_at if doc_id in previous else now(),
             )
