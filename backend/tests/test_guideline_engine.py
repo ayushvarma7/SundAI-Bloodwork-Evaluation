@@ -203,3 +203,48 @@ def test_plan_matches_schema():
     v = Draft202012Validator(json.loads((SCHEMAS / "plan.schema.json").read_text()))
     for p in PTS.values():
         v.validate(plan(p))
+
+
+# ---------- rule review fixes (2026-11-29) ----------
+
+def dm(**kw):
+    labs = {"hba1c": 6.8, "uacr": 10, "creatinine": 1.0, "ldl_c": 60}
+    labs.update(kw.pop("labs", {}))
+    return base(has_diabetes=True, labs=labs, **kw)
+
+
+def test_fix1_statin_ascvd_any_age():
+    ids = rule_ids(dm(age=80, cvd_history=True, on_statin=False))
+    assert "DM_STATIN_ASCVD" in ids and "DM_STATIN_START" not in ids
+    a = next(a for a in plan(dm(age=80, cvd_history=True)) ["actions"] if "DM_STATIN_ASCVD" in a["rule_ids"])
+    assert a["priority"] == "high"
+    ids = rule_ids(dm(age=50, cvd_history=False, on_statin=False))
+    assert "DM_STATIN_START" in ids and "DM_STATIN_ASCVD" not in ids
+
+
+def test_fix2_ldl_goal_55_with_ascvd():
+    assert "DM_STATIN_INTENSIFY" in rule_ids(dm(cvd_history=True, on_statin=True, labs={"ldl_c": 62}))
+    assert "DM_STATIN_INTENSIFY" not in rule_ids(dm(cvd_history=True, on_statin=True, labs={"ldl_c": 50}))
+    assert "DM_STATIN_INTENSIFY" not in rule_ids(dm(on_statin=True, labs={"ldl_c": 62}))
+
+
+def test_fix3_egfr_below_30_nephrology():
+    # creatinine 3.0, age 60, male -> eGFR ~23
+    ids = rule_ids(dm(labs={"creatinine": 3.0}, age=60))
+    assert "DM_EGFR_SEVERE" in ids and "DM_EGFR" not in ids
+    ids = rule_ids(dm(labs={"creatinine": 1.5}, age=60))  # ~52
+    assert "DM_EGFR" in ids and "DM_EGFR_SEVERE" not in ids
+
+
+def test_fix4_screening_test_needed():
+    assert "SCREEN_ORDER" in rule_ids(base(age=45, labs={"hdl_c": 50}))
+    assert "SCREEN_ORDER" not in rule_ids(base(age=28, bmi=22, labs={}))
+    assert "SCREEN_ORDER" not in rule_ids(base(age=45, labs={"hba1c": 5.2}))
+    assert "SCREEN_ORDER" not in rule_ids(base(age=45, has_diabetes=True, labs={}))
+
+
+def test_fix5_6_wording():
+    from app.guideline.rules import get_rule
+    assert "past 12 months" in get_rule("DM_KIDNEY_ANNUAL").action_text_doctor
+    assert "past 12 months" in get_rule("DM_LIPID_ANNUAL").action_text_doctor
+    assert "repeat to confirm" in get_rule("DM_EGFR").action_text_doctor

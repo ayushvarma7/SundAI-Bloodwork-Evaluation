@@ -20,3 +20,6 @@ DM_LIPID_ANNUAL,order_test,lipid_panel
 DM_BP,bp_management,blood_pressure|*
 TG_SEVERE,tg_evaluation,triglycerides|*
 METSYN,lifestyle_program,
+SCREEN_ORDER,order_test|rescreen,hba1c|fasting_glucose|*
+DM_EGFR_SEVERE,kidney_evaluation|repeat_test,egfr|kidney_panel|*
+DM_STATIN_ASCVD,statin_start|statin_intensify,

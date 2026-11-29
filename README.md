@@ -173,15 +173,18 @@ python scripts/build_nhanes_2017_2020.py --out ../SundAI-Bloodwork-Evaluation/da
 | `PRE_A1C` / `PRE_FPG` | A | A1c 5.7–6.4 / FPG 100–125 | Lifestyle program (DPP); retest yearly | moderate | 365 d | ADA §2, §3 |
 | `PRE_METFORMIN` | A | Prediabetes **and** BMI ≥ 35 **and** age 25–59 (ADA also cites higher FPG ~≥110 / A1c ~≥6.0; verify wording) | Ask about metformin for prevention | moderate | 365 d | ADA §3 |
 | `NORMAL_RESCREEN` | A | Normal **and** (age ≥ 35 **or** (BMI ≥ 25 [≥ 23 Asian] **and** ≥ 1 risk factor)) | Rescreen in 3 years | routine | 1095 d | ADA §2; USPSTF 2021 |
+| `SCREEN_ORDER` | A | No A1c **and** no FPG in the panel **and** screening criteria met | Order A1c or FPG (if none in 3 years) | moderate | 30 d | ADA §2; USPSTF 2021 |
 | `DM_A1C_ABOVE_GOAL` | B | A1c ≥ 7 (age < 65) or A1c ≥ 8 (age ≥ 65) | Discuss treatment adjustment | high | 90 d | ADA §6, §13 |
 | `DM_A1C_INDIVIDUALIZE` | B | Age ≥ 65 **and** A1c 7.0–7.9 | Ask what your individual A1c goal is | moderate | 90 d | ADA §6, §13 |
 | `DM_A1C_AT_GOAL` | B | Below the goal above | Continue; retest | routine | 180 d | ADA §6 |
-| `DM_KIDNEY_ANNUAL` | B | UACR or eGFR missing | Order UACR and eGFR | moderate | 30 d | ADA §11 |
+| `DM_KIDNEY_ANNUAL` | B | UACR or eGFR missing | Order UACR and eGFR (if not done in 12 months) | moderate | 30 d | ADA §11 |
 | `DM_UACR` | B | UACR ≥ 30 mg/g | Repeat to confirm (2 of 3 over 3–6 mo); discuss kidney protection | high | 90 d | ADA §11; KDIGO 2022 |
-| `DM_EGFR` | B | eGFR < 60 | Discuss kidney evaluation | high | 90 d | ADA §11 |
-| `DM_STATIN_START` | B | Age 40–75 **and** not on statin | Discuss starting a statin (recommended regardless of LDL) | moderate | 84 d | ADA §10 |
-| `DM_STATIN_INTENSIFY` | B | On statin **and** LDL ≥ 70 **and** ≥ 1 CV risk factor | Discuss higher-intensity therapy | moderate | 84 d | ADA §10 |
-| `DM_LIPID_ANNUAL` | B | LDL missing | Order a lipid panel | routine | 30 d | ADA §10 |
+| `DM_EGFR` | B | eGFR 30–59 | Repeat to confirm; discuss kidney evaluation; review medication doses | high | 90 d | ADA §11 |
+| `DM_EGFR_SEVERE` | B | eGFR < 30 | Refer to nephrology; review medication doses | high | 30 d | ADA §11; KDIGO 2022 |
+| `DM_STATIN_START` | B | Age 40–75 **and** not on statin **and** no ASCVD | Discuss starting a statin (recommended regardless of LDL) | moderate | 84 d | ADA §10 |
+| `DM_STATIN_ASCVD` | B | ASCVD history (any age) **and** not on statin | Discuss high-intensity statin | high | 30 d | ADA §10 |
+| `DM_STATIN_INTENSIFY` | B | On statin **and** (LDL ≥ 70 **and** ≥ 1 CV risk factor, **or** ASCVD **and** LDL ≥ 55) | Discuss higher-intensity therapy | moderate | 84 d | ADA §10 |
+| `DM_LIPID_ANNUAL` | B | LDL missing | Order a lipid panel (if not done in 12 months) | routine | 30 d | ADA §10 |
 | `DM_BP` | B | Mean BP ≥ 130/80 | Discuss BP management | moderate | 30 d | ADA §10 |
 | `TG_SEVERE` | any | TG ≥ 500 | Evaluate secondary causes; pancreatitis risk | high | 30 d | ADA §10; 2018 AHA/ACC |
 | `METSYN` *(stretch)* | A | ≥ 3 of: waist, TG ≥ 150, low HDL, BP ≥ 130/85, FPG ≥ 100 | Flag metabolic syndrome cluster; lifestyle | moderate | 365 d | Harmonized criteria 2009 |

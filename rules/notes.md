@@ -40,3 +40,16 @@ Rows with `team_judgment = true` in `rule_table.csv` rely on a choice we made, n
 
 - `action_vocab.csv`: rule → grader vocabulary (`action_types`, `tests`; `|`-separated, `*` = test optional). The first `action_type` + first `test` is the planner's merge key, so rules that share it (e.g. `PRE_A1C`, `PRE_FPG`, `METSYN` → lifestyle program) merge into one action at the earliest due date.
 - `screening_criteria.csv`: ADA vs USPSTF eligibility expressions for `GET /compare/{patient}` and E1.
+
+## Rule review changes (2026-11-29, approved by Mayank; Bioinfo 1 to verify against the ADA 2026 text)
+
+| Change | Rule(s) | Why |
+|---|---|---|
+| Statin for ASCVD at any age, high priority | new `DM_STATIN_ASCVD`; `DM_STATIN_START` now excludes ASCVD | ADA §10: high-intensity statin for all ages with ASCVD; before, an 80-year-old with prior MI got no statin action |
+| LDL goal < 55 with ASCVD | `DM_STATIN_INTENSIFY` | ADA §10 (since 2023): LDL < 55 mg/dL with ASCVD, < 70 with ≥ 1 risk factor |
+| eGFR < 30 → nephrology referral | new `DM_EGFR_SEVERE`; `DM_EGFR` now 30–59 | ADA §11 / KDIGO: refer promptly below 30; review medication dosing |
+| Repeat eGFR to confirm | `DM_EGFR` wording | CKD needs two values ≥ 3 months apart |
+| Screening test when no glycemic lab | new `SCREEN_ORDER` | "Missing data is an action": eligible adults with no A1c/FPG got an empty plan |
+| "If not done in the past 12 months" | `DM_KIDNEY_ANNUAL`, `DM_LIPID_ANNUAL` wording | A test missing from this panel may have been done elsewhere this year |
+
+`retest_days` for the three new rules (30 d) is team judgment. Still open: UACR ≥ 300 escalation, A1c reliability caveat (anemia, hemoglobin variants, eGFR < 30), overtreatment caveat for age ≥ 65 at A1c < 7%, METSYN BP-on-treatment and Asian waist cut-offs, evidence grades, `PRE_METFORMIN` FPG/A1c criteria.
