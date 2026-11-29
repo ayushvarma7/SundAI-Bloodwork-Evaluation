@@ -9,7 +9,8 @@ Lives beside the platform backend (`app/main.py`, RAG + doctor panel) without to
 | `normalizer.py` | Units, BP means, CKD-EPI 2021 eGFR, composite flags, pathway A/B |
 | `engine.py` | Fires rules, ranks (priority → evidence grade → exceedance), dates, merges → plan; ADA vs USPSTF |
 | `grader.py` | Claude extracts a clinician plan into a fixed vocabulary (schema-validated, cached); pure-Python comparison |
-| `api.py` | Standalone FastAPI app: `POST /analyze`, `POST /grade`, `GET /rules`, `/rules/{id}`, `/patients/demo`, `/compare/{patient}`, `/health` |
+| `evidence_watch.py` | New-evidence search (PubMed), ADA edition check, PubChem records; reports only, reviewer accepts papers |
+| `api.py` | Standalone FastAPI app: `POST /analyze`, `POST /grade`, `GET /rules`, `/rules/{id}`, `/patients/demo`, `/compare/{patient}`, `/health`, `/evidence/{rule_id}`, `POST /evidence/check`, `/guidelines/ada` |
 
 Run its API on its own port: `cd backend && uv run uvicorn app.guideline.api:app --port 8100`
 Used directly by `ml/` (eGFR, screening criteria).

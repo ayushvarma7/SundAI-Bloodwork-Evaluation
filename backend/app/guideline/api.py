@@ -100,3 +100,43 @@ def grade(body: dict[str, Any] = Body(...)) -> dict:
         raise HTTPException(422, str(e)) from e
     except GraderError as e:
         raise HTTPException(502 if "Anthropic" in str(e) or "model" in str(e) else 422, str(e)) from e
+
+
+# ---------------------------------------------------------------- evidence (verified + watch)
+
+@app.get("/evidence/{rule_id}")
+def evidence_for_rule(rule_id: str) -> dict:
+    """Reviewed papers behind a rule (evidence/papers.csv)."""
+    import csv as _csv
+    if get_rule(rule_id) is None:
+        raise HTTPException(404, f"no rule {rule_id}")
+    path = REPO / "evidence" / "papers.csv"
+    rows = [r for r in _csv.DictReader(open(path, newline=""))
+            if rule_id in r["rule_ids"].split(";")] if path.exists() else []
+    return {"rule_id": rule_id, "papers": rows}
+
+
+@app.post("/evidence/check")
+def evidence_check(body: dict[str, Any] = Body(default={})) -> dict:
+    """Live search for NEW evidence (PubMed), ADA edition check, PubChem records. Reports only; changes nothing.
+    Body: {"rule_ids": [...], "days": 365, "limit": 8, "ada": true}"""
+    from .evidence_watch import WatchError, check
+    ids = body.get("rule_ids")
+    if ids:
+        unknown = [r for r in ids if get_rule(r) is None]
+        if unknown:
+            raise HTTPException(404, f"unknown rule(s): {unknown}")
+    try:
+        return check(ids, int(body.get("days", 365)), int(body.get("limit", 8)), bool(body.get("ada", True)))
+    except WatchError as e:
+        raise HTTPException(502, str(e)) from e
+
+
+@app.get("/guidelines/ada")
+def guidelines_ada() -> dict:
+    """Is a newer ADA Standards of Care edition out than the one the rule table cites?"""
+    from .evidence_watch import WatchError, ada_check
+    try:
+        return ada_check()
+    except WatchError as e:
+        raise HTTPException(502, str(e)) from e
