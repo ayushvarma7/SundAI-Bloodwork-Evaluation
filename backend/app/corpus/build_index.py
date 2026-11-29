@@ -55,14 +55,20 @@ def library_files() -> list[Path]:
 
 
 def needs_rebuild() -> bool:
-    """True if any PDF in papers_dir is not indexed yet."""
-    indexed = {d["doc_id"] for d in (storage.read_json(documents_path()) or [])}
+    """True if the library files and the index disagree (a PDF added, removed, or its metadata changed)."""
+    files = library_files()
+    if not files:                       # no library on disk: never wipe an existing index
+        return False
+    indexed = {d["doc_id"]: d for d in (storage.read_json(documents_path()) or [])}
     manifest = load_manifest()
-    for f in library_files():
+    expected = set()
+    for f in files:
         entry = manifest.get(f.name, {})
-        if (entry.get("doc_id") or entry.get("pmcid") or slug(f.stem)) not in indexed:
+        doc_id = entry.get("doc_id") or entry.get("pmcid") or slug(f.stem)
+        expected.add(doc_id)
+        if doc_id not in indexed or indexed[doc_id].get("format", "upload") != (entry.get("format") or indexed[doc_id].get("format", "upload")):
             return True
-    return False
+    return any(d not in expected and not d.startswith("up_") for d in indexed)
 
 
 def main() -> tuple[int, int]:
@@ -109,7 +115,8 @@ def main() -> tuple[int, int]:
 
     # keep documents uploaded through the API
     for doc_id, doc in previous.items():
-        if doc_id in seen or not pdf_path(doc_id).exists():
+        # only genuine API uploads ("up_<sha8>") survive; anything else must come from papers_dir + manifest
+        if doc_id in seen or not doc_id.startswith("up_") or not pdf_path(doc_id).exists():
             continue
         try:
             doc, chunks = chunk_document(pdf_path(doc_id), doc)
