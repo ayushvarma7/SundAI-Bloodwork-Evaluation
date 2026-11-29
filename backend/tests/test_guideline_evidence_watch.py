@@ -44,6 +44,7 @@ def fake_get_json(url):
 def offline(monkeypatch, tmp_path):
     monkeypatch.setattr(w, "_get_json", fake_get_json)
     monkeypatch.setattr(w, "CACHE", tmp_path / "watch.json")
+    monkeypatch.setattr(w, "REPORT", tmp_path / "new_candidates.md")
 
 
 def test_every_rule_has_a_query():
@@ -105,3 +106,31 @@ def test_api_endpoints():
     assert r.status_code == 200 and r.json()["n_candidates"] == 1
     assert c.post("/evidence/check", json={"rule_ids": ["NOPE"]}).status_code == 404
     assert c.get("/guidelines/ada").json()["newer_edition_available"] is True
+
+
+def test_summaries_batched_across_rules(monkeypatch):
+    calls = []
+
+    def counting(url):
+        calls.append(url)
+        return fake_get_json(url)
+    monkeypatch.setattr(w, "_get_json", counting)
+    w.check(["DM_UACR", "DM_EGFR", "DM_BP"], with_ada=False)
+    assert sum("esummary" in u for u in calls) == 1      # one batched summary call, not one per rule
+    assert sum("esearch" in u for u in calls) == 3
+
+
+def test_full_check_runs_in_background():
+    import time as _t
+    from app.guideline import api as _api
+    _api._JOB.clear(); _api._JOB["status"] = "idle"
+    c = TestClient(app)
+    r = c.post("/evidence/check", json={})           # all rules -> background job
+    assert r.status_code == 202 and r.json()["status"] == "running" and r.json()["total"] == len(w.queries())
+    for _ in range(100):
+        s = c.get("/evidence/latest").json()
+        if s["status"] != "running":
+            break
+        _t.sleep(0.05)
+    assert s["status"] == "done" and s["done"] == s["total"]
+    assert s["result"]["n_candidates"] >= 1

@@ -20,6 +20,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -55,13 +56,22 @@ def _get_json(url: str) -> dict:
     if wait > 0:
         time.sleep(wait)
     req = urllib.request.Request(url, headers={"User-Agent": "bloodwork-evidence-watch/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.loads(r.read())
-    except Exception as e:  # network, 429, bad JSON
-        raise WatchError(f"request failed: {url[:90]}...: {e}") from e
-    finally:
-        _last_call[0] = time.monotonic()
+    last: Exception | None = None
+    for attempt in range(3):  # retry rate limits (429) and transient server errors with backoff
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code not in (429, 500, 502, 503, 504):
+                break
+            time.sleep(1.5 * (attempt + 1))
+        except Exception as e:  # network, bad JSON
+            last = e
+            time.sleep(1.0)
+        finally:
+            _last_call[0] = time.monotonic()
+    raise WatchError(f"request failed: {url[:90]}...: {last}") from last
 
 
 def _eutils(tool: str, **params) -> dict:
@@ -86,7 +96,9 @@ def known_pmids() -> set[str]:
 def _summaries(pmids: list[str]) -> list[dict]:
     if not pmids:
         return []
-    res = _eutils("esummary", db="pubmed", id=",".join(pmids))["result"]
+    res: dict = {}
+    for i in range(0, len(pmids), 200):  # one call per 200 PMIDs
+        res.update(_eutils("esummary", db="pubmed", id=",".join(pmids[i:i + 200]))["result"])
     out = []
     for p in pmids:
         s = res.get(p)
@@ -102,8 +114,8 @@ def _summaries(pmids: list[str]) -> list[dict]:
     return out
 
 
-def search_new(rule_id: str, days: int = 365, limit: int = 8) -> dict:
-    """New human RCTs / meta-analyses / reviews / guidelines for one rule, excluding papers we already cite."""
+def _search_ids(rule_id: str, days: int, limit: int, have: set[str]) -> tuple[dict, list[str]]:
+    """esearch only: rule header + the fresh PMIDs (summaries fetched later, batched across rules)."""
     q = queries().get(rule_id)
     if not q:
         raise WatchError(f"no query for {rule_id} in rules/evidence_queries.csv")
@@ -111,10 +123,17 @@ def search_new(rule_id: str, days: int = 365, limit: int = 8) -> dict:
     term = f"({q['pubmed_query']}) AND {STUDY_FILTER}"
     r = _eutils("esearch", db="pubmed", term=term, sort="pub_date", retmax=limit * 3,
                 datetype="pdat", mindate=since, maxdate=date.today().strftime("%Y/%m/%d"))["esearchresult"]
-    have = known_pmids()
-    fresh = [p for p in r.get("idlist", []) if p not in have][:limit]
-    return {"rule_id": rule_id, "query": term, "since": since, "total_matches": int(r.get("count", 0)),
-            "candidates": _summaries(fresh), "already_cited_in_results": len([p for p in r.get("idlist", []) if p in have])}
+    ids = r.get("idlist", [])
+    fresh = [p for p in ids if p not in have][:limit]
+    return ({"rule_id": rule_id, "query": term, "since": since, "total_matches": int(r.get("count", 0)),
+             "already_cited_in_results": len([p for p in ids if p in have])}, fresh)
+
+
+def search_new(rule_id: str, days: int = 365, limit: int = 8) -> dict:
+    """New human RCTs / meta-analyses / reviews / guidelines for one rule, excluding papers we already cite."""
+    item, fresh = _search_ids(rule_id, days, limit, known_pmids())
+    item["candidates"] = _summaries(fresh)
+    return item
 
 
 def _edition_year(title: str) -> int | None:
@@ -165,18 +184,35 @@ def pubchem(compound: str) -> dict:
             "url": f"https://pubchem.ncbi.nlm.nih.gov/compound/{cid}"}
 
 
-def check(rule_ids: list[str] | None = None, days: int = 365, limit: int = 8, with_ada: bool = True) -> dict:
+def check(rule_ids: list[str] | None = None, days: int = 365, limit: int = 8, with_ada: bool = True,
+          progress=None) -> dict:
+    """Search every rule (one esearch each), then ONE batched esummary for all fresh PMIDs.
+    `progress(done, total)` is called after each rule so a caller can show a counter."""
     ids = rule_ids or list(queries())
-    per_rule, errors = [], []
-    for rid in ids:
+    have = known_pmids()
+    per_rule, errors, fresh_by_rule = [], [], {}
+    compounds: dict[str, dict] = {}
+    for n, rid in enumerate(ids, 1):
         try:
-            item = search_new(rid, days, limit)
+            item, fresh = _search_ids(rid, days, limit, have)
+            fresh_by_rule[rid] = fresh
             comp = (queries().get(rid) or {}).get("pubchem_compound")
             if comp:
-                item["pubchem"] = pubchem(comp)
+                compounds.setdefault(comp, pubchem(comp))
+                item["pubchem"] = compounds[comp]
             per_rule.append(item)
         except WatchError as e:
             errors.append({"rule_id": rid, "error": str(e)})
+        if progress:
+            progress(n, len(ids))
+    all_fresh = list(dict.fromkeys(p for v in fresh_by_rule.values() for p in v))
+    try:
+        summ = {s["pmid"]: s for s in _summaries(all_fresh)}
+    except WatchError as e:
+        summ = {}
+        errors.append({"rule_id": "*", "error": f"summaries: {e}"})
+    for item in per_rule:
+        item["candidates"] = [summ[p] for p in fresh_by_rule.get(item["rule_id"], []) if p in summ]
     out = {"checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "days": days,
            "rules": per_rule, "errors": errors,
            "n_candidates": sum(len(r["candidates"]) for r in per_rule),
@@ -191,7 +227,8 @@ def check(rule_ids: list[str] | None = None, days: int = 365, limit: int = 8, wi
     return out
 
 
-def write_report(result: dict, path: Path = REPORT) -> Path:
+def write_report(result: dict, path: Path | None = None) -> Path:
+    path = path or REPORT
     lines = ["# New evidence candidates (unreviewed)", "",
              f"Checked {result['checked_at']} · last {result['days']} days · human RCTs, meta-analyses, systematic "
              "reviews and guidelines only · papers already in `papers.csv` are excluded.", "",

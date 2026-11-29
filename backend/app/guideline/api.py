@@ -104,6 +104,25 @@ def grade(body: dict[str, Any] = Body(...)) -> dict:
 
 # ---------------------------------------------------------------- evidence (verified + watch)
 
+import threading as _threading
+from datetime import datetime as _dt, timezone as _tz
+
+_JOB: dict[str, Any] = {"status": "idle"}
+_JOB_LOCK = _threading.Lock()
+SYNC_LIMIT = 5  # up to this many rules answer directly; more run in the background
+
+
+@app.get("/evidence/latest")
+def evidence_latest() -> dict:
+    """Status of the background check (idle / running with done/total / done / error) and the latest result.
+    Falls back to the last saved result on disk when no job ran since the server started."""
+    from .evidence_watch import CACHE
+    out = dict(_JOB)
+    if out.get("status") == "idle" and CACHE.exists():
+        out.update(status="done", result=json.loads(CACHE.read_text()), source="saved result")
+    return out
+
+
 @app.get("/evidence/{rule_id}")
 def evidence_for_rule(rule_id: str) -> dict:
     """Reviewed papers behind a rule (evidence/papers.csv)."""
@@ -116,20 +135,48 @@ def evidence_for_rule(rule_id: str) -> dict:
     return {"rule_id": rule_id, "papers": rows}
 
 
+def _run_job(ids, days, limit, ada) -> None:
+    from .evidence_watch import WatchError, check, write_report
+
+    def progress(done, total):
+        _JOB.update(done=done, total=total)
+    try:
+        result = check(ids, days, limit, ada, progress=progress)
+        write_report(result)
+        _JOB.update(status="done", finished_at=_dt.now(_tz.utc).isoformat(timespec="seconds"), result=result)
+    except (WatchError, Exception) as e:  # never leave the job stuck in "running"
+        _JOB.update(status="error", error=str(e))
+
+
 @app.post("/evidence/check")
-def evidence_check(body: dict[str, Any] = Body(default={})) -> dict:
-    """Live search for NEW evidence (PubMed), ADA edition check, PubChem records. Reports only; changes nothing.
-    Body: {"rule_ids": [...], "days": 365, "limit": 8, "ada": true}"""
-    from .evidence_watch import WatchError, check
-    ids = body.get("rule_ids")
+def evidence_check(body: dict[str, Any] = Body(default={})) -> Any:
+    """Search PubMed for NEW evidence, check the ADA edition, fetch PubChem records. Reports only; changes nothing.
+    Body: {"rule_ids": [...], "days": 365, "limit": 8, "ada": true}. Up to 5 rules answer directly; more (or all,
+    when rule_ids is omitted) run in the background: the reply is 202 and GET /evidence/latest shows progress."""
+    from fastapi.responses import JSONResponse
+
+    from .evidence_watch import WatchError, check, queries
+    ids = body.get("rule_ids") or None
     if ids:
         unknown = [r for r in ids if get_rule(r) is None]
         if unknown:
             raise HTTPException(404, f"unknown rule(s): {unknown}")
-    try:
-        return check(ids, int(body.get("days", 365)), int(body.get("limit", 8)), bool(body.get("ada", True)))
-    except WatchError as e:
-        raise HTTPException(502, str(e)) from e
+    days, limit, ada = int(body.get("days", 365)), int(body.get("limit", 8)), bool(body.get("ada", True))
+    if ids and len(ids) <= SYNC_LIMIT:
+        try:
+            return check(ids, days, limit, ada)
+        except WatchError as e:
+            raise HTTPException(502, str(e)) from e
+    with _JOB_LOCK:
+        if _JOB.get("status") != "running":
+            total = len(ids or queries())
+            _JOB.clear()
+            _JOB.update(status="running", started_at=_dt.now(_tz.utc).isoformat(timespec="seconds"), done=0, total=total)
+            snapshot = dict(_JOB)
+            _threading.Thread(target=_run_job, args=(ids, days, limit, ada), daemon=True).start()
+        else:
+            snapshot = {k: v for k, v in _JOB.items() if k != "result"}
+    return JSONResponse(status_code=202, content=snapshot | {"poll": "GET /evidence/latest"})
 
 
 @app.get("/guidelines/ada")
