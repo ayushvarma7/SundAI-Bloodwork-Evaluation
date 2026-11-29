@@ -6,7 +6,7 @@
 help:
 	@echo "make setup     install backend (uv) + frontend (npm) dependencies"
 	@echo "make dev       run backend :8000 and frontend :5173 together"
-	@echo "make corpus    (re)download open-access papers and rebuild the index"
+	@echo "make corpus    rebuild the search index from backend/corpus/papers/*.pdf"
 	@echo "make test      backend tests (mock LLM, free) + frontend build"
 	@echo "make contract  validate contracts/examples against contracts/openapi.yaml"
 
@@ -30,7 +30,7 @@ frontend:
 	cd frontend && npm run dev
 
 corpus:
-	cd backend && uv run python -m app.corpus.fetch && uv run python -m app.corpus.build_index
+	cd backend && uv run python -m app.corpus.build_index
 
 test:
 	cd backend && MOCK_LLM=true uv run pytest -q

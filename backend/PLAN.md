@@ -8,7 +8,7 @@ Execute this file **top to bottom**. Each milestone has: **Goal → Files → Co
 2. **The contract is law.** Every response must match `contracts/openapi.yaml` exactly: same field names, every required field present (use `null`, never omit), and the same enum strings. Milestone B10 adds a test that enforces this.
 3. **The only secret is `ANTHROPIC_API_KEY`**, read from the repo-root `.env`. Nothing else may require configuration. Every setting has a default in `app/config.py`.
 4. **Mock mode:** if there is no API key, or `MOCK_LLM=true`, every LLM call returns deterministic fake output (B5). The whole app must run end to end in mock mode. Use it for all tests.
-5. **Model:** `claude-opus-5-5` through the official `anthropic` Python SDK (1.x). Do not change the model, do not call the HTTP API by hand, and do not add other LLM providers.
+5. **Model:** `claude-opus-5-5` through the official `anthropic` Python SDK (2.x is installed; `messages.parse(output_format=...)` works as shown). Do not change the model, do not call the HTTP API by hand, and do not add other LLM providers.
 6. Python 3.12 is managed by `uv`. Every command below runs from `backend/` unless it says otherwise.
 7. Commit after every milestone: `git add backend && git commit -m "backend: B<n> <title>"`. Work on branch `backend/main` and open PRs into `main`.
 
@@ -20,7 +20,8 @@ backend/
 ├── README.md
 ├── pyproject.toml
 ├── .python-version            (3.12)
-├── corpus/seed.json           (given: which papers to download)
+├── corpus/papers/             (local PDFs from the evidence teammate; git-ignored)
+├── corpus/manifest.json       (optional metadata for those PDFs)
 ├── prompts/                   (given: do not rewrite the clinical content)
 │   ├── base_system.md
 │   ├── reference_analyst.md
@@ -40,7 +41,6 @@ backend/
 │   ├── demo_cases.json        3 demo patients loaded on first start
 │   ├── corpus/
 │   │   ├── __init__.py
-│   │   ├── fetch.py           download PDFs (python -m app.corpus.fetch)
 │   │   ├── pdf.py             PDF → pages → chunks
 │   │   ├── index.py           BM25 index + search
 │   │   └── build_index.py     (python -m app.corpus.build_index)
@@ -159,8 +159,8 @@ class Settings:
     mock_llm: bool = _bool("MOCK_LLM", False) or not os.getenv("ANTHROPIC_API_KEY", "").strip()
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BACKEND_DIR / "storage")))
     prompts_dir: Path = BACKEND_DIR / "prompts"
-    seed_file: Path = BACKEND_DIR / "corpus" / "seed.json"
-    auto_fetch_corpus: bool = _bool("AUTO_FETCH_CORPUS", True)
+    papers_dir: Path = BACKEND_DIR / "corpus" / "papers"
+    manifest_file: Path = BACKEND_DIR / "corpus" / "manifest.json"
     retrieval_per_query: int = 5
     evidence_max_chunks: int = 16
     evidence_max_per_doc: int = 4
@@ -538,43 +538,32 @@ class EvaluationRun(EvaluationRunSummary):
 
 ---
 
-## B2. Corpus download (≈45 min)
+## B2. Local paper library (≈20 min)
 
-**Goal:** `uv run python -m app.corpus.fetch` downloads 15–30 open-access research PDFs into `storage/corpus/pdfs/` and writes `storage/corpus/documents.json`. No API key is needed; both endpoints below were tested on 2026-11-29.
+**Decision (2026-11-29):** we do **not** download papers. The evidence teammate collects the PDFs for his rules and stores them locally. The backend indexes whatever is in the drop folder.
 
-**Endpoints**
-- Search: `https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=<q>&format=json&pageSize=10&resultType=lite&sort=CITED%20desc`. Each result has `pmcid`, `title`, `pubYear`, `journalTitle`.
-- Metadata: `https://pmc-oa-opendata.s3.amazonaws.com/metadata/<PMCID>.<v>.json`. Try v = 1..5 and keep the **highest** version that exists (HTTP 200). The JSON has `title`, `citation`, `pdf_url` (for example `s3://pmc-oa-opendata/PMC9870667.1/PMC9870667.1.pdf?md5=…`), and `is_retracted`.
-- PDF: convert `s3://pmc-oa-opendata/<path>?md5=…` to `https://pmc-oa-opendata.s3.amazonaws.com/<path>`. Drop the `?md5=…` part.
-- **Do not** use `europepmc.org/articles/…?pdf=render` or `pmc.ncbi.nlm.nih.gov/.../pdf/`. Both block scripts (403 or a JavaScript challenge).
+**Drop folder:** `backend/corpus/papers/*.pdf`. The PDFs are git-ignored, so each person copies them in locally.
 
-**`app/corpus/fetch.py` algorithm**
+**Optional manifest:** `backend/corpus/manifest.json`, committed. It gives nicer titles and IDs and links papers to rules:
 
-1. Load `settings.seed_file`.
-2. Build the candidate list:
-   - pinned PMCIDs first;
-   - then, for each topic, run the search with `query = topic_query + " AND OPEN_ACCESS:y AND HAS_PDF:y"`;
-   - drop results whose lowercased title contains any `exclude_title_terms`;
-   - keep up to `max_per_topic` per topic;
-   - deduplicate by PMCID.
-3. For each candidate, stopping once `max_total_documents` succeed:
-   - skip it if `storage/corpus/pdfs/<PMCID>.pdf` already exists and is already in `documents.json`;
-   - fetch the metadata; skip if it's missing, if `is_retracted`, or if there's no `pdf_url`;
-   - download the PDF with a 60 s timeout; skip if the bytes don't start with `%PDF`;
-   - count pages with `pypdf.PdfReader`; skip if the count is outside `min_pages..max_pages`;
-   - save the PDF and append a `DocumentSummary`:
-     - `doc_id = pmcid`, `source="pmc"`, `pmcid=pmcid`;
-     - `title` from the metadata (strip HTML tags with `re.sub(r"<[^>]+>", "", t)`);
-     - `year` from the search result's `pubYear`, `journal` from its `journalTitle`;
-     - `pages`; `n_chunks=0` (B3 fills it); `added_at=now()`.
-   - On any exception, log a warning and continue. Never crash the whole fetch.
-4. Write `documents.json`. Print `fetched N documents`.
-5. Use only `urllib.request` with the header `User-Agent: bloodwork-hackathon/1.0`. Sleep 0.2 s between Europe PMC calls.
-6. Add `if __name__ == "__main__": main()`.
+```json
+{"papers": [
+  {"file": "ada_kdigo_ckd_2022.pdf", "doc_id": "PMC9870667", "pmcid": "PMC9870667",
+   "title": "Diabetes Management in CKD: ADA-KDIGO Consensus", "year": 2022,
+   "journal": "Diabetes Care", "rule_ids": ["DM_UACR", "DM_EGFR"]}
+]}
+```
 
-**Verify:** `uv run python -m app.corpus.fetch && ls storage/corpus/pdfs | wc -l`
+Every field except `file` is optional. A PDF that isn't in the manifest is still indexed:
+- `doc_id` = the file stem, lowercased, with non-alphanumerics replaced by `_`;
+- the title comes from the PDF metadata, else the file stem;
+- `source = "upload"`.
 
-**Done when** there are ≥ 15 PDFs, `PMC9870667.pdf` exists, and re-running doesn't re-download anything.
+Documents with a `pmcid` get `source = "pmc"`.
+
+`rule_ids` stays internal (it's not in the contract). Store it in a side file `storage/corpus/rule_links.json` (`{doc_id: [rule_ids]}`) for later use.
+
+**Done when** the folder and manifest locations are agreed with the evidence teammate. The code lives in B3 (`build_index.py`).
 
 ---
 
@@ -645,10 +634,10 @@ def chunk_pages(doc_id: str, doc_title: str, pages: list[str],
 A module-level singleton `INDEX` with these methods:
 - `load()`:
   - read `documents.json` and `chunks.jsonl`;
-  - build `BM25Okapi([tokenize(c.text) for c in chunks])`;
+  - build `BM25Plus([tokenize(c.text) for c in chunks])` (BM25Okapi scores terms that appear in half the docs as 0, which breaks small libraries);
   - set `ready = len(chunks) > 0`;
   - keep `chunks_by_id: dict[str, Chunk]` and `docs: dict[str, DocumentSummary]`.
-- `search(query, k) -> list[SearchHit]`: BM25 scores, top-k with score > 0.
+- `search(query, k) -> list[SearchHit]`: BM25 scores; keep only chunks sharing at least one query token (BM25Plus gives every chunk a baseline score); top-k.
 - `get_chunk(chunk_id) -> Chunk | None`.
 - `add_document(pdf_path, summary: DocumentSummary) -> DocumentSummary`:
   - extract pages, chunk them, append to `chunks.jsonl`;
@@ -670,20 +659,21 @@ def tokenize(text: str) -> list[str]:
 
 ### `app/corpus/build_index.py`
 
-For every document in `documents.json` whose PDF exists:
-- extract pages and chunk them;
-- write all chunks to `chunks.jsonl`, rebuilding it from scratch;
-- update `n_chunks` and `pages`.
-
-Print `indexed D docs, C chunks`.
+`main()` (run as `python -m app.corpus.build_index`):
+1. Read `settings.manifest_file` if present; index its entries by file name.
+2. For every `*.pdf` in `settings.papers_dir` (sorted):
+   - work out the `doc_id`, title and metadata (B2 rules);
+   - copy the file to `storage/corpus/pdfs/<doc_id>.pdf`;
+   - extract pages and chunk them.
+3. Keep previously uploaded documents (`source == "upload"` with no file in `papers_dir`): re-chunk them from `storage/corpus/pdfs/`.
+4. Rewrite `documents.json` and `chunks.jsonl` from scratch, and write `rule_links.json`.
+5. Skip unreadable PDFs with a warning. Print `indexed D docs, C chunks`.
 
 ### Startup behaviour (in `main.py`)
 
 `@app.on_event("startup")` (or a lifespan handler) does the following:
 1. `INDEX.load()`.
-2. If `INDEX.ready` is False **and** `settings.auto_fetch_corpus`:
-   - start a background thread that runs `fetch.main()`, then `build_index.main()`, then `INDEX.load()`;
-   - log `"building corpus in background…"`.
+2. If the PDF files in `papers_dir` differ from the indexed documents (any new file, or none indexed yet), run `build_index.main()` and then `INDEX.load()`. Indexing ~30 PDFs takes seconds, so this runs synchronously.
 3. Seed the demo cases (B4).
 4. Mark any run in `storage/runs` with status `queued` or `running` as `error`, with `errors=["interrupted by server restart"]`.
 
@@ -1405,7 +1395,7 @@ kill %1
 ## B10. Tests (≈1.5 h): all run in mock mode, free
 
 `tests/conftest.py`:
-- set `os.environ["MOCK_LLM"]="true"`, `os.environ["STORAGE_DIR"]` to a pytest `tmp_path_factory` dir and `os.environ["AUTO_FETCH_CORPUS"]="false"`, **before** importing `app`;
+- set `os.environ["MOCK_LLM"]="true"` and `os.environ["STORAGE_DIR"]` to a pytest `tmp_path_factory` dir, **before** importing `app`;
 - build a tiny index from 2 fake chunks: write `documents.json` and `chunks.jsonl` directly into the tmp storage, then call `INDEX.load()`;
 - provide a `client` fixture with `TestClient(app)`.
 
@@ -1455,7 +1445,7 @@ Use `MOCK_LLM=true` for all development except the explicit "real" verification 
 
 | Symptom | Fix |
 |---|---|
-| `index_ready=false` forever | Run `uv run python -m app.corpus.fetch && uv run python -m app.corpus.build_index` and read the warnings. Europe PMC may be slow; re-run it (it resumes) |
+| `index_ready=false` | No PDFs in `backend/corpus/papers/`. Copy the evidence teammate's PDFs there and run `make corpus` (or restart the backend) |
 | `LLMError: ANTHROPIC_API_KEY is invalid` | Check the root `.env`; the line must be `ANTHROPIC_API_KEY=sk-ant-...` with no quotes |
 | `cache_read_input_tokens` always 0 | Something in `system` or `context` varies between calls (timestamps, unsorted JSON, set ordering). `render_context` must be deterministic |
 | `Output truncated` | Raise `LLM_MAX_TOKENS` to 32000 *and* switch `llm.py` to streaming (`client.messages.stream(...)` + `get_final_message()`); ask before doing this |

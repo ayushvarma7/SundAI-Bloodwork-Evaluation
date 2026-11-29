@@ -1,0 +1,14 @@
+{
+  "_comment": "Optional metadata for PDFs in corpus/papers/. Only 'file' is required. Replace these placeholder entries with the evidence teammate's papers.",
+  "papers": [
+    {"file": "PMC9870667.pdf", "doc_id": "PMC9870667", "pmcid": "PMC9870667", "year": 2022, "journal": "Diabetes Care",
+     "title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the ADA and KDIGO",
+     "rule_ids": ["DM_UACR", "DM_EGFR", "DM_KIDNEY_ANNUAL"]},
+    {"file": "PMC4623946.pdf", "doc_id": "PMC4623946", "pmcid": "PMC4623946", "year": 2015, "journal": "Lancet Diabetes Endocrinol",
+     "title": "Long-term effects of lifestyle intervention or metformin on diabetes development: the Diabetes Prevention Program Outcomes Study",
+     "rule_ids": ["PRE_A1C", "PRE_FPG", "PRE_METFORMIN"]},
+    {"file": "PMC5560685.pdf", "doc_id": "PMC5560685", "pmcid": "PMC5560685", "year": 2017, "journal": "PLoS One",
+     "title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+     "rule_ids": ["DM_RANGE_A1C", "DM_RANGE_FPG", "DM_DISCORDANT"]}
+  ]
+}
