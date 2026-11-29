@@ -1,8 +1,21 @@
 # Papers behind each rule
 
-47 references; every PMID checked against PubMed (NCBI E-utilities): title, journal, year and DOI come from the PubMed record, and `human_subjects` from the MeSH tag **Humans** (45 human-subject studies). Machine-readable: [`papers.csv`](papers.csv) and [`rule_pmids.json`](rule_pmids.json) (rule_id → PMIDs). Data sources: [`data_sources.md`](data_sources.md). Rebuild this file with `python evidence/build_papers_md.py`.
+55 references; every PMID checked against PubMed (NCBI E-utilities): title, journal, year and DOI come from the PubMed record, and `human_subjects` from the MeSH tag **Humans** (53 human-subject studies). Machine-readable: [`papers.csv`](papers.csv) and [`rule_pmids.json`](rule_pmids.json) (rule_id → PMIDs). Data sources: [`data_sources.md`](data_sources.md). Rebuild this file with `python evidence/build_papers_md.py`.
 
 Papers support the *rationale* for a rule; thresholds come from the guideline cited in `rules/rule_table.csv` (ADA Standards of Care 2026, USPSTF 2021, KDIGO 2022, AASLD 2023).
+
+## ADA Standards of Care 2026 (guideline sections)
+
+| Paper | Type | Humans | Key finding | Links |
+|---|---|---|---|---|
+| American Diabetes Association Professional Practice Committee (2025). *2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026*. Diabetes Care | Guideline / recommendation | yes | ADA Standards of Care 2026 §2 (Diagnosis and Classification): source of the thresholds in these rules | [PMID 41358893](https://pubmed.ncbi.nlm.nih.gov/41358893/) · [DOI](https://doi.org/10.2337/dc26-S002) |
+| American Diabetes Association Professional Practice Committee (2025). *3. Prevention or Delay of Diabetes and Associated Comorbidities: Standards of Care in Diabetes-2026*. Diabetes Care | Guideline / recommendation | yes | ADA Standards of Care 2026 §3 (Prevention or Delay): source of the thresholds in these rules | [PMID 41358891](https://pubmed.ncbi.nlm.nih.gov/41358891/) · [DOI](https://doi.org/10.2337/dc26-S003) |
+| American Diabetes Association Professional Practice Committee (2025). *4. Comprehensive Medical Evaluation and Assessment of Comorbidities: Standards of Care in Diabetes-2026*. Diabetes Care | Guideline / recommendation | yes | ADA Standards of Care 2026 §4 (Comprehensive Medical Evaluation): source of the thresholds in these rules | [PMID 41358897](https://pubmed.ncbi.nlm.nih.gov/41358897/) · [DOI](https://doi.org/10.2337/dc26-S004) |
+| American Diabetes Association Professional Practice Committee (2025). *6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026*. Diabetes Care | Guideline / recommendation | yes | ADA Standards of Care 2026 §6 (Glycemic Goals): source of the thresholds in these rules | [PMID 41358894](https://pubmed.ncbi.nlm.nih.gov/41358894/) · [DOI](https://doi.org/10.2337/dc26-S006) |
+| American Diabetes Association Professional Practice Committee (2025). *9. Pharmacologic Approaches to Glycemic Treatment: Standards of Care in Diabetes-2026*. Diabetes Care | Guideline / recommendation | yes | ADA Standards of Care 2026 §9 (Pharmacologic Approaches): source of the thresholds in these rules | [PMID 41358900](https://pubmed.ncbi.nlm.nih.gov/41358900/) · [DOI](https://doi.org/10.2337/dc26-S009) |
+| American Diabetes Association Professional Practice Committee (2025). *10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2026*. Diabetes Care | Guideline / recommendation | yes | ADA Standards of Care 2026 §10 (Cardiovascular Disease and Risk Management): source of the thresholds in these rules | [PMID 41358899](https://pubmed.ncbi.nlm.nih.gov/41358899/) · [DOI](https://doi.org/10.2337/dc26-S010) |
+| American Diabetes Association Professional Practice Committee (2025). *11. Chronic Kidney Disease and Risk Management: Standards of Care in Diabetes-2026*. Diabetes Care | Guideline / recommendation | yes | ADA Standards of Care 2026 §11 (Chronic Kidney Disease): source of the thresholds in these rules | [PMID 41358881](https://pubmed.ncbi.nlm.nih.gov/41358881/) · [DOI](https://doi.org/10.2337/dc26-S011) |
+| American Diabetes Association Professional Practice Committee (2025). *13. Older Adults: Standards of Care in Diabetes-2026*. Diabetes Care | Guideline / recommendation | yes | ADA Standards of Care 2026 §13 (Older Adults): source of the thresholds in these rules | [PMID 41358888](https://pubmed.ncbi.nlm.nih.gov/41358888/) · [DOI](https://doi.org/10.2337/dc26-S013) |
 
 ## Safety: very high glucose / A1c (GLY_SAFETY)
 

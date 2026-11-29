@@ -10,6 +10,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 GROUPS = [
+    ("ADA_STANDARDS", "ADA Standards of Care 2026 (guideline sections)"),
     ("GLY_SAFETY", "Safety: very high glucose / A1c (GLY_SAFETY)"),
     ("DM_RANGE_A1C", "Confirming diabetes-range results (DM_RANGE_*, DM_DISCORDANT)"),
     ("PRE_A1C", "Prediabetes: lifestyle program (PRE_A1C, PRE_FPG)"),
@@ -49,7 +50,10 @@ def main() -> None:
            "(ADA Standards of Care 2026, USPSTF 2021, KDIGO 2022, AASLD 2023).", ""]
     seen = set()
     for key, title in GROUPS:
-        sel = [r for r in rows if key in r["rule_ids"].split(";") and (r["pmid"] + r["title"]) not in seen]
+        if key == "ADA_STANDARDS":
+            sel = [r for r in rows if "Standards of Care in Diabetes" in r["title"] and (r["pmid"] + r["title"]) not in seen]
+        else:
+            sel = [r for r in rows if key in r["rule_ids"].split(";") and (r["pmid"] + r["title"]) not in seen]
         if not sel:
             continue
         out += [f"## {title}", "", "| Paper | Type | Humans | Key finding | Links |", "|---|---|---|---|---|"]

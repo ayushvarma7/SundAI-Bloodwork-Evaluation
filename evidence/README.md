@@ -30,6 +30,7 @@ For every rule in `rules/rule_table.csv`, attach:
 | `rule_pmids.json` | `{rule_id: [pmid, ...]}` for the evidence linker |
 | `data_sources.md` | NHANES tables + codebooks, guideline links, quality measures |
 | `build_papers_md.py` | Rebuilds `PAPERS.md` and `rule_pmids.json` from `papers.csv` |
+| `new_candidates.md` | **Unreviewed** new papers per rule + ADA edition check, from the evidence watch (below) |
 
 ## Tasks
 
@@ -37,3 +38,19 @@ For every rule in `rules/rule_table.csv`, attach:
 - [ ] **(by 2:30)** All verified rules; write the PMIDs back into the CSV.
 - [ ] Tag `study_type` (guideline / meta-analysis / RCT / cohort) and human vs animal, to fit the event theme of claims vs evidence.
 - [ ] Freeze the cache before 4:30.
+
+## Evidence watch (new papers, ADA updates, PubChem)
+
+`backend/app/guideline/evidence_watch.py` searches PubMed for new human RCTs, meta-analyses, systematic reviews and guidelines per rule (queries in `rules/evidence_queries.csv`, editable), skips papers already in `papers.csv`, checks whether an ADA Standards of Care edition newer than the one `rules/rule_table.csv` cites is in PubMed, and pulls PubChem records for compounds a rule names (only metformin today). **It only reports.** A reviewer accepts a paper, which re-verifies it against PubMed (incl. the MeSH "Humans" tag) and appends it to `papers.csv`.
+
+```bash
+cd backend
+uv run python -m app.guideline.evidence_watch --days 365            # all rules -> evidence/new_candidates.md
+uv run python -m app.guideline.evidence_watch --rule DM_UACR --days 730
+uv run python -m app.guideline.evidence_watch --ada                 # ADA edition check
+uv run python -m app.guideline.evidence_watch --sync-ada            # link rules to the current ADA section records
+uv run python -m app.guideline.evidence_watch --accept PMID --rule RULE_ID --why "one-line finding"
+python ../evidence/build_papers_md.py                                # rebuild PAPERS.md after accepting
+```
+
+API (rule-engine service): `GET /evidence/{rule_id}`, `POST /evidence/check` `{"rule_ids": [...], "days": 365}`, `GET /guidelines/ada`. Set `NCBI_API_KEY` for a higher PubMed rate limit.
