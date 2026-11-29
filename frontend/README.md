@@ -6,3 +6,16 @@ Screens: Home · Cases (upload any JSON) · Case detail (doctor view / patient v
 
 Develop against mocks (`VITE_USE_MOCKS=true`, the default in `.env.development`), which serve `contracts/examples/*.json`. Switch to the real backend at checkpoint C1.
 Run it from the repo root: `make dev` → http://localhost:5173
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm install` | Install dependencies (first time) |
+| `npm run dev` | Start the dev server on http://localhost:5173 (proxies `/api` to `localhost:8000`) |
+| `npm run build` | Typecheck + production build (must pass with zero TS errors before every commit) |
+| `npm run gen:types` | Regenerate `src/api/schema.d.ts` from `../contracts/openapi.yaml` |
+
+**Mock mode:** `.env.development` sets `VITE_USE_MOCKS=true`, so the app serves `contracts/examples/*.json` with a 300 ms delay and shows a "MOCK DATA" badge. Set it to `false` to talk to the real backend.
+
+TypeScript is pinned to 5.9 because `openapi-typescript` does not yet support TypeScript 7.

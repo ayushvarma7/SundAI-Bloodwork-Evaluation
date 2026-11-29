@@ -15,7 +15,7 @@
 | Dev B | `frontend/` (React dashboard) | [`frontend/PLAN.md`](frontend/PLAN.md) |
 | Both (frozen) | `contracts/` (OpenAPI + example JSON) | [`contracts/README.md`](contracts/README.md) |
 
-The data team hands over **any JSON**; `POST /api/cases` adapts it. **Run:** `cp .env.example .env` → paste `ANTHROPIC_API_KEY` → `make setup && make dev` → http://localhost:5173. Nothing else is required: papers download automatically from PubMed Central's open-access bucket on first start.
+The data team hands over **any JSON**; `POST /api/cases` adapts it. **Run:** `cp .env.example .env` → paste `ANTHROPIC_API_KEY` → `make setup && make dev` → http://localhost:5173. Research-paper PDFs from the evidence teammate go in `backend/corpus/papers/` (git-ignored); the backend indexes them on start.
 
 ## 1. Problem
 

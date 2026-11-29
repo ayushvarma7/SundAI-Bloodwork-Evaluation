@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+/*
+ * Palette adapted from autolab.ai: warm paper + ink neutrals, deep green accent, mint scale.
+ * Tailwind's slate (neutrals), blue (accent) and green (positive) scales are remapped,
+ * so every existing utility picks up the theme.
+ */
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+
+  --color-paper: #fffaf7;
+  --color-ink: #181917;
+  --color-body: #57564f;
+  --color-muted: #77736c;
+  --color-line: #e4dcd4;
+  --color-wash: #f4eee7;
+  --color-accent: #346a50;
+  --color-mint: #a5d8bc;
+  --color-mint-pale: #e7f4eb;
+  --color-mint-ink: #1a392a;
+
+  /* neutrals: paper → ink */
+  --color-slate-50: #fbf6f2;
+  --color-slate-100: #f4eee7;
+  --color-slate-200: #e4dcd4;
+  --color-slate-300: #cfc8bf;
+  --color-slate-400: #a29d94;
+  --color-slate-500: #77736c;
+  --color-slate-600: #57564f;
+  --color-slate-700: #41433d;
+  --color-slate-800: #2b2c28;
+  --color-slate-900: #181917;
+
+  /* accent: mint → deep green */
+  --color-blue-50: #f0f3eb;
+  --color-blue-100: #e7f4eb;
+  --color-blue-200: #bfe5ce;
+  --color-blue-300: #a5d8bc;
+  --color-blue-400: #86bd9e;
+  --color-blue-500: #4f8a6b;
+  --color-blue-600: #346a50;
+  --color-blue-700: #2b5a43;
+  --color-blue-800: #1a392a;
+
+  /* positive status: mint family */
+  --color-green-50: #e7f4eb;
+  --color-green-100: #d6eddd;
+  --color-green-200: #bfe5ce;
+  --color-green-300: #a5d8bc;
+  --color-green-500: #4f8a6b;
+  --color-green-600: #346a50;
+  --color-green-700: #2b5a43;
+  --color-green-800: #1a392a;
+
+  /* warm, slightly muted warning / danger to sit on paper */
+  --color-amber-50: #fbf3e6;
+  --color-amber-200: #ecd5ad;
+  --color-amber-500: #c98a2b;
+  --color-amber-700: #8a5a14;
+  --color-amber-800: #74490f;
+  --color-amber-900: #5c3a0c;
+  --color-red-50: #fbeeea;
+  --color-red-100: #f6dcd5;
+  --color-red-200: #eec3b8;
+  --color-red-500: #c4553d;
+  --color-red-600: #a9432d;
+  --color-red-700: #8c3522;
+  --color-red-800: #722a1b;
+  --color-violet-50: #f1eef6;
+  --color-violet-200: #d9cfe8;
+  --color-violet-700: #5b4785;
+}
+
+:root { color-scheme: light; }
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  h1 {
+    @apply font-serif font-normal tracking-tight text-ink;
+  }
+  ::selection { background: var(--color-mint); color: var(--color-mint-ink); }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  input[type="checkbox"] { accent-color: var(--color-accent); }
+}

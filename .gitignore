@@ -22,3 +22,4 @@ dist/
 
 # platform runtime data
 backend/storage/
+backend/corpus/papers/*.pdf
