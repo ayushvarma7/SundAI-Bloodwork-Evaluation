@@ -1,0 +1,10 @@
+{
+  "patient": "patient_c",
+  "labeler": "hand label (E5 reference)",
+  "actions": [
+    {"order": 1, "action_type": "treatment_adjustment", "test": null, "interval_days": null, "source_text": "Will discuss intensifying her diabetes treatment"},
+    {"order": 2, "action_type": "routine_retest", "test": "hba1c", "interval_days": 90, "source_text": "recheck A1c in 3 months"},
+    {"order": 3, "action_type": "bp_management", "test": "blood_pressure", "interval_days": 28, "source_text": "start home BP log and follow up in 4 weeks to discuss blood pressure management"},
+    {"order": 4, "action_type": "other", "test": null, "interval_days": null, "source_text": "Continue current statin."}
+  ]
+}

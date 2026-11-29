@@ -1,0 +1,11 @@
+{
+  "patient": "patient_c",
+  "labeler": "hand label (E5 reference)",
+  "actions": [
+    {"order": 1, "action_type": "repeat_test", "test": "uacr", "interval_days": 90, "source_text": "Repeat urine ACR in 3 months to confirm"},
+    {"order": 2, "action_type": "kidney_protection", "test": null, "interval_days": null, "source_text": "discuss kidney-protective options"},
+    {"order": 3, "action_type": "bp_management", "test": "blood_pressure", "interval_days": 30, "source_text": "will address BP treatment at a follow-up in 1 month"},
+    {"order": 4, "action_type": "lifestyle_program", "test": null, "interval_days": null, "source_text": "reinforce diet and exercise"},
+    {"order": 5, "action_type": "routine_retest", "test": "hba1c", "interval_days": 365, "source_text": "recheck A1c in 12 months"}
+  ]
+}

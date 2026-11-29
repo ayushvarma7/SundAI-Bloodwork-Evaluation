@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from jsonschema import Draft202012Validator
 
 from .engine import compare_screening, plan
+from .grader import GraderError, grade as run_grade
 from .normalizer import PanelError
 from .rules import REPO, get_rule, load_rules
 
@@ -80,3 +81,22 @@ def compare(patient: str) -> dict:
         raise HTTPException(404, f"no demo patient {patient}; have {sorted(pts)}")
     validate_panel(pts[patient])
     return compare_screening(pts[patient])
+
+
+@app.post("/grade")
+def grade(body: dict[str, Any] = Body(...)) -> dict:
+    """Body: {panel | patient, clinician_plan, extracted?}. `extracted` skips the LLM (offline/hand labels)."""
+    panel = body.get("panel")
+    if panel is None and body.get("patient"):
+        panel = demo_patients().get(body["patient"])
+        if panel is None:
+            raise HTTPException(404, f"no demo patient {body['patient']}")
+    if panel is None:
+        raise HTTPException(422, "need `panel` or `patient`")
+    validate_panel(panel)
+    try:
+        return run_grade(panel, body.get("clinician_plan"), body.get("extracted"))
+    except PanelError as e:
+        raise HTTPException(422, str(e)) from e
+    except GraderError as e:
+        raise HTTPException(502 if "Anthropic" in str(e) or "model" in str(e) else 422, str(e)) from e
