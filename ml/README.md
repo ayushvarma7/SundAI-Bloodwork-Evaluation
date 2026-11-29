@@ -99,3 +99,16 @@ Survey-weighted mean ± SD across the 5 outer folds:
 | Under 35: USPSTF | 0.00 | 1.00 | n/a | |
 
 The single 70/30 split in `e1_tree.py` gave ADA 0.60 in under-35s; the cross-validated estimate is 0.49 ± 0.13, so quote that. The under-35 differences between ADA and the under-35 tree are within the fold-to-fold spread.
+
+## Figures for slides
+
+`cd ml && python figures.py` (after `e1_validation.py`) writes to `ml/results/`:
+
+| File | Shows |
+|---|---|
+| `fig1_never_told.png` | E2: share never told, 95% CIs |
+| `fig2_cv_folds.png` | E1: every CV fold as a dot, mean ± SD, all adults and under 35 |
+| `fig3_roc.png` | E1: tree ROC per fold, ADA / USPSTF operating points |
+| `fig4_tradeoff.png` | E1: share screened vs share of dysglycemia found |
+| `fig5_synthetic_trajectories.png` | Rules firing by scenario and visit (96 synthetic patients × 4 visits) |
+| `fig6_rule_frequency_nhanes.png` | Survey-weighted share of US adults for whom each rule fires |
