@@ -1,5 +1,6 @@
 import json
 import logging
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .cases.ingest import all_cases, ingest_any
 from .config import settings
-from .corpus import build_index
+from .corpus import build_index, fetch
 from .corpus.index import INDEX
 from .evaluation.runner import load_runs
 from .routers import cases, corpus, evaluations, health
@@ -17,9 +18,23 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("main")
 
 
+def bootstrap_library() -> None:
+    """First start with an empty library: download the open-access evidence papers, then index them."""
+    try:
+        fetch.main()
+        build_index.main()
+        INDEX.load()
+        log.info("evidence library ready: %d chunks", len(INDEX.chunks))
+    except Exception as e:  # offline or blocked: the app still runs, the library stays empty
+        log.warning("could not build the evidence library: %s", e)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if build_index.needs_rebuild():
+    if settings.auto_fetch_corpus and fetch.library_is_empty():
+        log.info("library is empty: downloading open-access evidence papers in the background")
+        threading.Thread(target=bootstrap_library, daemon=True).start()
+    elif build_index.needs_rebuild():
         log.info("new PDFs in %s: building index", settings.papers_dir)
         build_index.main()
     INDEX.load()

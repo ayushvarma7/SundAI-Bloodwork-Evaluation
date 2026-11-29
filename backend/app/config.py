@@ -23,6 +23,8 @@ class Settings:
     mock_llm: bool = _bool("MOCK_LLM", False) or not os.getenv("ANTHROPIC_API_KEY", "").strip()
     # Cache real LLM responses on disk so identical requests never spend tokens twice
     llm_cache: bool = _bool("LLM_CACHE", True)
+    # Download open-access evidence PDFs (evidence/papers.csv) on first start if the library is empty
+    auto_fetch_corpus: bool = _bool("AUTO_FETCH_CORPUS", True)
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BACKEND_DIR / "storage")))
     prompts_dir: Path = BACKEND_DIR / "prompts"
     papers_dir: Path = Path(os.getenv("PAPERS_DIR", str(BACKEND_DIR / "corpus" / "papers")))
