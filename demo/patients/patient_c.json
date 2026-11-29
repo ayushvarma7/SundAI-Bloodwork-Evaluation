@@ -1,0 +1,34 @@
+{
+  "patient_id": "patient_c",
+  "label": "Patient C: known diabetes, two clinicians",
+  "panel_date": "2026-11-29",
+  "age": 58,
+  "sex": "F",
+  "race_eth": "nh_black",
+  "bmi": 32.1,
+  "waist_cm": 101,
+  "sbp": [
+    140,
+    136,
+    138
+  ],
+  "dbp": [
+    86,
+    84,
+    82
+  ],
+  "has_diabetes": true,
+  "on_statin": true,
+  "family_hx_diabetes": true,
+  "cvd_history": false,
+  "smoker": false,
+  "htn_history": true,
+  "labs": {
+    "hba1c": 8.4,
+    "uacr": 45,
+    "creatinine": 0.9,
+    "ldl_c": 64,
+    "hdl_c": 48,
+    "triglycerides": 168
+  }
+}

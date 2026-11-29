@@ -1,0 +1,29 @@
+{
+  "patient_id": "patient_b",
+  "label": "Patient B: guidelines disagree (age 30, Asian American, BMI 24)",
+  "panel_date": "2026-11-29",
+  "age": 30,
+  "sex": "F",
+  "race_eth": "nh_asian",
+  "bmi": 24.0,
+  "waist_cm": 80,
+  "sbp": [
+    118,
+    116
+  ],
+  "dbp": [
+    74,
+    72
+  ],
+  "has_diabetes": false,
+  "on_statin": false,
+  "family_hx_diabetes": true,
+  "cvd_history": false,
+  "smoker": false,
+  "htn_history": false,
+  "labs": {
+    "hba1c": 5.9,
+    "hdl_c": 58,
+    "total_cholesterol": 182
+  }
+}

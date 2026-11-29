@@ -1,0 +1,34 @@
+{
+  "patient_id": "patient_a",
+  "label": "Patient A: undiagnosed, diabetes range",
+  "panel_date": "2026-11-29",
+  "age": 52,
+  "sex": "M",
+  "race_eth": "nh_white",
+  "bmi": 31.4,
+  "waist_cm": 108,
+  "sbp": [
+    134,
+    130,
+    132
+  ],
+  "dbp": [
+    84,
+    82,
+    82
+  ],
+  "has_diabetes": false,
+  "on_statin": false,
+  "family_hx_diabetes": false,
+  "cvd_history": false,
+  "smoker": false,
+  "htn_history": false,
+  "labs": {
+    "hba1c": 7.1,
+    "fasting_glucose": 142,
+    "triglycerides": 260,
+    "hdl_c": 36,
+    "ldl_c": 128,
+    "creatinine": 0.95
+  }
+}

@@ -35,3 +35,8 @@ Rows with `team_judgment = true` in `rule_table.csv` rely on a choice we made, n
 | Under 35 | BMI ≥ 25 (≥ 23 Asian American) **and** ≥ 1 risk factor | Not recommended (clinician may consider earlier for high-risk groups) |
 | BMI requirement | Only for < 35 | Overweight or obesity (BMI ≥ 25) required |
 | Normal result | Repeat at least every 3 years | Every 3 years may be reasonable |
+
+## Companion files
+
+- `action_vocab.csv`: rule → grader vocabulary (`action_types`, `tests`; `|`-separated, `*` = test optional). The first `action_type` + first `test` is the planner's merge key, so rules that share it (e.g. `PRE_A1C`, `PRE_FPG`, `METSYN` → lifestyle program) merge into one action at the earliest due date.
+- `screening_criteria.csv`: ADA vs USPSTF eligibility expressions for `GET /compare/{patient}` and E1.
