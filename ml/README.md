@@ -76,3 +76,26 @@ cd ml && python e2_undiagnosed.py && python e1_tree.py && python e3_a1c_goals.py
 ```
 
 Outputs in `ml/results/`: `e1_metrics.json`, `e1_tree.png`, `e1_tree_rules.txt`, `e1_comparison.png`, `e2_undiagnosed.json`, `e3_a1c_goals.json`, `e3_a1c_goals.png`. Weighted estimates use `WTMECPRP` (A1c) / `WTSAFPRP` (fasting glucose) with Taylor-linearized CIs (`SDMVPSU`, `SDMVSTRA`; `survey.py`).
+
+## E1 validation (use these numbers)
+
+`python ml/e1_validation.py` -> `ml/results/e1_validation.json`, `e1_validation.png`
+
+- **Nested cross-validation:** outer 5 folds for the estimates; inner 5-fold grid search picks the tree's `max_depth` (2-6) and `min_samples_leaf` (25-200) by balanced accuracy. Settings are never chosen on test data.
+- **Grouped by survey cluster** (`SDMVSTRA` x `SDMVPSU`, 49 clusters): no cluster appears in both train and test.
+- **Hill-compliant:** the lab-to-action held-out people (2,463) are regenerated from `lab-action-datasets/scripts/build_hill_splits.py` (seed 20261129, same 8,209-person core-panel table in SEQN order) and excluded; 2,073 of them were in the E1 population. A model trained this way may be submitted to the hill.
+- **Under-35 tree:** trained only on adults under 35, tuned the same way.
+
+Survey-weighted mean ± SD across the 5 outer folds:
+
+| | Sensitivity | Specificity | Yield | AUROC |
+|---|---|---|---|---|
+| All adults: tree | 0.73 ± 0.05 | 0.57 ± 0.07 | 0.58 ± 0.01 | 0.70 ± 0.03 |
+| All adults: ADA | 0.91 ± 0.02 | 0.29 ± 0.03 | 0.50 ± 0.02 | |
+| All adults: USPSTF | 0.57 ± 0.03 | 0.65 ± 0.04 | 0.56 ± 0.02 | |
+| Under 35: all-ages tree | 0.29 ± 0.11 | 0.89 ± 0.06 | 0.47 ± 0.11 | 0.67 ± 0.04 |
+| Under 35: under-35 tree | 0.59 ± 0.13 | 0.64 ± 0.06 | 0.35 ± 0.03 | 0.65 ± 0.03 |
+| Under 35: ADA | 0.49 ± 0.13 | 0.68 ± 0.05 | 0.34 ± 0.09 | |
+| Under 35: USPSTF | 0.00 | 1.00 | n/a | |
+
+The single 70/30 split in `e1_tree.py` gave ADA 0.60 in under-35s; the cross-validated estimate is 0.49 ± 0.13, so quote that. The under-35 differences between ADA and the under-35 tree are within the fold-to-fold spread.
