@@ -5,7 +5,7 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
       <p className="font-semibold">Something went wrong</p>
       <p className="mt-1 break-words">{msg}</p>
       {onRetry && (
-        <button onClick={onRetry} className="mt-3 rounded-md bg-red-600 px-3 py-1.5 text-white hover:bg-red-700">
+        <button onClick={onRetry} className="mt-3 rounded-md bg-red-600 px-3 py-1.5 text-paper hover:bg-red-700">
           Retry
         </button>
       )}

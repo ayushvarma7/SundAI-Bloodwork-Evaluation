@@ -110,7 +110,7 @@ export default function CaseDetailPage() {
     <EvidenceProvider evidence={a?.evidence}>
       <div className="space-y-6">
         <header>
-          <h1 className="text-2xl font-bold">{c.label}</h1>
+          <h1 className="font-serif text-4xl">{c.label}</h1>
           <p className="mt-1 text-sm text-slate-500">
             {c.source} · {c.panel_date ? `Panel ${fmtDate(c.panel_date)}` : "No panel date: due dates count from today"}
           </p>
@@ -165,7 +165,7 @@ export default function CaseDetailPage() {
                   title="Not analyzed yet"
                   text="Retrieve evidence from the paper library and write a ranked, cited follow-up plan."
                   action={
-                    <button onClick={() => analyze.mutate()} className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
+                    <button onClick={() => analyze.mutate()} className="rounded-lg bg-accent px-4 py-2 font-medium text-paper hover:bg-blue-800">
                       Analyze with evidence
                     </button>
                   }

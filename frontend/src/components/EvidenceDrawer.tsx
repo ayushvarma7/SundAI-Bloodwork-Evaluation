@@ -100,7 +100,7 @@ function EvidenceDrawer({ target, evidence, onClose }: { target: Target; evidenc
               )}
               <button
                 onClick={() => window.open(pdfUrl(chunk.doc_id, chunk.page_start), "_blank")}
-                className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700"
+                className="rounded-lg bg-ink px-3 py-2 text-sm font-medium text-paper hover:bg-slate-700"
               >
                 Open PDF at page {chunk.page_start}
               </button>

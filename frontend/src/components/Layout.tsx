@@ -14,10 +14,11 @@ const NAV = [
 export function Layout() {
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <NavLink to="/" className="text-base font-bold tracking-tight text-slate-900">
-            Bloodwork → Action
+      <header className="sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
+          <NavLink to="/" className="flex items-center gap-2 font-serif text-xl tracking-tight text-ink">
+            <span className="inline-block h-4 w-1.5 rounded-sm bg-accent" aria-hidden />
+            Bloodwork <span className="text-accent">→</span> Action
           </NavLink>
           <nav className="flex flex-wrap gap-1 text-sm">
             {NAV.map((n) => (
@@ -27,8 +28,8 @@ export function Layout() {
                 end={n.end}
                 className={({ isActive }) =>
                   clsx(
-                    "rounded-md px-2.5 py-1.5 font-medium",
-                    isActive ? "bg-slate-900 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                    "rounded-lg px-3 py-1.5 font-medium transition-colors",
+                    isActive ? "bg-mint-pale text-mint-ink ring-1 ring-inset ring-green-200" : "text-body hover:bg-wash hover:text-ink",
                   )
                 }
               >
@@ -47,7 +48,7 @@ export function Layout() {
         </div>
         <DisclaimerBanner />
       </header>
-      <main className="mx-auto max-w-7xl px-4 py-6">
+      <main className="mx-auto max-w-7xl px-4 py-8">
         <Outlet />
       </main>
     </div>

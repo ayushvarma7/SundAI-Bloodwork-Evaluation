@@ -41,7 +41,7 @@ export default function EvaluatePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Doctor Panel</h1>
+      <h1 className="font-serif text-4xl">Doctor Panel</h1>
 
       <Card title="The five doctors">
         <p className="mb-4 text-sm text-slate-600">
@@ -103,7 +103,7 @@ export default function EvaluatePage() {
                   include_consensus: consensus,
                 })
               }
-              className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+              className="rounded-lg bg-accent px-4 py-2 font-medium text-paper hover:bg-blue-800 disabled:opacity-50"
             >
               {start.isPending ? "Starting…" : "Run doctor panel"}
             </button>

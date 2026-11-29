@@ -75,8 +75,22 @@ export function useAnalyze(id: string) {
   });
 }
 
+// Display-only: doctor identity colors tuned to the app palette (the API's colors are the fallback).
+const DOCTOR_COLOR: Record<string, string> = {
+  d1_guideline: "#346a50",
+  d2_busy_pcp: "#c08a3e",
+  d3_proactive: "#b5543c",
+  d4_conservative: "#5b8f94",
+  d5_patient_centered: "#7a5c8e",
+};
+
 export const useDoctors = () =>
-  useQuery({ queryKey: ["doctors"], queryFn: () => api<Doctor[]>("/api/doctors"), staleTime: Infinity });
+  useQuery({
+    queryKey: ["doctors"],
+    queryFn: () => api<Doctor[]>("/api/doctors"),
+    staleTime: Infinity,
+    select: (ds) => ds.map((d) => ({ ...d, color: DOCTOR_COLOR[d.doctor_id] ?? d.color })),
+  });
 
 export const useEvaluations = () =>
   useQuery({ queryKey: ["evaluations"], queryFn: () => api<EvaluationRunSummary[]>("/api/evaluations") });

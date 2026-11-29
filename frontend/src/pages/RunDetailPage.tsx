@@ -52,7 +52,7 @@ function CaseComparison({ c, doctors }: { c: CaseResult; doctors: Doctor[] }) {
         )}
         <div className="overflow-x-auto pb-2">
           <div className="grid min-w-[1100px] grid-cols-7 gap-2 xl:min-w-0">
-            <PlanColumn title="Reference" headerColor="#64748b" plan={c.reference?.plan ?? null} />
+            <PlanColumn title="Reference" headerColor="#a29d94" plan={c.reference?.plan ?? null} />
             {docOrder.map((d) => {
               const dp = c.doctor_plans.find((p) => p.doctor_id === d.doctor_id)!;
               return (
@@ -66,7 +66,7 @@ function CaseComparison({ c, doctors }: { c: CaseResult; doctors: Doctor[] }) {
                 />
               );
             })}
-            {c.consensus && <PlanColumn title="Consensus" headerColor="#0f172a" plan={c.consensus} />}
+            {c.consensus && <PlanColumn title="Consensus" headerColor="#181917" plan={c.consensus} />}
           </div>
         </div>
         <Card title="Where the doctors disagree">
@@ -105,7 +105,7 @@ export default function RunDetailPage() {
       <header className="space-y-3">
         <Link to="/evaluate" className="text-sm text-blue-600 hover:underline">← Doctor Panel</Link>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-mono text-xl font-bold">{r.run_id}</h1>
+          <h1 className="font-mono text-xl font-semibold">{r.run_id}</h1>
           <RunStatusBadge status={r.status} />
           <span className="text-sm text-slate-600">Cost so far {usd(r.usage.est_cost_usd)} · {r.usage.calls} calls</span>
         </div>
@@ -133,7 +133,7 @@ export default function RunDetailPage() {
             </Card>
             <div className="space-y-6">
               <Card title="Mean Fleiss κ">
-                <p className="text-4xl font-bold tabular-nums">{num(k, 2)}</p>
+                <p className="font-serif text-5xl tabular-nums">{num(k, 2)}</p>
                 {k != null && <p className="text-sm text-slate-600">{kappaLabel(k)} agreement</p>}
               </Card>
               <Card title="Most contested actions">
@@ -154,7 +154,7 @@ export default function RunDetailPage() {
               onClick={() => setSel(c.case_id)}
               className={clsx(
                 "flex items-center gap-2 rounded-full border px-3 py-1 text-sm",
-                current?.case_id === c.case_id ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 hover:bg-slate-50",
+                current?.case_id === c.case_id ? "border-slate-900 bg-slate-900 text-paper" : "border-slate-300 hover:bg-slate-50",
               )}
             >
               <span className={`h-2 w-2 rounded-full ${DOT[c.status]}`} aria-label={c.status} />

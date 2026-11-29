@@ -8,13 +8,13 @@ export function CompositeChart({ rows, doctors }: { rows: LeaderboardRow[]; doct
       name: r.name.split(" ")[0],
       full: r.name,
       composite: r.composite,
-      color: doctors.find((d) => d.doctor_id === r.doctor_id)?.color ?? "#64748b",
+      color: doctors.find((d) => d.doctor_id === r.doctor_id)?.color ?? "#a29d94",
     }));
   return (
     <div style={{ height: 220 }}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
-          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e4dcd4" />
           <XAxis dataKey="name" tick={{ fontSize: 12 }} />
           <YAxis domain={[0, 1]} tick={{ fontSize: 12 }} />
           <Tooltip

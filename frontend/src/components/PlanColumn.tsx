@@ -46,7 +46,7 @@ export function PlanColumn({
   const actions = plan ? [...plan.actions].sort((a, b) => a.rank - b.rank) : [];
   return (
     <div className="flex min-w-[220px] flex-col overflow-hidden rounded-lg border border-slate-200 bg-slate-50">
-      <div className="px-3 py-2 text-white" style={{ background: headerColor }}>
+      <div className="px-3 py-2 text-paper" style={{ background: headerColor }}>
         <p className="truncate text-sm font-semibold" title={title}>{title}</p>
         <p className="text-xs opacity-90">{plan ? `${actions.length} action${actions.length === 1 ? "" : "s"}` : "—"}</p>
       </div>

@@ -20,7 +20,7 @@ export function AgreementHeatmap({ matrix, doctors }: { matrix: Record<string, R
                   key={c}
                   title={`${short(r)} × ${short(c)}: ${v.toFixed(2)}`}
                   className="flex h-12 items-center justify-center rounded tabular-nums font-semibold"
-                  style={{ background: `rgba(37, 99, 235, ${v})`, color: v > 0.5 ? "white" : "#0f172a" }}
+                  style={{ background: `rgba(52, 106, 80, ${v})`, color: v > 0.5 ? "#fffaf7" : "#181917" }}
                 >
                   {v.toFixed(2)}
                 </div>

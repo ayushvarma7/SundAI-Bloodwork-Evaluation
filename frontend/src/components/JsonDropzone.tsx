@@ -36,7 +36,7 @@ export function JsonDropzone() {
         rows={12}
         spellCheck={false}
         placeholder='{"cases": [ ... ]}'
-        className="w-full rounded-md border border-slate-300 p-2 font-mono text-xs focus:border-blue-500 focus:outline-none"
+        className="w-full rounded-lg border border-slate-300 p-2 font-mono text-xs focus:border-blue-500 focus:outline-none"
       />
       <p className="mt-1 text-xs text-slate-500">
         Any JSON works: one patient object, an array, or {'{"cases": [...]}'}. Unknown fields are kept.
@@ -48,14 +48,14 @@ export function JsonDropzone() {
         </label>
         <button
           onClick={() => setText(JSON.stringify(example, null, 2))}
-          className="ml-auto rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
+          className="ml-auto rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
         >
           Load example
         </button>
         <button
           onClick={upload}
           disabled={!text.trim() || ingest.isPending}
-          className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+          className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-paper hover:bg-slate-700 disabled:opacity-50"
         >
           {ingest.isPending ? "Uploading…" : "Upload"}
         </button>

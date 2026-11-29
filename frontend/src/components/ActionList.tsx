@@ -11,8 +11,8 @@ export function ActionList({ actions }: { actions: Action[] }) {
       {sorted.map((a) => {
         const p = PRIORITY_STYLE[a.priority];
         return (
-          <li key={a.rank} className="flex gap-3 rounded-lg border border-slate-200 p-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white">
+          <li key={a.rank} className="flex gap-4 rounded-xl border border-line bg-paper/60 p-4 transition-colors hover:border-slate-300 hover:bg-white">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-mint-pale font-serif text-base text-mint-ink ring-1 ring-green-200">
               {a.rank}
             </span>
             <div className="min-w-0 flex-1">

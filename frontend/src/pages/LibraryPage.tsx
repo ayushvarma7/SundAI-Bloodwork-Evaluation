@@ -28,12 +28,12 @@ function SearchCard() {
           onChange={(e) => setQ(e.target.value)}
           placeholder="e.g. HbA1c 6.5% confirm repeat test"
           aria-label="Search query"
-          className="min-w-0 flex-1 rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+          className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
         />
-        <select value={k} onChange={(e) => setK(Number(e.target.value))} aria-label="Results" className="rounded-md border border-slate-300 px-2 text-sm">
+        <select value={k} onChange={(e) => setK(Number(e.target.value))} aria-label="Results" className="rounded-lg border border-slate-300 px-2 text-sm">
           {[5, 8, 12].map((n) => <option key={n} value={n}>k={n}</option>)}
         </select>
-        <button className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700">Search</button>
+        <button className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-paper hover:bg-slate-700">Search</button>
       </form>
       {search.isPending && <Spinner />}
       {search.isError && <div className="mt-3"><ErrorBox error={search.error} /></div>}
@@ -68,7 +68,7 @@ export default function LibraryPage() {
   return (
     <EvidenceProvider>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Evidence Library</h1>
+        <h1 className="font-serif text-4xl">Evidence Library</h1>
         <div className="grid gap-6 lg:grid-cols-3">
           <PdfUpload />
           <div className="min-w-0 lg:col-span-2">

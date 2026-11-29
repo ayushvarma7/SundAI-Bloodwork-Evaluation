@@ -13,10 +13,15 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={clsx("rounded-xl border border-slate-200 bg-white p-4 shadow-sm min-w-0", className)}>
+    <section
+      className={clsx(
+        "min-w-0 rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(24,25,23,0.04),0_8px_24px_-12px_rgba(24,25,23,0.08)]",
+        className,
+      )}
+    >
       {(title || actions) && (
-        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          {title && <h2 className="text-sm font-semibold text-slate-800">{title}</h2>}
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          {title && <h2 className="font-serif text-xl leading-tight text-ink">{title}</h2>}
           {actions}
         </header>
       )}

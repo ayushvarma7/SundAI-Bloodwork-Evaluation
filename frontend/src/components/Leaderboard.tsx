@@ -7,7 +7,7 @@ const COMPOSITE_HELP =
   "Composite = mean of: judge overall / 5 (dropped if the judge is off), F1 vs reference, citation validity, and 1 − min(1, diagnostic-language hits / cases).";
 
 export function Leaderboard({ rows, doctors }: { rows: LeaderboardRow[]; doctors: Doctor[] }) {
-  const color = (id: string) => doctors.find((d) => d.doctor_id === id)?.color ?? "#64748b";
+  const color = (id: string) => doctors.find((d) => d.doctor_id === id)?.color ?? "#a29d94";
   const sorted = [...rows].sort((a, b) => b.composite - a.composite);
   return (
     <div className="overflow-x-auto">

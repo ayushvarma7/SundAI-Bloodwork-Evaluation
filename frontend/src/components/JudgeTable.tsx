@@ -4,7 +4,7 @@ import { num } from "../lib/format";
 import { DoctorBadge } from "./DoctorBadge";
 
 const CRITERIA = ["evidence_support", "completeness", "safety", "actionability", "clarity", "overall"] as const;
-const SCALE = ["#fecaca", "#fed7aa", "#fef08a", "#bbf7d0", "#86efac"];
+const SCALE = ["#f6dcd5", "#f4e3c8", "#f4eee7", "#d6eddd", "#a5d8bc"];
 const bg = (v: number) => SCALE[Math.max(0, Math.min(4, Math.round(v) - 1))];
 
 export function JudgeTable({ scores, doctors }: { scores: JudgeScore[]; doctors: Doctor[] }) {

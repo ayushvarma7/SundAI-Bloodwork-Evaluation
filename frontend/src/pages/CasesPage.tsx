@@ -14,7 +14,7 @@ export default function CasesPage() {
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="min-w-0 lg:col-span-2">
-        <h1 className="mb-4 text-2xl font-bold">Cases</h1>
+        <h1 className="mb-5 font-serif text-4xl">Cases</h1>
         {cases.isLoading && <Spinner label="Loading cases…" />}
         {cases.isError && <ErrorBox error={cases.error} onRetry={() => cases.refetch()} />}
         {cases.data?.length === 0 && <EmptyState title="No cases yet" text="Upload the data team's JSON." />}

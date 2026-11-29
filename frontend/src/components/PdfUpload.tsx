@@ -22,12 +22,12 @@ export function PdfUpload() {
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Title (optional)"
           aria-label="Title"
-          className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+          className="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm"
         />
         <button
           disabled={!file || up.isPending}
           onClick={() => file && up.mutate({ file, title: title || undefined })}
-          className="rounded-md bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+          className="rounded-lg bg-ink px-3 py-1.5 text-sm font-medium text-paper hover:bg-slate-700 disabled:opacity-50"
         >
           {up.isPending ? "Indexing…" : "Add to library"}
         </button>
