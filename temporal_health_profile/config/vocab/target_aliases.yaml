@@ -1,0 +1,22 @@
+# Canonical target -> Part 1 concept, rule variable, other spellings (section 5.11; concept ids per ADR P2-003).
+fasting_glucose: {concept: c.glucose,       rule_var: fpg,   aliases: [fpg, glucose_fasting, fasting_plasma_glucose]}
+random_glucose:  {concept: c.glucose,       rule_var: rpg,   aliases: [rpg, glucose_random]}
+hba1c:           {concept: c.hba1c,         rule_var: hba1c, aliases: [a1c, hemoglobin_a1c]}
+ldl_c:           {concept: c.ldl_c,         rule_var: ldl,   aliases: [ldl, ldl_cholesterol]}
+hdl_c:           {concept: c.hdl_c,         aliases: [hdl]}
+triglycerides:   {concept: c.triglycerides, rule_var: tg,    aliases: [tg]}
+lipid_panel:     {aliases: [lipids, lipid_profile]}
+alt:             {concept: c.alt,           rule_var: alt,   aliases: [alanine_aminotransferase]}
+ast:             {concept: c.ast,           aliases: [aspartate_aminotransferase]}
+ck:              {concept: c.ck,            aliases: [creatine_kinase, cpk]}
+ferritin:        {concept: c.ferritin,      aliases: [serum_ferritin]}
+vitamin_d:       {concept: c.vitamin_d_25oh, aliases: [vitamin_d_25oh, 25_oh_vitamin_d]}
+creatinine:      {concept: c.creatinine}
+uacr:            {concept: c.uacr,          rule_var: uacr}
+blood_pressure:  {aliases: [bp]}
+genetics_clinic: {aliases: [genetics, medical_genetics, clinical_genetics]}
+genetic_counselling: {aliases: [genetic_counseling]}
+training_load:   {aliases: [exercise, training]}
+sleep:           {concept: c.sleep}
+diet:            {aliases: [nutrition]}
+tick_exposure:   {aliases: [tick_bite]}

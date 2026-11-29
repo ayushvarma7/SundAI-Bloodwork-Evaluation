@@ -1,0 +1,44 @@
+# Golden labels for SYN-001 (temporal mechanics). Human review required once (design doc 7.4).
+# Times: valid_from / valid_to are ISO dates; valid_to is exclusive. received_at "today" = ingestion time.
+patient_id: SYN-001
+documents:
+  - {id: d1, file: notes/2024-03-04_clinic_note.txt, doc_type: clinic_note, authored_at: 2024-03-04, received_at: "2024-03-04T17:00:00Z"}
+  - {id: d2, file: notes/2024-06-02_clinic_note.txt, doc_type: clinic_note, authored_at: 2024-06-02, received_at: "2024-06-02T17:00:00Z"}
+  - {id: d3, file: notes/2025-01-12_allergy_review.txt, doc_type: clinic_note, authored_at: 2025-01-12, received_at: "2025-01-12T17:00:00Z"}
+  - {id: d4, file: notes/2025-02-01_lab_report.txt, doc_type: lab_report, authored_at: 2025-02-01, received_at: "2025-02-01T17:00:00Z"}
+  - {id: d5, file: notes/2025-06-10_clinic_note.txt, doc_type: clinic_note, authored_at: 2025-06-10, received_at: "2025-06-10T17:00:00Z"}
+  - {id: d6, file: notes/2023-08-14_outside_lab_report.txt, doc_type: lab_report, authored_at: 2023-08-14, received_at: today}
+
+facts:
+  - {doc: d1, concept: c.condition, assertion: present, value: {name: type 2 diabetes mellitus},
+     evidence: "type 2 diabetes mellitus", valid_from: 2024-03-04, precision: day}
+  - {doc: d1, concept: c.medication, assertion: present, value: {name: metformin, dose: 500 mg, frequency: daily},
+     evidence: "metformin 500 mg daily", valid_from: 2024-03-04, precision: day}
+  - {doc: d1, concept: c.allergy, assertion: present, value: {name: penicillin, reaction: rash},
+     evidence: "Penicillin (rash)", valid_from: 2024-03-04, precision: day}
+
+  - {doc: d2, concept: c.medication, assertion: present, value: {name: metformin},
+     evidence: "Tolerating metformin", valid_from: 2024-06-02, precision: day}
+  - {doc: d2, concept: c.travel, assertion: present, value: {destination: Connecticut},
+     evidence: "hiked in Connecticut over the weekend", valid_from: 2024-05-26, valid_to: 2024-06-03, precision: approximate}
+  - {doc: d2, concept: c.rash, assertion: absent, evidence: "No rash", valid_from: 2024-06-02, precision: day}
+  - {doc: d2, provisional: {names: [tick exposure, tick bite, tick removal, tick attachment, tick], kind: event},
+     assertion: present, evidence: "removed a tick", valid_from: 2024-05-26, valid_to: 2024-06-03, precision: approximate,
+     llm_only: true}
+
+  - {doc: d3, concept: c.allergy, assertion: absent, value: {name: amoxicillin},
+     evidence: "tolerated amoxicillin in 2023 with no reaction", valid_from: 2023-01-01, precision: year}
+
+  - {doc: d4, concept: c.ldl_c, assertion: present, value: 3.6, unit: mmol/L, reference_range: "<3.0 mmol/L",
+     evidence: "3.6 mmol/L", valid_from: 2025-02-01, valid_to: 2025-02-02, precision: day}
+
+  - {doc: d5, concept: c.hba1c, assertion: present, value: 7.4, unit: "%",
+     evidence: "HbA1c 7.4%", valid_from: 2025-06-10, valid_to: 2025-06-11, precision: day}
+  - {doc: d5, concept: c.medication, assertion: present, value: {name: metformin, dose: 1000 mg, frequency: daily},
+     evidence: "metformin to 1000 mg daily", valid_from: 2025-06-10, precision: day}
+
+  - {doc: d6, concept: c.ldl_c, assertion: present, value: 162, unit: mg/dL,
+     evidence: "162 mg/dL", valid_from: 2023-08-14, valid_to: 2023-08-15, precision: day}
+
+corrections:
+  - {doc: d3, concept: c.allergy, item: penicillin, evidence: "entered in error"}

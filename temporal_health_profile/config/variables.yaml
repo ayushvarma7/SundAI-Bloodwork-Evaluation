@@ -1,0 +1,23 @@
+# Rule variable -> Part 1 concept, unit the rule expects, window, derivation (designdoc2 P2-2).
+# Concept ids follow the Part 1 registry (ADR P2-003): fasting/random glucose are c.glucose with the source's
+# `fasting` attribute; LDL is c.ldl_c. eGFR and BMI are derived here (Part 1 stores no derived values, P8).
+# status: needs_signoff until the rules team confirms the definition (shown in the UI).
+hba1c:  {concept: c.hba1c,   unit: "%",     window_days: 365, draw_group: glycemic}
+fpg:    {concept: c.glucose, unit: "mg/dL", window_days: 365, draw_group: glycemic, where: {fasting: true}}
+rpg:    {concept: c.glucose, unit: "mg/dL", window_days: 30, where: {fasting: false}}
+ldl:    {concept: c.ldl_c,   unit: "mg/dL", window_days: 365, draw_group: lipid}
+tg:     {concept: c.triglycerides, unit: "mg/dL", window_days: 365, draw_group: lipid}
+uacr:   {concept: c.uacr,    unit: "mg/g",  window_days: 365}
+sbp:    {concept: c.sbp,     unit: "mm[Hg]", window_days: 180}
+dbp:    {concept: c.dbp,     unit: "mm[Hg]", window_days: 180}
+age:    {derived: age_years}
+egfr:   {derived: egfr_ckd_epi_2021, unit: "mL/min/{1.73_m2}", window_days: 365, status: needs_signoff}
+bmi:    {derived: bmi, unit: kg/m2, window_days: 365, status: needs_signoff}
+fib4:   {derived: fib4, inputs: [age, ast, alt, platelets], same_draw: true, window_days: 365, status: needs_signoff}
+asian:  {concept: c.race_ethnicity, map: variables_asian_map.yaml, sensitive: true, use: rules_only,
+         status: needs_signoff}
+has_diabetes: {derived: from_facts, status: needs_signoff,
+               any: [{concept: c.condition, item_in: [type 2 diabetes mellitus, type 1 diabetes mellitus, diabetes mellitus, diabetes],
+                      assertion: present},
+                     {concept: c.told_diabetes, kind: reported, assertion: present},
+                     {concept: c.condition, kind: clinician_assessment, item_in: [diabetes], assertion: present}]}

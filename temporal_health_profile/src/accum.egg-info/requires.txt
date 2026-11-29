@@ -1,0 +1,14 @@
+graphiti-core[anthropic,falkordb]>=0.32
+anthropic>=2.0
+pydantic>=2.7
+jsonschema>=4
+pyyaml>=6
+pandas>=2
+pyreadstat>=1.2
+python-dotenv>=1
+fastembed>=0.4
+numpy
+streamlit>=1.40
+
+[dev]
+pytest>=8

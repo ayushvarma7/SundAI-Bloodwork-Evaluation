@@ -1,0 +1,2 @@
+{"type": "object", "required": ["tiers"], "properties": {"tiers": {"type": "object",
+  "required": ["cheap", "doctor", "adjudicator"], "additionalProperties": {"type": "string"}}}}

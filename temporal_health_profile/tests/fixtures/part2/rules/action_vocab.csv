@@ -1,0 +1,5 @@
+action_type,description
+diagnostic_visit,Schedule a visit to evaluate a finding
+repeat_test,Repeat a laboratory test
+urgent_care,Seek urgent care now
+monitor,Keep watching at routine intervals

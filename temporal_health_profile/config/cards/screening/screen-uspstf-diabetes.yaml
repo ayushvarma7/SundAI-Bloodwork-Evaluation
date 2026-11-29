@@ -1,0 +1,18 @@
+card_id: screen-uspstf-diabetes
+version: 1
+type: soft
+domain: screening
+lenses: [generalist_prevention, prevention_specialist, quick_pass]
+applies_when:
+  all:
+    - {concept: c.age, op: ">=", value: 35}
+    - {concept: c.age, op: "<=", value: 70}
+text: >
+  USPSTF: screen adults aged 35 to 70 who have overweight or obesity for prediabetes and type 2 diabetes,
+  every three years if normal.
+effect: "screening due if no HbA1c or fasting glucose in the last three years and weight criteria met"
+source: "USPSTF Prediabetes and Type 2 Diabetes: Screening (2021), grade B"
+url: https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/screening-for-prediabetes-and-type-2-diabetes
+evidence_grade: B
+valid_from: 2026-01-01
+expires_at: 2027-12-31

@@ -1,0 +1,5 @@
+Wellness visit, 2025-09-01 (synthetic)
+Patient SYN-006, female, date of birth 1988-04-12.
+Feels well. No complaints. Training for a half marathon; goal is to finish a half marathon in April 2026.
+Diet: vegetarian for the past five years.
+No medications. Non-smoker.

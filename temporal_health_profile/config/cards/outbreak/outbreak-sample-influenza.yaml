@@ -1,0 +1,18 @@
+card_id: outbreak-sample-influenza
+version: 1
+type: soft
+domain: outbreak
+lenses: [context]
+applies_when:
+  all:
+    - {season_in: [12, 1, 2]}
+    - {concept: c.symptom, assertion: present, within_days: 14}
+text: >
+  SAMPLE notice for demonstration (synthetic): seasonal influenza activity is high. Fever with cough or body
+  aches in this season is often influenza.
+effect: "raises likelihood of influenza when compatible symptoms are present"
+source: "Synthetic sample notice for the hackathon demo (not a real alert)"
+url: null
+evidence_grade: null
+valid_from: 2026-01-01
+expires_at: 2027-04-30

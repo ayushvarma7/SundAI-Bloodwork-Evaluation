@@ -1,0 +1,18 @@
+card_id: screen-uspstf-breast
+version: 1
+type: soft
+domain: screening
+lenses: [generalist_prevention, prevention_specialist, quick_pass]
+applies_when:
+  all:
+    - {concept: c.sex, value_in: [female]}
+    - {concept: c.age, op: ">=", value: 40}
+    - {concept: c.age, op: "<=", value: 74}
+text: >
+  USPSTF: biennial screening mammography for women aged 40 to 74.
+effect: "screening due if no mammogram in the last two years"
+source: "USPSTF Breast Cancer: Screening (2024), grade B"
+url: https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-screening
+evidence_grade: B
+valid_from: 2026-01-01
+expires_at: 2027-12-31

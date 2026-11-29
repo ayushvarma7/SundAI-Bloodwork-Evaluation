@@ -1,0 +1,6 @@
+LABORATORY REPORT (outside laboratory, received by fax)
+Patient: SYN-001 (synthetic record)
+Collected: 2023-08-14
+
+Test: LDL cholesterol
+Result: 162 mg/dL

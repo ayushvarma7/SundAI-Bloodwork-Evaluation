@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rule.schema.json",
+  "title": "RuleDef (Rule.to_dict()), designdoc2 section 5.1",
+  "type": "object",
+  "required": ["rule_id", "pathway", "trigger_expr", "action_text_doctor", "action_text_patient", "priority",
+               "retest_days", "source", "section", "evidence_grade", "team_judgment", "action_types", "tests",
+               "citations"],
+  "additionalProperties": false,
+  "properties": {
+    "rule_id": {"type": "string", "pattern": "^[A-Z0-9_]+$"},
+    "pathway": {"type": "string"},
+    "trigger_expr": {"type": "string", "minLength": 1},
+    "action_text_doctor": {"type": "string", "minLength": 1},
+    "action_text_patient": {"type": "string", "minLength": 1},
+    "priority": {"type": "string", "minLength": 1},
+    "retest_days": {"type": ["integer", "null"], "minimum": 1},
+    "source": {"type": "string"},
+    "section": {"type": "string"},
+    "evidence_grade": {"type": ["string", "null"]},
+    "team_judgment": {"type": "boolean"},
+    "action_types": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "tests": {"type": "array", "items": {"type": "string"}},
+    "citations": {"type": "array", "items": {
+      "type": "object", "required": ["source", "section", "evidence_grade", "url"],
+      "properties": {"source": {"type": "string"}, "section": {"type": "string"},
+                     "evidence_grade": {"type": ["string", "null"]}, "url": {"type": ["string", "null"]}}}}
+  }
+}

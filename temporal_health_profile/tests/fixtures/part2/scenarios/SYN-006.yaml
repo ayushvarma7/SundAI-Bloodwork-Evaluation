@@ -1,0 +1,10 @@
+id: SYN-006
+patient: SYN-006
+run_at: 2025-09-20T12:00:00Z
+expectations:
+  must_include:
+    - {type: mode, value: wellness}
+    - {type: wellness_item_cites, section: watching, concept: c.ferritin, min_cites: 3}
+  must_not_include:
+    - {type: seat_doctor, doctor: zebra_hunter}
+    - {type: action_type, action_type: referral}

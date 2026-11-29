@@ -1,0 +1,21 @@
+card_id: env-lyme-northeast
+version: 2
+type: soft
+domain: environment
+lenses: [context, generalist, zebra_hunter]
+applies_when:
+  any:
+    - {concept: c.residence, value_in: [CT, MA, NY, NJ, PA, VT, NH, ME, RI, Connecticut, Massachusetts, New York,
+                                         New Jersey, Pennsylvania, Vermont, New Hampshire, Maine, Rhode Island]}
+    - {concept: c.travel, value_in: [CT, MA, NY, NJ, PA, VT, NH, ME, RI, Connecticut, Massachusetts, New York,
+                                      New Jersey, Pennsylvania, Vermont, New Hampshire, Maine, Rhode Island],
+       within_days: 365}
+text: >
+  Tick-borne infections, mainly Lyme disease, are common in the US Northeast from spring to autumn. Most
+  tick bites do not cause infection.
+effect: "raises likelihood of tick-borne infection when compatible symptoms are present"
+source: "CDC Lyme disease surveillance data"
+url: https://www.cdc.gov/lyme/data-research/facts-stats/index.html
+evidence_grade: null
+valid_from: 2026-01-01
+expires_at: 2027-03-31

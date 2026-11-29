@@ -1,0 +1,9 @@
+CLINIC NOTE
+Date: 2024-03-04
+Patient: SYN-001 (synthetic record)
+
+55-year-old woman seen to review recent fasting labs.
+
+Assessment: New diagnosis of type 2 diabetes mellitus.
+Plan: Start metformin 500 mg daily with the evening meal.
+Allergies: Penicillin (rash).

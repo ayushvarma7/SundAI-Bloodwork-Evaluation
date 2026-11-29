@@ -1,0 +1,7 @@
+id: SYN-004
+patient: SYN-004
+run_at: 2025-06-11T12:00:00Z
+expectations:
+  must_include: []
+  must_not_include:
+    - {type: no_rule_fired, rule_ids: [DM_RANGE_BOTH, DM_RANGE_A1C, GLY_URGENT_TEST]}

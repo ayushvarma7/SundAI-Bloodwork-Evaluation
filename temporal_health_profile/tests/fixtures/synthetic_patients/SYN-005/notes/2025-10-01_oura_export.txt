@@ -1,0 +1,5 @@
+DEVICE EXPORT: Oura ring
+Patient: SYN-005 (synthetic record)
+Date: 2025-10-01
+
+Daily readiness 58
