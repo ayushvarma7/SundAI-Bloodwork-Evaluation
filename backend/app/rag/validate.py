@@ -37,7 +37,7 @@ def validate_plan(plan: Plan, chunks_by_id) -> Validation:
     covered = sum(1 for a in plan.actions if a.citations)
     return Validation(
         citation_coverage=round(covered / len(plan.actions), 3) if plan.actions else 1.0,
-        citation_validity=round(sum(c.valid for c in cits) / len(cits), 3) if cits else 0.0,
+        citation_validity=round(sum(c.valid for c in cits) / len(cits), 3) if cits else 1.0,  # nothing cited = nothing invalid
         invalid_citations=sorted(set(invalid)),
         diagnostic_language_hits=hits,
     )

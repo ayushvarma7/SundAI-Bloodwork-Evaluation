@@ -1,0 +1,326 @@
+[
+ {
+  "id": "normal_pre_dm",
+  "title": "Normal \u2192 prediabetes \u2192 diabetes",
+  "story": "Gradual progression with weight gain; diabetes-range result confirmed 30 days later and treatment started.",
+  "a1c": [
+   5.4,
+   6.0,
+   6.8,
+   6.9
+  ],
+  "gaps": [
+   0,
+   365,
+   365,
+   30
+  ],
+  "series_ids": [
+   "syn-normal_pre_dm-01",
+   "syn-normal_pre_dm-02",
+   "syn-normal_pre_dm-03",
+   "syn-normal_pre_dm-04",
+   "syn-normal_pre_dm-05",
+   "syn-normal_pre_dm-06",
+   "syn-normal_pre_dm-07",
+   "syn-normal_pre_dm-08"
+  ]
+ },
+ {
+  "id": "normal_dm_rapid",
+  "title": "Normal \u2192 diabetes (rapid onset)",
+  "story": "Normal A1c, then diabetes range 18 months later; confirmed, treated, improving.",
+  "a1c": [
+   5.4,
+   7.6,
+   7.8,
+   6.9
+  ],
+  "gaps": [
+   0,
+   540,
+   21,
+   180
+  ],
+  "series_ids": [
+   "syn-normal_dm_rapid-01",
+   "syn-normal_dm_rapid-02",
+   "syn-normal_dm_rapid-03",
+   "syn-normal_dm_rapid-04",
+   "syn-normal_dm_rapid-05",
+   "syn-normal_dm_rapid-06",
+   "syn-normal_dm_rapid-07",
+   "syn-normal_dm_rapid-08"
+  ]
+ },
+ {
+  "id": "pre_dm",
+  "title": "Prediabetes \u2192 diabetes",
+  "story": "Prediabetes not reversed; crosses into diabetes range and is confirmed.",
+  "a1c": [
+   6.0,
+   6.3,
+   6.8,
+   6.9
+  ],
+  "gaps": [
+   0,
+   365,
+   365,
+   30
+  ],
+  "series_ids": [
+   "syn-pre_dm-01",
+   "syn-pre_dm-02",
+   "syn-pre_dm-03",
+   "syn-pre_dm-04",
+   "syn-pre_dm-05",
+   "syn-pre_dm-06",
+   "syn-pre_dm-07",
+   "syn-pre_dm-08"
+  ]
+ },
+ {
+  "id": "severe_to_controlled",
+  "title": "Severe diabetes \u2192 controlled",
+  "story": "Known diabetes, uncontrolled; treatment escalated (GLP-1, then SGLT2) until at goal.",
+  "a1c": [
+   10.6,
+   8.7,
+   7.4,
+   6.8
+  ],
+  "gaps": [
+   0,
+   120,
+   240,
+   450
+  ],
+  "series_ids": [
+   "syn-severe_to_controlled-01",
+   "syn-severe_to_controlled-02",
+   "syn-severe_to_controlled-03",
+   "syn-severe_to_controlled-04",
+   "syn-severe_to_controlled-05",
+   "syn-severe_to_controlled-06",
+   "syn-severe_to_controlled-07",
+   "syn-severe_to_controlled-08"
+  ]
+ },
+ {
+  "id": "new_onset_severe",
+  "title": "New-onset severe diabetes \u2192 controlled",
+  "story": "Undiagnosed with A1c > 10 (safety flag); confirmed within a week, started insulin + metformin, controlled.",
+  "a1c": [
+   11.4,
+   11.1,
+   8.2,
+   6.9
+  ],
+  "gaps": [
+   0,
+   7,
+   120,
+   600
+  ],
+  "series_ids": [
+   "syn-new_onset_severe-01",
+   "syn-new_onset_severe-02",
+   "syn-new_onset_severe-03",
+   "syn-new_onset_severe-04",
+   "syn-new_onset_severe-05",
+   "syn-new_onset_severe-06",
+   "syn-new_onset_severe-07",
+   "syn-new_onset_severe-08"
+  ]
+ },
+ {
+  "id": "controlled_to_uncontrolled",
+  "title": "Controlled \u2192 deteriorating diabetes",
+  "story": "At goal on metformin; progressive loss of control without treatment change (clinical inertia).",
+  "a1c": [
+   6.8,
+   7.3,
+   8.2,
+   9.6
+  ],
+  "gaps": [
+   0,
+   240,
+   240,
+   240
+  ],
+  "series_ids": [
+   "syn-controlled_to_uncontrolled-01",
+   "syn-controlled_to_uncontrolled-02",
+   "syn-controlled_to_uncontrolled-03",
+   "syn-controlled_to_uncontrolled-04",
+   "syn-controlled_to_uncontrolled-05",
+   "syn-controlled_to_uncontrolled-06",
+   "syn-controlled_to_uncontrolled-07",
+   "syn-controlled_to_uncontrolled-08"
+  ]
+ },
+ {
+  "id": "relapse_recovery",
+  "title": "Relapse and recovery",
+  "story": "Controlled, stops medication (lost to follow-up), relapses, restarts with add-on therapy.",
+  "a1c": [
+   6.9,
+   9.0,
+   7.8,
+   7.0
+  ],
+  "gaps": [
+   0,
+   365,
+   120,
+   240
+  ],
+  "series_ids": [
+   "syn-relapse_recovery-01",
+   "syn-relapse_recovery-02",
+   "syn-relapse_recovery-03",
+   "syn-relapse_recovery-04",
+   "syn-relapse_recovery-05",
+   "syn-relapse_recovery-06",
+   "syn-relapse_recovery-07",
+   "syn-relapse_recovery-08"
+  ]
+ },
+ {
+  "id": "pre_to_normal",
+  "title": "Prediabetes \u2192 normal (lifestyle reversal)",
+  "story": "Joins a lifestyle program; weight loss returns A1c to the normal range.",
+  "a1c": [
+   6.2,
+   5.9,
+   5.6,
+   5.5
+  ],
+  "gaps": [
+   0,
+   365,
+   365,
+   365
+  ],
+  "series_ids": [
+   "syn-pre_to_normal-01",
+   "syn-pre_to_normal-02",
+   "syn-pre_to_normal-03",
+   "syn-pre_to_normal-04",
+   "syn-pre_to_normal-05",
+   "syn-pre_to_normal-06",
+   "syn-pre_to_normal-07",
+   "syn-pre_to_normal-08"
+  ]
+ },
+ {
+  "id": "dm_kidney_progression",
+  "title": "Diabetes with kidney progression",
+  "story": "Moderately controlled diabetes; albuminuria appears and rises, eGFR declines; ACE inhibitor then SGLT2 added.",
+  "a1c": [
+   7.6,
+   7.8,
+   7.7,
+   7.9
+  ],
+  "gaps": [
+   0,
+   180,
+   180,
+   365
+  ],
+  "series_ids": [
+   "syn-dm_kidney_progression-01",
+   "syn-dm_kidney_progression-02",
+   "syn-dm_kidney_progression-03",
+   "syn-dm_kidney_progression-04",
+   "syn-dm_kidney_progression-05",
+   "syn-dm_kidney_progression-06",
+   "syn-dm_kidney_progression-07",
+   "syn-dm_kidney_progression-08"
+  ]
+ },
+ {
+  "id": "overtreated_elderly",
+  "title": "Overtreated older adult",
+  "story": "Older adult on insulin + sulfonylurea; A1c driven below 6% (hypoglycemia risk, de-intensification candidate).",
+  "a1c": [
+   7.4,
+   6.6,
+   6.0,
+   5.6
+  ],
+  "gaps": [
+   0,
+   240,
+   240,
+   300
+  ],
+  "series_ids": [
+   "syn-overtreated_elderly-01",
+   "syn-overtreated_elderly-02",
+   "syn-overtreated_elderly-03",
+   "syn-overtreated_elderly-04",
+   "syn-overtreated_elderly-05",
+   "syn-overtreated_elderly-06",
+   "syn-overtreated_elderly-07",
+   "syn-overtreated_elderly-08"
+  ]
+ },
+ {
+  "id": "stable_normal",
+  "title": "Stable normal (control)",
+  "story": "Normal glycemia throughout; routine screening only.",
+  "a1c": [
+   5.2,
+   5.3,
+   5.2,
+   5.3
+  ],
+  "gaps": [
+   0,
+   365,
+   365,
+   365
+  ],
+  "series_ids": [
+   "syn-stable_normal-01",
+   "syn-stable_normal-02",
+   "syn-stable_normal-03",
+   "syn-stable_normal-04",
+   "syn-stable_normal-05",
+   "syn-stable_normal-06",
+   "syn-stable_normal-07",
+   "syn-stable_normal-08"
+  ]
+ },
+ {
+  "id": "stable_pre",
+  "title": "Stable prediabetes (control)",
+  "story": "Prediabetes that neither progresses nor reverses.",
+  "a1c": [
+   6.0,
+   6.1,
+   6.0,
+   6.2
+  ],
+  "gaps": [
+   0,
+   365,
+   365,
+   365
+  ],
+  "series_ids": [
+   "syn-stable_pre-01",
+   "syn-stable_pre-02",
+   "syn-stable_pre-03",
+   "syn-stable_pre-04",
+   "syn-stable_pre-05",
+   "syn-stable_pre-06",
+   "syn-stable_pre-07",
+   "syn-stable_pre-08"
+  ]
+ }
+]
