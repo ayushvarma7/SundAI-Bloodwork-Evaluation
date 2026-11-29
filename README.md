@@ -1,9 +1,9 @@
-# Bloodwork → Action: Guideline-Sourced Follow-Up Plans
+# Bloodwork → Action: Guideline-Sourced Diabetes Follow-Up Plans
 
 **SF × MIT Hack Day: Peptides — Claims vs Evidence** · Sundai Boston · MIT IHQ · Nov 29, 2026
 **Track 2 — Blood tests:** *Results to action* + *Graders*
 
-> ⚠️ **Decision support, not medical advice.** This tool flags lab values that cross published guideline thresholds and suggests follow-up to discuss with a clinician. It does not diagnose.
+> ⚠️ **Decision support, not medical advice.** This tool flags lab values that cross published guideline thresholds and suggests follow-up to discuss with a clinician. It does not diagnose. A single lab result is never a diagnosis.
 
 ---
 
@@ -14,212 +14,222 @@ Track 2 asks for:
 - **Results to action** — "agents that take one panel of blood tests and return what to do, ranked and dated, each item sourced to a guideline."
 - **Graders** — "when clinicians are asked to create a follow-up plan based on a blood test, their advice often differs. Can you create an agent that is able to solve this problem?"
 
-Our answer: a **guideline rule engine** that turns a cardiometabolic blood panel into a **ranked, dated list of follow-up actions**, with a citation on every item. A **decision tree trained on real data** runs alongside it as a baseline, and we measure **where data and guidelines agree and where they don't**.
+Our answer, focused on **type 2 diabetes and prediabetes**:
 
-## 2. Design principles
+1. A **guideline rule engine**, built mainly on the **ADA Standards of Care**, that turns a glycemic + cardiometabolic panel into a **ranked, dated list of follow-up actions** with a citation on every item.
+2. A **decision tree trained on NHANES** as a data-driven baseline, compared against the guideline rules.
+3. **Evidence that advice really does vary.** NHANES records what participants were *actually told* by their doctors (prediabetes diagnosis, A1c goal, tests done). We compare that against what the guideline says should have happened.
+
+## 2. Why diabetes (feasibility check)
+
+| Question | Answer |
+|---|---|
+| Are the guideline thresholds crisp and lab-based? | ✅ Yes. ADA defines diabetes and prediabetes directly from HbA1c and fasting glucose, says when to confirm with a repeat test, and sets retest intervals (yearly for prediabetes, every 3 years for normal results with risk factors, every 3–6 months for A1c in known diabetes) |
+| Is the core data in NHANES? | ✅ HbA1c (`LBXGH`, ~9.7k people), fasting glucose (`LBXGLU`, ~4.7k in the fasting subsample), lipids, BP, BMI, waist, demographics |
+| Is there something to compare the rules against? | ✅ `P_DIQ` has *doctor told you have diabetes* (`DIQ010`), *ever told prediabetes* (`DIQ160`), *blood test in past 3 years* (`DIQ180`), medications, *last A1c*, and *what the doctor says your A1c should be* (`DIQ291`) |
+| Does it fit "Graders"? | ✅ ADA and USPSTF disagree on who to screen. NHANES lets us measure how many people with lab-defined prediabetes were **never told**. `DIQ291` shows patients being given **different A1c goals** |
+| Risks | Single time-point labs (we can't confirm with a repeat test), a small fasting subsample, and circularity if the tree is given HbA1c/FPG to predict an A1c/FPG-defined label (avoided in §8) |
+
+**Verdict: feasible, and it's a stronger story than general CV risk.** The thresholds are cleaner, there's a built-in "what were people actually told" comparison, and the guidelines disagree with each other in places we can demo.
+
+## 3. Design principles
 
 1. **Flag + follow-up, not diagnosis.**
-   ✅ "Your LDL (195 mg/dL) and ApoB (135 mg/dL) are above guideline thresholds → discuss evaluation for familial hypercholesterolemia and lipid-lowering therapy; retest lipids in 4–12 weeks. *[2018 AHA/ACC Cholesterol Guideline]*"
-   ❌ "You have familial hypercholesterolemia."
-2. **Guideline rules are the backbone; ML is the comparison.** A citation can attach to a rule ("LDL ≥ 190 → evaluate for FH") but not to a learned tree split. Every user-facing action comes from the rule engine. The tree serves as a benchmark.
-3. **Every output is traceable.** Each finding links to a rule ID, which links to the guideline (with section and class/level of evidence) and to supporting PubMed papers.
-4. **Deterministic and testable.** The same panel always gives the same plan. That consistency is what the "Graders" bullet is about: clinicians vary, and the rule engine doesn't.
+   ✅ "Your HbA1c (6.8%) is above the ADA threshold of 6.5%. A single result needs confirmation: repeat the test within ~2–4 weeks and discuss with your doctor. *[ADA Standards of Care, §2]*"
+   ❌ "You have diabetes."
+2. **Guideline rules are the backbone; ML is the comparison.** Every user-facing action comes from a cited rule. The tree serves as a benchmark.
+3. **Every output is traceable:** finding → rule ID → guideline section (+ evidence grade) → PubMed papers.
+4. **Deterministic.** The same panel always gives the same plan, which is the answer to the "Graders" problem.
 
-## 3. Scope
+## 4. Scope
 
-### Biomarkers (cardiovascular / cardiometabolic risk)
+### 4.1 Patient pathways
 
-| Biomarker | Unit(s) | NHANES variable (verify) | Notes |
-|---|---|---|---|
-| LDL-C | mg/dL (mmol/L × 38.67) | `LBDLDL` (TRIGLY) | Fasting subsample |
-| HDL-C | mg/dL | `LBDHDD` (HDL) | Sex-specific thresholds |
-| Triglycerides | mg/dL (mmol/L × 88.57) | `LBXTR` (TRIGLY) | Fasting subsample |
-| Total cholesterol | mg/dL | `LBXTC` (TCHOL) | |
-| ApoB | mg/dL | `LBXAPB` (APOB) | Only in some cycles (≈2005–2016) |
-| Lp(a) | mg/dL **or** nmol/L | ❌ not in recent NHANES | **Do not convert** between units; keep separate thresholds |
-| hs-CRP | mg/L | `LBXHSCRP` (HSCRP) | 2015–2016 onward; exclude acute values > 10 mg/L |
-| HbA1c | % | `LBXGH` (GHB) | |
-| Fasting glucose | mg/dL (mmol/L × 18.016) | `LBXGLU` (GLU) | Fasting subsample |
+The rule engine branches on whether the patient has **known diabetes**:
 
-Context fields: age, sex, (optional) on lipid-lowering meds, known diabetes, smoker, systolic BP.
-
-**Candidate dataset:** NHANES **2015–2016 (`_I` files)**. It appears to cover every marker except Lp(a). Before committing, confirm the variable names and fasting-subsample size. Lp(a) is still handled by the rule engine; it just won't appear in the tree comparison.
-
-### Out of scope (say so in the demo)
-
-- Diagnosis, medication dosing, and risk scores that need data we don't collect (e.g., full PCE without BP/smoking).
-- Non-cardiometabolic markers (thyroid, CBC, liver, kidney). These are a natural extension.
-- Pediatric patients and pregnancy.
-
-## 4. Architecture
-
-```
-                         ┌──────────────────────────────┐
-Blood panel (JSON/CSV) ─►│ Normalizer (units, validation) │
-                         └──────────────┬───────────────┘
-                                        │
-                ┌───────────────────────┴───────────────────────┐
-                ▼                                               ▼
-   ┌──────────────────────────┐                  ┌──────────────────────────┐
-   │ Rule engine               │                  │ Decision tree (baseline)  │
-   │ rules/rule_table.csv      │                  │ ml/ (trained on NHANES)   │
-   └────────────┬─────────────┘                  └────────────┬─────────────┘
-                │ findings (rule_id, value, threshold)        │ predicted flags
-                ▼                                               │
-   ┌──────────────────────────┐                                 │
-   │ Evidence linker           │  guideline + PubMed/Europe PMC │
-   │ evidence/ (cached)        │                                 │
-   └────────────┬─────────────┘                                 │
-                ▼                                               ▼
-   ┌──────────────────────────────────────────────────────────────────┐
-   │ Planner: rank by priority + evidence strength, date by retest     │
-   │ interval, deduplicate overlapping actions, attach agreement flag  │
-   └────────────┬─────────────────────────────────────────────────────┘
-                ▼
-       ┌────────────────┐           ┌────────────────┐
-       │  Doctor view    │           │  Patient view   │
-       └────────────────┘           └────────────────┘
-```
-
-**Doctor view:** every biomarker with its value, the reference/threshold, which rule fired, the guideline citation (with COR/LOE), supporting papers, and whether the tree and the rules agree.
-
-**Patient view:** a plain-language summary, "questions to ask your doctor," a retest calendar, and a prominent "not a diagnosis" banner.
-
-## 5. Shared contracts (agree on these in the first hour)
-
-Everyone builds against the files in [`schemas/`](schemas/). **The rule table schema is the critical dependency.**
-
-### 5.1 Rule table — [`rules/rule_table.csv`](rules/rule_table.csv)
-
-| Column | Type | Example |
+| Pathway | Who | Example actions |
 |---|---|---|
-| `rule_id` | string, stable | `LDL_190` |
-| `biomarker` | enum (see §3) | `ldl_c` |
-| `operator` | `>=`, `>`, `<`, `<=`, `between` | `>=` |
-| `threshold` | number | `190` |
-| `threshold_high` | number (for `between`) | |
-| `unit` | string | `mg/dL` |
-| `condition` | optional extra predicate | `sex == "F"`, `age >= 20` |
-| `finding` | short clinical label | `Severe hypercholesterolemia` |
-| `action` | what to discuss/do (clinician phrasing) | `Evaluate for familial hypercholesterolemia; discuss high-intensity statin` |
-| `patient_text` | plain-language version | `Your LDL is very high. Ask your doctor whether…` |
-| `priority` | `urgent` \| `high` \| `moderate` \| `routine` | `high` |
-| `retest_days` | integer | `84` |
-| `guideline` | short name | `2018 AHA/ACC Cholesterol Guideline` |
-| `guideline_section` | section/recommendation # | `4.2, Rec 1` |
-| `cor` / `loe` | class of recommendation / level of evidence | `I` / `B-R` |
-| `citation_url` | DOI or URL | `https://doi.org/10.1161/CIR.0000000000000625` |
-| `pmids` | `;`-separated, filled in by Bio 2 | `30586774` |
-| `status` | `draft` \| `verified` | `draft` |
+| **A. Screening / detection** | No known diabetes | Confirm a diabetes-range result with a repeat test · prediabetes → lifestyle program, retest yearly · normal → retest in 3 years if risk factors |
+| **B. Known diabetes, monitoring** | `has_diabetes = true` | A1c above goal → discuss treatment, retest in 3 months · at goal → retest in 6 months · annual kidney (UACR + eGFR), lipid, and BP checks |
+| **Safety** | Anyone | Very high glucose / A1c → prompt clinical contact |
 
-Rules with `status = draft` are allowed in development, but **only `verified` rules ship in the demo**.
+### 4.2 Inputs
 
-### 5.2 API (backend)
+| Input | Unit | NHANES var (file) | Role |
+|---|---|---|---|
+| HbA1c | % | `LBXGH` (P_GHB) | **Core** |
+| Fasting glucose | mg/dL | `LBXGLU` (P_GLU, fasting) | **Core** |
+| LDL-C | mg/dL | `LBDLDL` (P_TRIGLY, fasting) | Diabetes CV risk (ADA §10) |
+| Triglycerides | mg/dL | `LBXTR` (P_TRIGLY, fasting) | Metabolic risk |
+| HDL-C | mg/dL | `LBDHDD` (P_HDL) | Metabolic risk |
+| Total cholesterol | mg/dL | `LBXTC` (P_TCHOL) | Context |
+| Urine albumin/creatinine ratio | mg/g | `URDACT` (P_ALB_CR) | Kidney (ADA §11) *(add this file)* |
+| Serum creatinine → eGFR | mg/dL | `LBXSCR` (P_BIOPRO) | Kidney; eGFR via CKD-EPI 2021 (race-free) *(add this file)* |
+| Fasting insulin | µU/mL | `LBXIN` (P_INS) | Optional: HOMA-IR context only, no guideline threshold |
+| Systolic / diastolic BP | mmHg | `BPXOSY1-3` / `BPXODI1-3` (P_BPXO) | Mean of the readings; ADA target <130/80 |
+| BMI, waist | kg/m², cm | `BMXBMI`, `BMXWAIST` (P_BMX) | Screening eligibility; metformin consideration |
+| Age, sex, race/ethnicity | | `RIDAGEYR`, `RIAGENDR`, `RIDRETH3` (P_DEMO) | Screening criteria. Race is used **only** for the ADA Asian-American BMI cut-off (≥23) |
+| Smoking | | P_SMQ | Risk factor |
+| Known diabetes / meds | | `DIQ010`, `DIQ050`, `DIQ070` (P_DIQ) | Pathway switch |
+
+**Dropped from the CV plan:** ApoB and Lp(a) (not in this dataset). hs-CRP (`LBXHSCRP`) is kept only as optional context, since ADA gives no threshold for it.
+
+**Dataset:** NHANES **2017–March 2020 pre-pandemic** (`P_` files). 14,300 people were examined, and the fasting subsample has **5,090 records** (4,476 with a valid fasting weight `WTSAFPRP`).
+
+### 4.3 Out of scope (say so in the demo)
+
+- Type 1 diabetes, gestational diabetes, pregnancy (`RIDEXPRG`), and anyone under 18.
+- Medication selection and dosing. We say "discuss treatment options," never "start drug X at Y mg."
+- OGTT, which isn't in this NHANES cycle.
+
+## 5. Architecture
 
 ```
-POST /analyze
-  body:    Panel           (schemas/panel.schema.json)
-  returns: Plan            (schemas/plan.schema.json)
+                         ┌──────────────────────────────────────┐
+Blood panel + context ──►│ Normalizer: units, eGFR, BP mean,     │
+                         │ pathway (known diabetes or not)       │
+                         └──────────────────┬───────────────────┘
+                                            │
+                ┌───────────────────────────┴──────────────────────────┐
+                ▼                                                      ▼
+   ┌───────────────────────────┐                       ┌──────────────────────────────┐
+   │ Rule engine                │                       │ Decision tree (baseline)      │
+   │ rules/rule_table.csv       │                       │ ml/: trained on NHANES        │
+   │ ADA (+ USPSTF, KDIGO)      │                       │ non-glycemic features → risk  │
+   └────────────┬──────────────┘                       └──────────────┬───────────────┘
+                │ findings                                             │ risk + path
+                ▼                                                      │
+   ┌───────────────────────────┐                                       │
+   │ Evidence linker (cached)   │  guideline + PubMed / Europe PMC     │
+   └────────────┬──────────────┘                                       │
+                ▼                                                      ▼
+   ┌────────────────────────────────────────────────────────────────────────────┐
+   │ Planner: rank (priority → evidence grade → exceedance), date (retest days), │
+   │ merge duplicate retests, attach tree agreement                              │
+   └────────────┬───────────────────────────────────────────────────────────────┘
+                ▼
+       ┌────────────────┐          ┌────────────────┐
+       │  Doctor view    │          │  Patient view   │
+       └────────────────┘          └────────────────┘
+```
 
-GET  /rules                → all rules
-GET  /rules/{rule_id}      → rule + evidence (guideline + papers)
-GET  /patients/demo        → sample panels for the demo
+**Doctor view:** every value against its threshold, which rule fired, the guideline section + evidence grade, supporting papers, tree vs rule agreement, and **an ADA vs USPSTF comparison** where the two differ.
+
+**Patient view:** a plain-language summary, "questions to ask your doctor," a retest calendar, and a "not a diagnosis" banner.
+
+## 6. Rule set (draft; Bioinfo 1 verifies every line against the source)
+
+| Rule ID | Pathway | Trigger | Action | Priority | Retest | Source |
+|---|---|---|---|---|---|---|
+| `GLY_SAFETY` | any | A1c > 10% **or** FPG ≥ 300 | Prompt clinical contact | urgent | 0–7 d | ADA §9 (pharmacologic algorithm) |
+| `DM_RANGE_BOTH` | A | A1c ≥ 6.5 **and** FPG ≥ 126 (same sample) | Two tests above threshold → schedule a visit to discuss evaluation | high | 14 d | ADA §2 |
+| `DM_RANGE_A1C` / `DM_RANGE_FPG` | A | Only one test ≥ threshold | Repeat the test to confirm | high | 14–28 d | ADA §2 |
+| `DM_DISCORDANT` | A | One test in diabetes range, the other below | Repeat the test that was above threshold | high | 14–28 d | ADA §2 |
+| `PRE_A1C` / `PRE_FPG` | A | A1c 5.7–6.4 / FPG 100–125 | Lifestyle program (DPP); retest yearly | moderate | 365 d | ADA §2, §3 |
+| `PRE_METFORMIN` | A | Prediabetes **and** BMI ≥ 35 **and** age < 60 | Ask about metformin for prevention | moderate | 365 d | ADA §3 |
+| `NORMAL_RESCREEN` | A | Normal **and** (age ≥ 35 **or** BMI ≥ 25 [≥ 23 Asian] + risk factor) | Rescreen in 3 years | routine | 1095 d | ADA §2; USPSTF 2021 |
+| `DM_A1C_ABOVE_GOAL` | B | A1c ≥ 7 | Discuss treatment adjustment | high | 90 d | ADA §6 |
+| `DM_A1C_AT_GOAL` | B | A1c < 7 | Continue; retest | routine | 180 d | ADA §6 |
+| `DM_UACR` | B | UACR ≥ 30 mg/g | Repeat to confirm (2 of 3 over 3–6 mo); discuss kidney protection | high | 90 d | ADA §11; KDIGO 2022 |
+| `DM_EGFR` | B | eGFR < 60 | Discuss kidney evaluation | high | 90 d | ADA §11 |
+| `DM_LDL` | B | Age 40–75 and LDL ≥ 70 | Discuss statin therapy / intensity | moderate | 84 d | ADA §10 |
+| `DM_BP` | B | Mean BP ≥ 130/80 | Discuss BP management | moderate | 30 d | ADA §10 |
+| `TG_SEVERE` | any | TG ≥ 500 | Evaluate secondary causes; pancreatitis risk | high | 30 d | ADA §10; 2018 AHA/ACC |
+| `METSYN` | A | ≥ 3 of: waist, TG ≥ 150, low HDL, BP ≥ 130/85, FPG ≥ 100 | Flag metabolic syndrome cluster; lifestyle | moderate | 365 d | Harmonized criteria 2009 |
+
+The retest intervals of 14–28 d are **team judgment** (ADA says to repeat "without delay"). Label them that way in `notes.md`.
+
+## 7. Shared contracts (agree on these in the first hour)
+
+These are in [`schemas/`](schemas/): `panel.schema.json`, `plan.schema.json`, and `rule_table.schema.md`.
+
+```
+POST /analyze             Panel → Plan
+GET  /rules               all rules
+GET  /rules/{rule_id}     rule + guideline + papers
+GET  /patients/demo       demo panels
+GET  /compare/{patient}   ADA vs USPSTF screening verdicts (Graders view)
 GET  /health
 ```
 
-A `Plan` contains `findings[]` (each with `rule_id`, `biomarker`, `value`, `threshold`, `tree_agrees`) and `actions[]` (each with `rank`, `priority`, `action`, `patient_text`, `due_date`, `rule_ids[]`, `citations[]`), plus `disclaimer`.
+**Ranking:** priority (urgent > high > moderate > routine) → evidence grade (ADA A > B > C > E) → relative exceedance.
+**Dating:** `due_date = panel_date + retest_days`. Duplicate retests (e.g., A1c from two rules) merge into one action with the **earliest** date.
 
-### 5.3 Ranking and dating
+## 8. ML + evaluation plan
 
-1. Sort by `priority` (urgent > high > moderate > routine).
-2. Then by evidence strength (COR I > IIa > IIb, LOE A > B > C).
-3. Then by how far the value is past the threshold (relative exceedance).
-4. `due_date = panel_date + retest_days`. When several rules trigger the same retest (e.g., a lipid panel), merge them into one action and use the **earliest** date.
+We avoid circularity: **the tree never sees HbA1c or FPG when predicting a label defined by HbA1c/FPG.**
 
-## 6. Team and ownership
+| # | Experiment | Data | Result to show |
+|---|---|---|---|
+| **E1** | **"Who should get tested?"** The tree predicts lab-defined dysglycemia (A1c ≥ 5.7 or FPG ≥ 100) from **non-glycemic** features (age, BMI, waist, BP, TG, HDL, sex, race/eth, smoking). Compare it against the **ADA screening criteria** and the **USPSTF 2021 criteria** | All adults (A1c) / fasting subsample | Sensitivity / specificity for each; κ between tree, ADA, and USPSTF; the people each one misses |
+| **E2** | **The undiagnosed gap.** Of people with lab-defined prediabetes or diabetes, what share were **never told** (`DIQ010` ≠ 1, `DIQ160` ≠ 1)? | Weighted (`WTMECPRP` / `WTSAFPRP`) | "Our tool would have flagged X% of US adults who were never told," which is the headline number |
+| **E3** | **The "Graders" evidence.** Among people with diagnosed diabetes: how A1c goals told by doctors vary (`DIQ291`), and care-process gaps vs ADA (A1c checked this year `DIQ275`, eye exam `DIQ360`, foot check `DID341`) | P_DIQ | A chart showing that real-world advice varies, and the rule engine gives a single cited answer |
+| **E4** | **Gold-set accuracy** of the full system | `gold_set/` | Action-set F1, exact match on retest interval, top-priority match |
+
+**Expected limitations to report:** single time-point labs (no confirmation, so results are "lab-defined" and not diagnoses); self-report recall bias; a small fasting subsample (~4.5k); NHANES pre-pandemic weights need the right weight variable for each analysis; a gold set labeled by our own team.
+
+## 9. Team and ownership
 
 | Person | Role | Folder | Owns |
 |---|---|---|---|
-| Bioinfo 1 | Clinical rules | [`rules/`](rules/) | Choose guidelines, write and verify the rule table |
-| Bioinfo 2 | Evidence + gold set | [`evidence/`](evidence/), [`gold_set/`](gold_set/) | PubMed/Europe PMC papers per rule; hand-labeled test cases |
-| ML | Baseline + evaluation | [`ml/`](ml/) | NHANES cleaning, tree training, rule-vs-tree comparison, gold-set scoring |
-| CS 1 | Backend | [`backend/`](backend/) | Normalizer, rule engine, planner, API, evidence cache |
-| CS 2 | Frontend | [`frontend/`](frontend/) | Doctor + patient views, demo flow |
-| Everyone | Demo | [`demo/`](demo/) | Sample patients, pitch, rehearsal |
+| Bioinfo 1 | Clinical rules | [`rules/`](rules/) | Verify §6 against ADA / USPSTF / KDIGO; fill section numbers and evidence grades |
+| Bioinfo 2 | Evidence + gold set | [`evidence/`](evidence/), [`gold_set/`](gold_set/) | PubMed papers per rule; 25 hand-labeled cases |
+| ML | Baseline + evaluation | [`ml/`](ml/) | NHANES merge, E1–E4 |
+| CS 1 | Backend | [`backend/`](backend/) | Normalizer (eGFR, BP mean), rule engine, planner, API |
+| CS 2 | Frontend | [`frontend/`](frontend/) | Doctor/patient views, ADA-vs-USPSTF panel, results page |
+| Everyone | Demo | [`demo/`](demo/) | Patients, pitch, rehearsal |
 
-Each folder has its own README with tasks, inputs/outputs, and a definition of done.
-
-## 7. Timeline (demos at 6:30)
+## 10. Timeline (demos at 6:30)
 
 | Time | Phase | Exit criteria |
 |---|---|---|
-| **10:30–11:30** | Lock scope | Biomarkers fixed; dataset confirmed (ask organizers whether there is Track 2 starter data); `schemas/` agreed; guideline list chosen; 3 mock patients exist |
-| **11:30–1:00** | Build I | Bio 1: ≥10 draft rules. Bio 2: search strategy works for 2 rules; 5 gold cases. ML: NHANES merged and cleaned. CS 1: `/analyze` returns findings from CSV. CS 2: UI skeleton on mock JSON |
-| 1:00 | Lunch | Quick sync: any schema changes? |
-| **1:30–2:30** | Build II | Rules → `verified`; PMIDs attached; tree trained; evidence endpoint cached; both views render |
-| **2:30–4:30** | Integrate | End to end on 3 demo patients; tree predictions wired into `tree_agrees`; ≥20 gold cases |
-| **4:30–5:30** | Evaluate + fix | Gold-set score; rule-vs-tree agreement report; fix the top failures |
-| **5:30–6:30** | Polish | Freeze the code at 6:00; pitch deck; two full rehearsals |
+| **10:30–11:30** | Lock scope | Diabetes scope agreed; schemas frozen; rule list (§6) accepted; `P_ALB_CR` + `P_BIOPRO` added to the download list; 3 mock patients |
+| **11:30–1:00** | Build I | Bio 1: all §6 rules drafted in CSV. Bio 2: papers for 3 rules + 8 gold cases. ML: NHANES merged, adults ≥ 18, pregnant excluded. CS 1: `/analyze` on CSV. CS 2: UI on mock JSON |
+| 1:00 | Lunch + sync | Any schema changes? |
+| **1:30–2:30** | Build II | Rules verified; E1 tree trained; E2 number computed; evidence cache; both views render |
+| **2:30–4:30** | Integrate | End to end on demo patients; tree risk shown in the UI; ADA vs USPSTF panel; ≥ 20 gold cases; E3 chart |
+| **4:30–5:30** | Evaluate + fix | E4 gold-set score; fix the top failures |
+| **5:30–6:30** | Polish | Freeze code at 6:00; pitch; two rehearsals |
 
-**Sync points:** 11:30, 1:00, 2:30, 4:30, 5:30, at 5 minutes each. At every sync, anyone can raise a schema change; otherwise the schema is frozen.
+## 11. Demo story (≈ 4 min)
 
-## 8. Evaluation
+1. **Hook (20s):** "X% of US adults with prediabetes-range labs were never told. When they are told, the advice depends on which doctor and which guideline. *[E2 + E3 numbers]*"
+2. **Patient A: undiagnosed, diabetes range (60s).** A1c 7.1 + FPG 142, no diagnosis → "two tests above threshold, schedule a visit" → click through to ADA §2 + papers.
+3. **Patient B: borderline, the guidelines disagree (60s).** Age 42, Asian American, BMI 24, A1c 5.9 → ADA would screen (BMI ≥ 23) but USPSTF wouldn't (BMI < 25). Show the tree's view, then the patient view.
+4. **Patient C: known diabetes, above goal (40s).** A1c 8.4, UACR 45, BP 138/84 → ranked plan: A1c retest at 3 mo, kidney confirmation, BP discussion.
+5. **Results (40s):** gold-set F1, the E1 comparison (tree vs ADA vs USPSTF), 100% citation coverage.
+6. **Limitation (20s):** single time-point labs; not a diagnosis.
 
-| What | How | Owner |
-|---|---|---|
-| **Gold-set accuracy** | For each gold case, compare predicted vs expected actions: precision / recall / F1 on the action set, exact match on retest interval, and top-1 priority match | ML + Bio 2 |
-| **Rule ↔ tree agreement** | On held-out NHANES: Cohen's κ and a confusion matrix per flag; list the disagreements by biomarker range | ML |
-| **Consistency (Graders)** | Run the same panel N times or with reordered input → identical plan (trivially true for rules, which is the point); stretch: score an external plan (clinician or LLM) against the rule engine | ML + CS 1 |
-| **Traceability** | % of actions with ≥1 guideline citation (target 100%) and with ≥1 PMID | Bio 2 |
+## 12. Open questions (resolve by 11:30)
 
-**Expected honest limitations to report:**
-
-- The tree is likely to disagree on **borderline** values and on people already on statins (treated LDL looks "normal" but risk is high, which confounds the training data).
-- Lp(a) is not in recent NHANES, so it can't be part of the tree comparison.
-- The gold set is small and labeled by our own team, not by independent clinicians.
-
-## 9. Demo story (≈4 min)
-
-1. **Hook (20s):** "Two doctors, same blood panel, different plans. Ours gives the same plan every time, and every line has a citation."
-2. **Patient A, high risk (60s):** LDL 210 and Lp(a) high → doctor view → click the finding → guideline + papers.
-3. **Patient B, borderline (60s):** HbA1c 6.0, TG 180 → patient view → retest calendar. Show the tree **disagreeing** here.
-4. **Patient C, normal (20s):** routine retest only, which shows the tool doesn't over-flag.
-5. **Results (40s):** gold-set F1, rule↔tree κ, 100% citation coverage.
-6. **Limitation + next steps (20s).**
-
-## 10. Open questions (resolve by 11:30)
-
-- [ ] Do the organizers provide Track 2 starter data or a gold set? (The event mentions "starter repos … and a gold set to score against.")
-- [ ] Final guideline list (Bio 1 decides): e.g., 2018 AHA/ACC Cholesterol, ADA Standards of Care (current year), 2019 ESC/EAS Dyslipidaemia, 2022 EAS Lp(a) consensus, AHA/ACC 2019 Primary Prevention.
-- [ ] NHANES cycle and exact variable list confirmed (ML).
-- [ ] Tree label: outcome-based (self-reported CVD / linked mortality) vs rule-distillation (see [`ml/README.md`](ml/README.md)).
+- [ ] Does the organizer starter repo include a Track 2 gold set?
+- [ ] Check the `DIQ291` answer codes (A1c goal categories) before building E3.
+- [ ] Which ADA Standards edition to cite (the current-year *Diabetes Care* supplement) — Bio 1.
 - [ ] Stack: FastAPI + React (Vite), or Streamlit if time is short.
 
-## 11. Repository layout
+## 13. Repository layout
 
 ```
 .
 ├── README.md            ← this plan
 ├── schemas/             shared contracts (panel, plan, rule table)
-├── rules/               Bioinfo 1: guideline rule table + sources
+├── rules/               Bioinfo 1: diabetes rule table + guideline sources
 ├── evidence/            Bioinfo 2: PubMed/Europe PMC retrieval + cache
 ├── gold_set/            Bioinfo 2: hand-labeled test cases
-├── ml/                  ML: NHANES pipeline, decision tree, evaluation
-├── backend/             CS 1: rule engine, planner, API
+├── ml/                  ML: NHANES pipeline, E1–E4
+├── backend/             CS 1: normalizer, rule engine, planner, API
 ├── frontend/            CS 2: doctor + patient views
-├── demo/                sample patients, pitch, script
+├── demo/                demo patients, pitch, script
 └── data/                local datasets (raw/ is git-ignored)
 ```
 
-## 12. Quick start
+## 14. Quick start
 
 _To be filled in once backend/frontend are scaffolded._
 
 ```bash
-# backend
 cd backend && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
 uvicorn app.main:app --reload
 
-# frontend
 cd frontend && npm install && npm run dev
 ```

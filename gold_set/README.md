@@ -4,33 +4,34 @@
 
 ## Goal
 
-A set of 20–30 patient panels, each with the **expected** follow-up actions written by hand from the guidelines, without looking at the engine's output. We score the system against it.
+25 patient panels, each with the **expected** follow-up actions written by hand from the guidelines before anyone sees the engine's output.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `cases.jsonl` | One case per line: `{case_id, panel, expected: {rule_ids[], top_priority, retest_days}, notes}` |
-| `case_template.json` | Template for a new case |
+| `cases.jsonl` | One case per line: `{case_id, panel, expected: {rule_ids[], top_priority, earliest_retest_days}, labeler, notes}` |
+| `case_template.json` | Template |
 
-## Case mix (aim for)
+## Case mix
 
 | Type | # | Examples |
 |---|---|---|
-| Clearly high-risk | 5 | LDL 210; TG 900; HbA1c 7.8 |
-| Borderline / at threshold | 8 | LDL 189 vs 190; HbA1c 5.7 exactly; HDL 40 in a man vs a woman |
-| Normal | 4 | All values in range → routine retest only |
-| Multi-flag | 4 | High LDL + high Lp(a) + high ApoB → merged actions |
-| Tricky inputs | 4 | Missing values, mmol/L units, hs-CRP > 10, Lp(a) in nmol/L |
+| Undiagnosed, diabetes range | 4 | Both A1c and FPG high; A1c only; FPG only; discordant |
+| Prediabetes | 5 | A1c 5.7 exactly; FPG 100 exactly; prediabetes + BMI 36 + age 50 (metformin rule) |
+| Normal, screening eligibility | 4 | Age 30 BMI 22 (no rescreen); age 40 normal (3-yr); Asian BMI 24 (ADA yes / USPSTF no) |
+| Known diabetes | 6 | A1c 6.8 (at goal); A1c 8.4; UACR 45; eGFR 52; LDL 110 at age 55; BP 142/88 |
+| Safety | 2 | A1c 11.2; FPG 320 |
+| Tricky inputs | 4 | Missing FPG; glucose in mmol/L; non-fasting panel (ignore FPG rules); pregnant (out of scope → refuse) |
 
 Include the 3 demo patients from `demo/`.
 
 ## Labeling protocol
 
-1. Read the panel. Using only the guideline documents, write down the expected rule IDs, the top priority, and the retest interval.
-2. If possible, have a second person label 5 of the cases on their own and record where you disagreed. Disagreement between labelers is itself evidence for the "Graders" problem.
-3. Don't edit a label after you've seen the engine's output. If you think a label was wrong, record that in `notes`.
+1. Use only the guideline documents (rules/guidelines.md). Don't look at the engine's output.
+2. Have a second person label ~5 cases independently and record any disagreements. Disagreement between us is itself evidence for the "Graders" problem, so put it in the pitch.
+3. Don't edit a label after seeing the engine's output. Put the disagreement in `notes` instead.
 
 ## Definition of done
 
-≥20 cases committed by 2:30 and ≥25 by 4:30.
+≥ 20 cases by 2:30 and 25 by 4:30.

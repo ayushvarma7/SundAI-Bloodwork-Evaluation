@@ -5,30 +5,30 @@
 ## Goal
 
 For every rule in `rules/rule_table.csv`, attach:
-1. The **guideline** itself (DOI, section, COR/LOE), which comes from the rule table.
-2. **2–5 supporting papers** (PMIDs) that back the threshold or the action, with a one-line "why this paper" note.
+1. The **guideline** (from the rule table: section, ADA evidence grade).
+2. **2–5 supporting papers** (PMIDs) with a one-line "why this paper." For example:
+   - `PRE_A1C` → the Diabetes Prevention Program trial (lifestyle / metformin)
+   - `DM_A1C_ABOVE_GOAL` → UKPDS, ADVANCE/ACCORD (A1c targets)
+   - `DM_UACR` → albuminuria and CKD progression cohorts; SGLT2i renal outcome trials
+   - `NORMAL_RESCREEN` / screening → the USPSTF 2021 evidence review
 
 ## Sources
 
-- PubMed E-utilities (`esearch`, `esummary`, `efetch`): https://www.ncbi.nlm.nih.gov/books/NBK25501/
-- Europe PMC REST API: https://europepmc.org/RestfulWebService
+- PubMed E-utilities: https://www.ncbi.nlm.nih.gov/books/NBK25501/
+- Europe PMC REST: https://europepmc.org/RestfulWebService
 - Check whether the organizer starter repo already wraps these APIs.
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `queries.yaml` | Search query per `rule_id` (hand-tuned, versioned) |
+| `queries.yaml` | Search query per `rule_id` |
 | `fetch_evidence.py` | Runs the queries, dedupes, writes the cache |
-| `cache/evidence.json` | `{rule_id: [{pmid, title, journal, year, study_type, n, why}]}`; the backend serves this file, with no live API calls during the demo |
+| `cache/evidence.json` | `{rule_id: [{pmid, title, journal, year, study_type, n, why}]}`; no live API calls during the demo |
 
 ## Tasks
 
-- [ ] **(by 1:00)** Get a search strategy working for 2 rules (e.g., `LDL_190`, `HBA1C_DIAB`). Prefer guideline documents, meta-analyses, and RCTs.
-- [ ] **(by 2:30)** Cover all verified rules, hand-check the top papers, and write the PMIDs back into `rule_table.csv`.
-- [ ] Tag each paper with its `study_type` (guideline / meta-analysis / RCT / cohort / other) and human vs animal. This fits the event theme of claims vs evidence.
-- [ ] Freeze `cache/evidence.json` before 4:30.
-
-## Definition of done
-
-Every verified rule has ≥1 guideline citation and ≥2 PMIDs that a human has checked, and the backend serves them from the cache.
+- [ ] **(by 1:00)** Papers for 3 rules (`DM_RANGE_A1C`, `PRE_A1C`, `DM_A1C_ABOVE_GOAL`).
+- [ ] **(by 2:30)** All verified rules; write the PMIDs back into the CSV.
+- [ ] Tag `study_type` (guideline / meta-analysis / RCT / cohort) and human vs animal, to fit the event theme of claims vs evidence.
+- [ ] Freeze the cache before 4:30.

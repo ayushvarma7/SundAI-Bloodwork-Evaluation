@@ -1,42 +1,41 @@
-# rules/: Clinical rule table
+# rules/: Diabetes rule table
 
 **Owner:** Bioinfo 1 · **Critical dependency:** everyone builds against `rule_table.csv`
 
 ## Goal
 
-A table of guideline-sourced rules. Each rule says: *if biomarker X crosses threshold T (under condition C), flag finding F, suggest action A, and retest in N days*, with a citation that points to a specific guideline section.
+A table of guideline-sourced rules for **prediabetes / type 2 diabetes detection and monitoring**. Each rule says: *if X crosses T (under condition C), flag F, suggest action A, retest in N days*, with a citation to a specific guideline section. The draft rule list is in the root README §6.
+
+## Guidelines (verify editions)
+
+| Guideline | Used for |
+|---|---|
+| **ADA Standards of Care in Diabetes** (current-year *Diabetes Care* supplement) | §2 diagnosis + screening, §3 prevention (DPP, metformin), §6 glycemic goals + A1c monitoring frequency, §9 when to escalate (A1c > 10%, glucose ≥ 300), §10 lipids/BP, §11 CKD |
+| **USPSTF 2021**: Screening for Prediabetes and Type 2 Diabetes (*JAMA* 2021;326(8):736) | Screening eligibility, for the comparison with ADA |
+| **KDIGO 2022** Diabetes Management in CKD | UACR / eGFR follow-up |
+| **Harmonized metabolic syndrome criteria** (Alberti et al., *Circulation* 2009) | METSYN cluster rule |
+| 2018 AHA/ACC Cholesterol Guideline | Severe TG / LDL context |
 
 ## Files
 
 | File | Purpose |
 |---|---|
-| `rule_table.csv` | The rule table (schema in the root README §5.1 and `../schemas/rule_table.schema.md`) |
-| `guidelines.md` | The guidelines we chose, why we chose them, and links to the PDFs |
-| `notes.md` | Judgment calls, conflicts between guidelines, and how each was resolved |
+| `rule_table.csv` | The rules (schema in `../schemas/rule_table.schema.md`) |
+| `guidelines.md` | Full citations + links to the PDFs |
+| `notes.md` | Judgment calls (e.g., "ADA says repeat 'without delay'; we chose 14–28 days"), ADA vs USPSTF differences |
 
 ## Tasks
 
-- [ ] **(by 11:30)** Choose 3–5 guidelines. Suggested starting points:
-  - 2018 AHA/ACC Guideline on the Management of Blood Cholesterol (Grundy et al., *Circulation* 2019): LDL thresholds and risk-enhancing factors (Lp(a), ApoB, hs-CRP, TG)
-  - ADA *Standards of Care in Diabetes* (current year), section 2: HbA1c / fasting glucose cut-offs, confirmation testing, rescreening intervals
-  - 2019 ACC/AHA Guideline on the Primary Prevention of CVD
-  - 2019 ESC/EAS Dyslipidaemia Guidelines and the 2022 EAS Lp(a) consensus statement
-  - NCEP ATP III / harmonized metabolic syndrome criteria (HDL, TG)
-- [ ] **(by 11:30)** Agree on the schema with CS 1 and ML, and freeze the column names.
-- [ ] **(by 1:00)** Write ≥10 draft rules covering all 9 biomarkers (some markers need several tiers, e.g. TG 150 / 500 / 1000).
-- [ ] **(by 2:30)** Check every threshold against the source PDF, fill in `guideline_section`, `cor`, `loe`, and set `status = verified`.
-- [ ] Write `patient_text` in plain language (around an 8th-grade reading level) with no diagnostic wording: use "discuss," "ask about," and "retest."
-- [ ] Record the overlaps (e.g., LDL ≥ 190 and TC ≥ 240 both fire). Decide which action is primary and note it in `notes.md`.
-- [ ] Give ML the list of rules that the NHANES variables can evaluate.
+- [ ] **(by 11:30)** Accept, edit, or cut the rule list in README §6, and freeze the `rule_id`s.
+- [ ] **(by 1:00)** Every rule drafted in the CSV.
+- [ ] **(by 2:30)** Every threshold checked against the source; fill in `guideline_section`, `evidence_grade` (ADA uses A/B/C/E), `citation_url`; set `status = verified`.
+- [ ] Write the ADA vs USPSTF screening criteria side by side in `notes.md`. CS 2 needs this for the comparison panel.
+- [ ] Label any interval that isn't stated in a guideline as `team judgment` in `notes.md`.
 
 ## Rules of thumb
 
-- **No diagnosis words** in `action` or `patient_text`. Avoid "you have…" and "diagnosed with…".
-- A single lab value is never a diagnosis. Where the guideline asks for confirmation (e.g., ADA repeat testing), make the action "repeat test to confirm."
-- Lp(a): keep separate rules for mg/dL and nmol/L, and do **not** convert between them.
-- hs-CRP > 10 mg/L usually reflects acute inflammation. Make the action "repeat when well," not a CV-risk flag.
-- If you are unsure of a threshold, leave the rule as `draft`. Draft rules don't ship.
-
-## Definition of done
-
-Every row is `verified`, every row has a citation URL/DOI and a section, and the backend loads the CSV without errors.
+- **No diagnosis words.** Use "in the diabetes range," "repeat to confirm," and "discuss," never "you have diabetes."
+- ADA requires confirmation: a single abnormal result → "repeat test" unless two different tests in the **same sample** are both above threshold.
+- Assume A1c is unreliable with anemia, hemoglobinopathies, or recent transfusion. Add a caveat to the doctor-view text.
+- Race/ethnicity is used **only** for the ADA Asian-American BMI ≥ 23 screening cut-off. eGFR uses the race-free CKD-EPI 2021 equation.
+- If you're unsure, keep the rule as `draft`. Draft rules don't ship.

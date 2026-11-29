@@ -1,51 +1,69 @@
-# ml/: Decision-tree baseline + evaluation
+# ml/: NHANES pipeline, decision tree, evaluation
 
 **Owner:** ML
 
-## Goal
+## Data: NHANES 2017–March 2020 pre-pandemic (`P_` files)
 
-1. Train an interpretable **decision tree** on real population data (NHANES).
-2. Measure **where it agrees with the guideline rule engine and where it disagrees**.
-3. Score the full system against `gold_set/`.
+Download the XPT files from https://wwwn.cdc.gov/nchs/nhanes/ into `data/raw/`. Read them with `pandas.read_sas` and merge on `SEQN`.
 
-## Data: NHANES 2015–2016 (`_I` files), to be confirmed
+| File | Variables | Notes |
+|---|---|---|
+| `P_DEMO` | `RIDAGEYR` (80 = 80+), `RIAGENDR`, `RIDRETH3` (6 = NH Asian), `RIDEXPRG`, `WTMECPRP`, `SDMVPSU`, `SDMVSTRA` | 14,300 examined |
+| `P_GHB` | `LBXGH` | ~9.7k non-missing; use the MEC weight |
+| `P_GLU` | `LBXGLU`, `WTSAFPRP` | Fasting subsample, 5,090 records. **Drop rows with `WTSAFPRP == 0`** (268 people didn't fast) |
+| `P_TRIGLY` | `LBDLDL` (missing if TG > 400), `LBDLDLM` (Martin-Hopkins), `LBXTR` | Fasting subsample |
+| `P_HDL`, `P_TCHOL` | `LBDHDD`, `LBXTC` | |
+| `P_INS` | `LBXIN` | Optional (HOMA-IR) |
+| `P_ALB_CR` | `URDACT` (mg/g) | **New:** kidney rules |
+| `P_BIOPRO` | `LBXSCR` (mg/dL) | **New:** eGFR (CKD-EPI 2021). Don't use `LBXSGL` for glucose |
+| `P_BPXO` | `BPXOSY1-3`, `BPXODI1-3` | Use the mean of the available readings |
+| `P_BMX` | `BMXBMI`, `BMXWAIST` | |
+| `P_SMQ` | `SMQ020`, `SMQ040` | Ever / current smoker |
+| `P_HSCRP` | `LBXHSCRP` | Optional context |
+| `P_DIQ` | `DIQ010`, `DIQ160`, `DIQ180`, `DIQ050`, `DIQ070`, `DIQ275`, `DIQ280`, `DIQ291`, `DIQ360`, `DID341` | DIQ170/172/175 were **not collected** in this cycle |
 
-| File | Variables |
+**Cohort:** age ≥ 18, not pregnant (`RIDEXPRG != 1`).
+**Weights:** `WTMECPRP` for A1c-only analyses and `WTSAFPRP` for anything using FPG or LDL/TG. Use the design variables for SEs if there's time; otherwise report unweighted results and say so.
+
+## Experiments
+
+**Rule:** the tree never gets HbA1c or FPG as features when the label is defined by HbA1c/FPG.
+
+### E1: "Who should get tested?" (main tree result)
+- **Label:** lab-defined dysglycemia = A1c ≥ 5.7 or FPG ≥ 100 (secondary: diabetes range, A1c ≥ 6.5 or FPG ≥ 126), among people **without** diagnosed diabetes.
+- **Features:** age, sex, race/eth, BMI, waist, mean SBP/DBP, TG, HDL, smoking (optionally hs-CRP).
+- **Model:** `DecisionTreeClassifier(max_depth=3–4, class_weight="balanced")`, stratified 70/30 split.
+- **Comparators:** encode as boolean rules on the same people:
+  - ADA screening: age ≥ 35, **or** BMI ≥ 25 (≥ 23 if Asian) + ≥ 1 risk factor available in the data (HDL < 35, TG > 250, BP ≥ 130/80, …)
+  - USPSTF 2021: age 35–70 **and** BMI ≥ 25
+- **Report:** sensitivity, specificity, and % flagged for the tree / ADA / USPSTF; pairwise κ; the people ADA catches and USPSTF misses (and vice versa); the tree splits next to the guideline cut-offs (e.g., tree waist split vs BMI 25).
+
+### E2: Undiagnosed gap (headline number)
+- Among adults without diagnosed diabetes: weighted % with lab-defined prediabetes who answer `DIQ160 != 1` (never told), and % with diabetes-range labs who answer `DIQ010 != 1`.
+- Optionally break it down by `DIQ180` (tested in the past 3 years?).
+
+### E3: Graders evidence (advice varies)
+- Among people with diagnosed diabetes (`DIQ010 == 1`): the distribution of the A1c goal they were told (`DIQ291`; **check the codes first**); % with no A1c check in the past year (`DIQ275`); eye exam (`DIQ360`) and foot check (`DID341`) compared with the ADA annual standard.
+- Output: one bar chart.
+
+### E4: Gold-set scoring
+- `score_gold_set.py`: runs the backend's rule engine on `gold_set/cases.jsonl` and reports action-set precision/recall/F1, exact match on retest interval, and top-priority match.
+
+## Scripts
+
+| Script | Output |
 |---|---|
-| `DEMO_I` | `SEQN`, `RIDAGEYR`, `RIAGENDR`, survey weights |
-| `TRIGLY_I` | `LBDLDL`, `LBXTR` (fasting subsample) |
-| `HDL_I` | `LBDHDD` |
-| `TCHOL_I` | `LBXTC` |
-| `APOB_I` | `LBXAPB` (verify it exists for this cycle) |
-| `HSCRP_I` | `LBXHSCRP` (verify the cycle) |
-| `GHB_I` | `LBXGH` |
-| `GLU_I` | `LBXGLU` (fasting subsample) |
-| `MCQ_I` | `MCQ160C/E/F` (CHD / heart attack / stroke), for an outcome label |
-| `BPQ_I` | `BPQ090D` / `BPQ100D` (told to take / taking cholesterol meds), a confounder |
+| `prepare_nhanes.py` | `data/processed/nhanes_dm.parquet` (columns named with the biomarker enum in `schemas/`) |
+| `e1_screening_tree.py` | `results/e1_*.png`, `results/e1_metrics.json`, `models/tree.joblib` |
+| `e2_undiagnosed.py` | `results/e2.json` |
+| `e3_advice_variation.py` | `results/e3.png` |
+| `predict.py` | `predict(panel) -> {risk, path}` for the backend |
+| `score_gold_set.py` | `results/e4.json` |
 
-Download: https://wwwn.cdc.gov/nchs/nhanes/ (XPT files; `pandas.read_sas`). Put the raw files in `data/raw/` (git-ignored).
+## Timeline
 
-**Lp(a) is not in recent NHANES**, so it is excluded from the tree. Say this explicitly in the results.
-
-## Label options (decide by 11:30)
-
-| Option | Label | Pros | Cons |
-|---|---|---|---|
-| **A. Outcome (recommended)** | Self-reported ASCVD (MCQ160C/E/F), or linked mortality CVD death | A real "data-driven vs guideline" comparison | Cross-sectional; treated patients have *lower* LDL (reverse causation), which makes for an interesting disagreement story |
-| B. Rule distillation | The rule engine's own flags | Agreement is easy to measure | Mostly circular; it only tests whether a tree can learn thresholds |
-
-Do **A** as the main result and, if there's time, **B** as a sanity check.
-
-## Tasks
-
-- [ ] **(by 11:30)** Confirm the cycle, variables, and N after merging the fasting subsample. Post the numbers in the team chat.
-- [ ] **(by 1:00)** Write `prepare_nhanes.py`: merge on `SEQN`, standardize column names to the biomarker enum in `schemas/`, drop or flag missing values, and save `data/processed/nhanes_cv.parquet`.
-- [ ] **(by 2:30)** Write `train_tree.py`: shallow tree (`max_depth` 3–4), class-balanced, stratified split. Save the model with `joblib`, export the tree's rules as text, and save an image of the tree.
-- [ ] **(by 2:30)** Write `predict.py`, a function `predict(panel) -> {flag, prob, path}` that the backend imports to fill `tree_agrees`.
-- [ ] **(by 4:30)** Write `compare_rules_vs_tree.py`: run the rule engine on the held-out NHANES data and report Cohen's κ, a confusion matrix, and the disagreements binned by biomarker range (borderline vs extreme).
-- [ ] **(by 5:30)** Write `score_gold_set.py`: action-set precision/recall/F1, retest-interval exact match, and top-priority match. Write the results to `results/`.
-- [ ] Make one figure for the demo: tree splits overlaid on guideline thresholds (e.g., tree LDL split = 162 vs guideline 190).
-
-## Definition of done
-
-`results/summary.md` contains the gold-set F1, the κ, the top 3 disagreement patterns, and one figure.
+- **11:30** Merged cohort N posted to the team (total / with A1c / fasting).
+- **1:00** `prepare_nhanes.py` done.
+- **2:30** E1 + E2 done; `predict.py` handed to CS 1.
+- **4:30** E3 chart.
+- **5:30** E4 score + `results/summary.md`.

@@ -2,20 +2,22 @@
 
 **Owner:** Everyone (one person drives at 5:30)
 
+## Patients (`patients/`)
+
+| File | Story | Key values |
+|---|---|---|
+| `patient_a_undiagnosed.json` | Diabetes-range labs, never told | Age 52 M, BMI 31, A1c 7.1, FPG 142, TG 260, HDL 36 |
+| `patient_b_guidelines_disagree.json` | ADA says screen, USPSTF doesn't | Age 42, NH Asian, BMI 24, A1c 5.9, FPG 98 |
+| `patient_c_known_dm.json` | Known diabetes, above goal | Age 61 F, A1c 8.4, UACR 45, BP 138/84, LDL 110 |
+
 ## Files
 
-| File | Purpose |
-|---|---|
-| `patients/patient_a_high.json` | Clearly high risk (e.g., LDL 210, Lp(a) high, ApoB high) |
-| `patients/patient_b_borderline.json` | Borderline (e.g., HbA1c 6.0, TG 180, LDL 165), the case where the tree disagrees |
-| `patients/patient_c_normal.json` | Everything in range, so only a routine retest |
-| `pitch.md` | Slide outline / talking points |
-| `script.md` | A timed 4-minute script (see the root README §9) |
+`pitch.md` (talking points) and `script.md` (timed 4-minute script; see root README §11).
 
 ## Checklist
 
 - [ ] Demo patients are also in `gold_set/`.
-- [ ] Screenshots are saved as a backup in case the live demo fails.
-- [ ] The final numbers (F1, κ, citation coverage) are copied in from `ml/results/summary.md`.
-- [ ] One honest limitation is stated out loud.
-- [ ] Two full rehearsals done before 6:30.
+- [ ] Backup screenshots saved.
+- [ ] Final numbers (E1–E4) copied from `ml/results/summary.md`.
+- [ ] One honest limitation stated out loud.
+- [ ] Two rehearsals before 6:30.

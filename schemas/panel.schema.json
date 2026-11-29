@@ -6,15 +6,27 @@
   "properties": {
     "patient": {
       "type": "object",
-      "required": ["age", "sex"],
+      "required": ["age", "sex", "has_diabetes"],
       "properties": {
         "age": { "type": "integer", "minimum": 18, "maximum": 120 },
         "sex": { "enum": ["M", "F"] },
-        "on_lipid_meds": { "type": "boolean" },
-        "has_diabetes": { "type": "boolean" }
+        "race_ethnicity": {
+          "enum": ["mexican_american", "other_hispanic", "nh_white", "nh_black", "nh_asian", "other"],
+          "description": "Used only for the ADA Asian-American BMI screening cut-off"
+        },
+        "bmi": { "type": "number" },
+        "waist_cm": { "type": "number" },
+        "sbp": { "type": "array", "items": { "type": "number" }, "description": "All readings; backend averages" },
+        "dbp": { "type": "array", "items": { "type": "number" } },
+        "smoker": { "enum": ["never", "former", "current"] },
+        "has_diabetes": { "type": "boolean" },
+        "on_diabetes_meds": { "type": "boolean" },
+        "on_insulin": { "type": "boolean" },
+        "pregnant": { "type": "boolean" }
       }
     },
     "panel_date": { "type": "string", "format": "date" },
+    "fasting": { "type": "boolean" },
     "results": {
       "type": "array",
       "items": {
@@ -22,7 +34,7 @@
         "required": ["biomarker", "value", "unit"],
         "properties": {
           "biomarker": {
-            "enum": ["ldl_c", "hdl_c", "triglycerides", "total_cholesterol", "apob", "lpa", "hs_crp", "hba1c", "fasting_glucose"]
+            "enum": ["hba1c", "fasting_glucose", "ldl_c", "hdl_c", "triglycerides", "total_cholesterol", "uacr", "creatinine", "fasting_insulin", "hs_crp"]
           },
           "value": { "type": "number" },
           "unit": { "type": "string" }

@@ -4,26 +4,21 @@
 
 ## Screens
 
-1. **Patient picker / upload:** choose one of the demo patients or paste a panel.
+1. **Patient picker:** demo patients A/B/C, or paste a panel.
 2. **Doctor view**
-   - A biomarker table: value, unit, threshold, and a status chip (normal / flagged)
-   - The ranked action list with due dates, priority, and the rule ID
-   - A click on any finding opens a drawer with the guideline (section, COR/LOE, link) and the supporting papers (title, year, study type, PubMed link)
-   - A **rule vs tree** badge on each finding (agree / disagree)
+   - A value table: A1c, FPG, lipids, UACR, eGFR, BP, each with its threshold and a status chip
+   - A pathway badge: *Screening* or *Known diabetes*
+   - The ranked action list with due dates, priority, rule ID, and evidence grade
+   - A click on a finding opens a drawer with the guideline section and link, plus the papers (title, year, study type, PubMed link)
+   - The **Guidelines compared** panel: ADA vs USPSTF screening verdicts with reasons, plus the tree's risk score and decision path
 3. **Patient view**
    - A "not a diagnosis" banner that is always visible
-   - A plain-language summary (`patient_text`)
-   - "Questions to ask your doctor"
-   - A retest timeline / calendar
-4. **Results page (for the demo):** gold-set score, agreement κ, and the ML figure.
+   - A plain-language summary, "questions to ask your doctor," and a retest timeline
+4. **Results page:** E2 headline number, E3 advice-variation chart, E1 comparison table, E4 gold-set score.
 
 ## Tasks
 
-- [ ] **(by 1:00)** Skeleton running on mock JSON (`src/mock/plan.json`, matching `schemas/plan.schema.json`).
-- [ ] **(by 2:30)** Both views complete on the mock data, plus the evidence drawer.
-- [ ] **(by 4:30)** Switch to the live backend (`VITE_API_URL`).
-- [ ] **(by 6:00)** Polish, check that it reads on the projector, run the demo walkthrough, and have a fallback to the mock data if the API is down.
-
-## Definition of done
-
-The 3 demo patients can be clicked through in both views without errors.
+- [ ] **(by 1:00)** Skeleton on `src/mock/plan.json` (matching `schemas/plan.schema.json`).
+- [ ] **(by 2:30)** Both views plus the evidence drawer working on mock data.
+- [ ] **(by 4:30)** Live backend; Guidelines-compared panel.
+- [ ] **(by 6:00)** Polish, check readability on the projector, fall back to mock data if the API is down.

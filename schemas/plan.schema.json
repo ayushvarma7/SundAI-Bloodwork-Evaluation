@@ -14,10 +14,10 @@
           "biomarker": { "type": "string" },
           "value": { "type": "number" },
           "unit": { "type": "string" },
-          "threshold": { "type": "string", "description": "Human-readable, e.g. \">= 190 mg/dL\"" },
+          "threshold": { "type": "string", "description": "Human-readable, e.g. \">= 6.5 %\"" },
           "finding": { "type": "string" },
           "priority": { "enum": ["urgent", "high", "moderate", "routine"] },
-          "tree_agrees": { "type": ["boolean", "null"], "description": "null when the tree cannot evaluate this biomarker (e.g. Lp(a))" }
+          "tree_agrees": { "type": ["boolean", "null"], "description": "null when the tree has no opinion on this finding (e.g. known-diabetes monitoring rules)" }
         }
       }
     },
@@ -41,8 +41,7 @@
               "properties": {
                 "guideline": { "type": "string" },
                 "section": { "type": "string" },
-                "cor": { "type": "string" },
-                "loe": { "type": "string" },
+                "evidence_grade": { "type": "string" },
                 "url": { "type": "string" },
                 "pmids": { "type": "array", "items": { "type": "string" } }
               }

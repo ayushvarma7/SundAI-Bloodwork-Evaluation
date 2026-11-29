@@ -1,19 +1,31 @@
 {
   "case_id": "GS-001",
   "panel": {
-    "patient": { "age": 52, "sex": "M", "on_lipid_meds": false },
+    "patient": {
+      "age": 52,
+      "sex": "M",
+      "race_ethnicity": "nh_white",
+      "bmi": 31.4,
+      "waist_cm": 108,
+      "sbp": [134, 130, 132],
+      "dbp": [84, 82, 82],
+      "smoker": "former",
+      "has_diabetes": false
+    },
     "panel_date": "2026-11-29",
+    "fasting": true,
     "results": [
-      { "biomarker": "ldl_c", "value": 195, "unit": "mg/dL" },
-      { "biomarker": "hdl_c", "value": 38, "unit": "mg/dL" },
-      { "biomarker": "triglycerides", "value": 160, "unit": "mg/dL" },
-      { "biomarker": "hba1c", "value": 5.4, "unit": "%" }
+      { "biomarker": "hba1c", "value": 7.1, "unit": "%" },
+      { "biomarker": "fasting_glucose", "value": 142, "unit": "mg/dL" },
+      { "biomarker": "triglycerides", "value": 260, "unit": "mg/dL" },
+      { "biomarker": "hdl_c", "value": 36, "unit": "mg/dL" },
+      { "biomarker": "ldl_c", "value": 128, "unit": "mg/dL" }
     ]
   },
   "expected": {
-    "rule_ids": ["LDL_190", "HDL_LOW_M"],
+    "rule_ids": ["DM_RANGE_BOTH", "METSYN"],
     "top_priority": "high",
-    "retest_days": 84
+    "earliest_retest_days": 14
   },
   "labeler": "",
   "notes": ""
