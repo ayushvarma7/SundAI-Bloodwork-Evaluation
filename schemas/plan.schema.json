@@ -1,23 +1,31 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plan.schema.json",
   "title": "Plan",
   "type": "object",
-  "required": ["findings", "actions", "disclaimer"],
+  "required": ["panel_date", "pathway", "findings", "actions", "disclaimer"],
   "properties": {
+    "patient_id": { "type": ["string", "null"] },
+    "panel_date": { "type": "string", "format": "date" },
+    "pathway": { "enum": ["A", "B"], "description": "A = screening (no known diabetes), B = known diabetes monitoring" },
+    "derived": {
+      "type": "object",
+      "description": "Normalized values the rules ran on (canonical units, eGFR, BP means)",
+      "additionalProperties": { "type": ["number", "boolean", "string", "null"] }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
     "findings": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["rule_id", "biomarker", "value", "unit", "threshold", "finding", "priority"],
+        "required": ["rule_id", "trigger", "priority"],
         "properties": {
           "rule_id": { "type": "string" },
-          "biomarker": { "type": "string" },
-          "value": { "type": "number" },
-          "unit": { "type": "string" },
-          "threshold": { "type": "string", "description": "Human-readable, e.g. \">= 6.5 %\"" },
-          "finding": { "type": "string" },
-          "priority": { "enum": ["urgent", "high", "moderate", "routine"] },
-          "tree_agrees": { "type": ["boolean", "null"], "description": "null when the tree has no opinion on this finding (e.g. known-diabetes monitoring rules)" }
+          "trigger": { "type": "string", "description": "The rule's trigger_expr" },
+          "values": { "type": "object", "description": "Variables the trigger read, with their values" },
+          "priority": { "$ref": "#/$defs/priority" },
+          "exceedance": { "type": "number", "description": "Relative distance past the threshold; 0 when not applicable" },
+          "tree_agrees": { "type": ["boolean", "null"] }
         }
       }
     },
@@ -25,25 +33,27 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["rank", "priority", "action", "patient_text", "due_date", "rule_ids", "citations"],
+        "required": ["rank", "priority", "action", "patient_text", "retest_days", "due_date", "rule_ids", "citations"],
         "properties": {
           "rank": { "type": "integer", "minimum": 1 },
-          "priority": { "enum": ["urgent", "high", "moderate", "routine"] },
+          "priority": { "$ref": "#/$defs/priority" },
           "action": { "type": "string" },
           "patient_text": { "type": "string" },
+          "retest_days": { "type": "integer", "minimum": 0 },
           "due_date": { "type": "string", "format": "date" },
-          "rule_ids": { "type": "array", "items": { "type": "string" } },
+          "rule_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+          "team_judgment": { "type": "boolean" },
           "citations": {
             "type": "array",
+            "minItems": 1,
             "items": {
               "type": "object",
-              "required": ["guideline", "url"],
+              "required": ["source", "section"],
               "properties": {
-                "guideline": { "type": "string" },
+                "source": { "type": "string" },
                 "section": { "type": "string" },
-                "evidence_grade": { "type": "string" },
-                "url": { "type": "string" },
-                "pmids": { "type": "array", "items": { "type": "string" } }
+                "evidence_grade": { "type": ["string", "null"] },
+                "url": { "type": ["string", "null"] }
               }
             }
           }
@@ -51,5 +61,8 @@
       }
     },
     "disclaimer": { "type": "string" }
+  },
+  "$defs": {
+    "priority": { "enum": ["urgent", "high", "moderate", "routine"] }
   }
 }

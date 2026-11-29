@@ -1,45 +1,61 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "panel.schema.json",
   "title": "Panel",
+  "description": "One blood panel plus patient context. Every lab is optional. A1c and fasting glucose in the same panel are treated as the same sample (ADA §2).",
   "type": "object",
-  "required": ["patient", "panel_date", "results"],
+  "required": ["panel_date", "age", "sex", "has_diabetes"],
+  "additionalProperties": false,
   "properties": {
-    "patient": {
-      "type": "object",
-      "required": ["age", "sex", "has_diabetes"],
-      "properties": {
-        "age": { "type": "integer", "minimum": 18, "maximum": 120 },
-        "sex": { "enum": ["M", "F"] },
-        "race_ethnicity": {
-          "enum": ["mexican_american", "other_hispanic", "nh_white", "nh_black", "nh_asian", "other"],
-          "description": "Used only for the ADA Asian-American BMI screening cut-off"
-        },
-        "bmi": { "type": "number" },
-        "waist_cm": { "type": "number" },
-        "sbp": { "type": "array", "items": { "type": "number" }, "description": "All readings; backend averages" },
-        "dbp": { "type": "array", "items": { "type": "number" } },
-        "smoker": { "enum": ["never", "former", "current"] },
-        "has_diabetes": { "type": "boolean" },
-        "on_diabetes_meds": { "type": "boolean" },
-        "on_insulin": { "type": "boolean" },
-        "pregnant": { "type": "boolean" }
-      }
-    },
+    "patient_id": { "type": "string" },
     "panel_date": { "type": "string", "format": "date" },
-    "fasting": { "type": "boolean" },
-    "results": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": ["biomarker", "value", "unit"],
-        "properties": {
-          "biomarker": {
-            "enum": ["hba1c", "fasting_glucose", "ldl_c", "hdl_c", "triglycerides", "total_cholesterol", "uacr", "creatinine", "fasting_insulin", "hs_crp"]
-          },
-          "value": { "type": "number" },
-          "unit": { "type": "string" }
-        }
+    "age": { "type": "integer", "minimum": 18, "maximum": 120 },
+    "sex": { "enum": ["M", "F"] },
+    "race_eth": {
+      "enum": ["mexican_american", "other_hispanic", "nh_white", "nh_black", "nh_asian", "other"],
+      "description": "Used only for the ADA Asian-American BMI >= 23 screening cut-off"
+    },
+    "bmi": { "type": "number", "minimum": 10, "maximum": 100 },
+    "waist_cm": { "type": "number", "minimum": 40, "maximum": 250 },
+    "sbp": { "type": "array", "items": { "type": "number" }, "description": "All systolic readings (mmHg); backend averages" },
+    "dbp": { "type": "array", "items": { "type": "number" }, "description": "All diastolic readings (mmHg); backend averages" },
+    "has_diabetes": { "type": "boolean" },
+    "on_statin": { "type": "boolean", "default": false },
+    "family_hx_diabetes": { "type": "boolean", "default": false },
+    "cvd_history": { "type": "boolean", "default": false },
+    "smoker": { "type": "boolean", "default": false, "description": "Current smoker" },
+    "htn_history": { "type": "boolean", "default": false },
+    "labs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hba1c": { "$ref": "#/$defs/lab", "description": "% (mmol/mol accepted)" },
+        "fasting_glucose": { "$ref": "#/$defs/lab", "description": "mg/dL (mmol/L accepted)" },
+        "ldl_c": { "$ref": "#/$defs/lab", "description": "mg/dL (mmol/L accepted)" },
+        "hdl_c": { "$ref": "#/$defs/lab", "description": "mg/dL (mmol/L accepted)" },
+        "triglycerides": { "$ref": "#/$defs/lab", "description": "mg/dL (mmol/L accepted)" },
+        "total_cholesterol": { "$ref": "#/$defs/lab", "description": "mg/dL (mmol/L accepted)" },
+        "uacr": { "$ref": "#/$defs/lab", "description": "mg/g (mg/mmol accepted)" },
+        "creatinine": { "$ref": "#/$defs/lab", "description": "mg/dL (umol/L accepted)" },
+        "fasting_insulin": { "$ref": "#/$defs/lab", "description": "uU/mL; context only" }
       }
+    }
+  },
+  "$defs": {
+    "lab": {
+      "description": "A bare number (canonical unit) or {value, unit}",
+      "oneOf": [
+        { "type": "number" },
+        {
+          "type": "object",
+          "required": ["value"],
+          "additionalProperties": false,
+          "properties": {
+            "value": { "type": "number" },
+            "unit": { "type": "string" }
+          }
+        }
+      ]
     }
   }
 }

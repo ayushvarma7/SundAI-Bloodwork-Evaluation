@@ -1,29 +1,42 @@
 {
   "case_id": "GS-001",
   "panel": {
-    "patient": {
-      "age": 52,
-      "sex": "M",
-      "race_ethnicity": "nh_white",
-      "bmi": 31.4,
-      "waist_cm": 108,
-      "sbp": [134, 130, 132],
-      "dbp": [84, 82, 82],
-      "smoker": "former",
-      "has_diabetes": false
-    },
+    "patient_id": "GS-001",
     "panel_date": "2026-11-29",
-    "fasting": true,
-    "results": [
-      { "biomarker": "hba1c", "value": 7.1, "unit": "%" },
-      { "biomarker": "fasting_glucose", "value": 142, "unit": "mg/dL" },
-      { "biomarker": "triglycerides", "value": 260, "unit": "mg/dL" },
-      { "biomarker": "hdl_c", "value": 36, "unit": "mg/dL" },
-      { "biomarker": "ldl_c", "value": 128, "unit": "mg/dL" }
-    ]
+    "age": 52,
+    "sex": "M",
+    "race_eth": "nh_white",
+    "bmi": 31.4,
+    "waist_cm": 108,
+    "sbp": [
+      134,
+      130,
+      132
+    ],
+    "dbp": [
+      84,
+      82,
+      82
+    ],
+    "has_diabetes": false,
+    "on_statin": false,
+    "family_hx_diabetes": false,
+    "cvd_history": false,
+    "smoker": false,
+    "htn_history": false,
+    "labs": {
+      "hba1c": 7.1,
+      "fasting_glucose": 142,
+      "triglycerides": 260,
+      "hdl_c": 36,
+      "ldl_c": 128
+    }
   },
   "expected": {
-    "rule_ids": ["DM_RANGE_BOTH", "METSYN"],
+    "rule_ids": [
+      "DM_RANGE_BOTH",
+      "METSYN"
+    ],
     "top_priority": "high",
     "earliest_retest_days": 14
   },
