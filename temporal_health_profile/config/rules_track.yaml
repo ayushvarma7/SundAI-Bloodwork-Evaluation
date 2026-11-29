@@ -1,9 +1,13 @@
 # How Part 2 reaches the rules track (ADR P2-001). Part 2 never writes under any protected path (test X4).
-# The real rules track was not in this repository; these entry points point at the stand-in built from the
-# section 5.1 contract. To use the real one, change the four entry points and rules_dir. No Part 2 code changes.
-loader: rules_track_standin.guideline.rules:load_rules        # (rules_dir) -> [Rule with .to_dict()]
-evaluator: rules_track_standin.guideline.engine:evaluate      # (rules, variables) -> fired [Rule]
-checker: rules_track_standin.guideline.safe_expr:check        # (expr) -> variable names; raises on unsafe
-checker_error: rules_track_standin.guideline.safe_expr:UnsafeExpressionError
-rules_dir: src/rules_track_standin/rules
-protected_paths: [src/rules_track_standin, backend/app/guideline, rules]
+# The entry points are a thin shim (src/act/rules_track_shim.py) over the rules team's real code in
+# ../backend/app/guideline: their load_rules() takes no path (the shim points their RULES_DIR at rules_dir and
+# clears their cache), and their evaluate_rules(env) needs a full env plus `pathway` (the shim builds it).
+# Relative paths resolve against the Part 2 project root (temporal_health_profile/).
+loader: act.rules_track_shim:load_rules           # (rules_dir) -> [Rule with .to_dict()]  (their rules.load_rules)
+evaluator: act.rules_track_shim:evaluate          # (rules, variables) -> fired [Rule]     (their engine.evaluate_rules)
+checker: act.rules_track_shim:check               # (expr) -> variable names; raises       (their safe_expr.names_in)
+checker_error: act.rules_track_shim:CheckError    # = backend.app.guideline.safe_expr.ExprError
+rules_dir: ../rules
+# The rules team's code and table. The old stand-in (src/rules_track_standin) is no longer bound and is not
+# listed: it is Part 2's own code, so hashing it would only guard a dead copy.
+protected_paths: [../backend/app/guideline, ../rules]

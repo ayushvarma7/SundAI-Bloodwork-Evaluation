@@ -25,7 +25,9 @@ def build_reask_prompt(doctor_id: str, own_prompt, own_item: dict, opposing: dic
     version, tmpl = prompt_files.load("reask_template")
     own = {k: own_item.get(k) for k in OWN_FIELDS if k in own_item}
     opp = {k: opposing[k] for k in OPPOSING_FIELDS if k in opposing}
-    block = tmpl.format(own_item=json.dumps(own, indent=1), opposing=json.dumps(opp, indent=1), nonce=own_prompt.nonce)
+    # plain placeholder substitution: the template contains literal JSON braces, so str.format cannot be used
+    block = (tmpl.replace("{own_item}", json.dumps(own, indent=1)).replace("{opposing}", json.dumps(opp, indent=1))
+             .replace("{nonce}", own_prompt.nonce))
     return LLMRequest(role="reask", tier="doctor", system=own_prompt.system, blocks=list(own_prompt.blocks) + [block],
                       schema=SCHEMA, prompt_version=f"{own_prompt.prompt_version}+{version}",
                       meta={"doctor_id": doctor_id, "nonce": own_prompt.nonce,

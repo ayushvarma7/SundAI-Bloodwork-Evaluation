@@ -1,0 +1,19 @@
+# SYN-002: family history of breast and ovarian cancer; genetic counselling already referred.
+rules:
+  - match: {role: doctor}
+    respond:
+      draft_nonce: "${nonce}"
+      doctor_id: "${doctor_id}"
+      hypotheses:
+        - {hid: h1, name: "inherited breast and ovarian cancer risk", codes: {hpo: [], icd10: null}, bucket: consider,
+           for: ["${fs:c.condition}"], against: [], cant_miss: false,
+           why: "two first-degree relatives with breast or ovarian cancer"}
+      actions:
+        - {aid: a1, action_type: ask_patient, target: genetic_counselling_outcome, target_detail: "result of the genetic counselling visit",
+           priority: routine, retest_days: null, why: "a referral is already on record", cites: ["${f:c.referral}"], supports: [h1]}
+      needs: []
+      blind_spots: []
+      wellness: null
+# Triage routes SYN-002 to quick depth (nothing out of range, no new symptoms), and the quick-pass lens has no
+# family-history block, so no quick-pass output can cite a family-history fact (ADR P2-011). The default fake
+# quick pass is used; the doctor rule above applies when the scenario is forced to small depth.

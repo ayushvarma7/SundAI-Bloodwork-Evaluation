@@ -20,18 +20,31 @@ def _series(facts: list[dict], concept: str) -> list[dict]:
     return sorted(fs, key=lambda f: (utc(f["valid_from"]), f["fact_id"]))
 
 
+def _values(series: list[dict]) -> list[float]:
+    """Percent changes are only meaningful on the scale the CVs were measured on. Canonical units can be an
+    affine conversion of the source's (HbA1c % -> mmol/mol), which distorts percent changes, so when every value
+    in the series shares one source unit, the source's own values are used; otherwise the canonical values."""
+    ou = {f.get("original_unit") for f in series}
+    if len(ou) == 1 and None not in ou and "" not in ou:
+        try:
+            return [float(f["original_value"]) for f in series]
+        except (TypeError, ValueError, KeyError):
+            pass
+    return [float(f["value"]) for f in series]
+
+
 def assess_concept(series: list[dict], cv_i: float, cv_a: float, z: float = 1.96, trend_min_points: int = 3) -> dict:
     rcv = rcv_percent(cv_i, cv_a, z)
     if len(series) < 2:
         return {"status": "insufficient_history", "rcv_pct": rcv, "change_pct": None, "basis": None,
                 "fact_ids": [f["fact_id"] for f in series], "direction": ""}
-    a, b = float(series[-2]["value"]), float(series[-1]["value"])
+    vals = _values(series)
+    a, b = vals[-2], vals[-1]
     pair = (b - a) / a * 100 if a else 0.0
     if abs(pair) > rcv:
         return {"status": "beyond_own_variation", "basis": "rcv_change", "change_pct": pair, "rcv_pct": rcv,
                 "fact_ids": [series[-2]["fact_id"], series[-1]["fact_id"]], "direction": "↑" if pair > 0 else "↓"}
     # trend: the longest monotonic tail ending at the latest value
-    vals = [float(f["value"]) for f in series]
     sign = 1 if vals[-1] > vals[-2] else (-1 if vals[-1] < vals[-2] else 0)
     start = len(vals) - 1
     if sign != 0:
@@ -39,7 +52,7 @@ def assess_concept(series: list[dict], cv_i: float, cv_a: float, z: float = 1.96
             start -= 1
     run = series[start:]
     if sign != 0 and len(run) >= trend_min_points:
-        first, last = float(run[0]["value"]), float(run[-1]["value"])
+        first, last = vals[start], vals[-1]
         cum = (last - first) / first * 100 if first else 0.0
         if abs(cum) > rcv:
             return {"status": "beyond_own_variation", "basis": "rcv_trend", "change_pct": cum, "rcv_pct": rcv,

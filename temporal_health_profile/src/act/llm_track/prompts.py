@@ -17,6 +17,7 @@ import hashlib
 from dataclasses import dataclass, field
 
 from act import prompt_files
+from act.llm_track.casecard import ruled_out
 from act.llm_track.blocks import render_block
 
 SENSITIVE_CONCEPTS = {"c.race_ethnicity"}
@@ -91,6 +92,13 @@ def build_doctor_prompt(persona, view) -> Prompt:
     ).replace("\n\n\n", "\n\n")
     manifest, mf = _manifest(view, ["core", *lens], lines_by)
     manifest.update({"nonce": nonce, "doctor_id": persona.doctor_id, "persona": persona.ref})
+    # the clinician rule-outs this doctor's core block shows (already in the prompt text); recorded so the run
+    # trail and the fake model's `reraise_ruled_out` behavior can refer to them
+    alias = view.alias_of()
+    manifest["ruled_out"] = [{"name": (f.get("value") or {}).get("name") if isinstance(f.get("value"), dict) else f.get("value"),
+                              "fact": alias.get(f["fact_id"]),
+                              "old_cites": [a for a in manifest["facts"] if a != alias.get(f["fact_id"])][:2]}
+                             for f in ruled_out(view)]
     return Prompt(system=shared, blocks=[core_text, "\n\n".join(texts) or "(no extra blocks)", frame_text],
                   manifest=manifest, prompt_version=f"{sc_v}+{fr_v}+{persona.ref}", nonce=nonce,
                   doctor_id=persona.doctor_id, manifest_facts=mf)

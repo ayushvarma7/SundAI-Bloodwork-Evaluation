@@ -214,7 +214,8 @@ def run_loop(lc: LoopContext, store=None) -> dict:
     apply_state(lc, plan)
     passes: list[dict] = [{"pass_no": 0, "open_conflicts": len(open_conflicts(plan)), "routes": [],
                            "plan": plan.model_dump(mode="json")}]
-    history = [plan_signature(plan)]
+    # a pass that cut a child snapshot (new data arrived) is a change even if the re-run plans look the same
+    history = [(lc.snapshot.snapshot_id, plan_signature(plan))]
     states = [conflict_state(plan)]
     pass_no, stop, degraded = 0, None, False
     while True:
@@ -242,8 +243,14 @@ def run_loop(lc: LoopContext, store=None) -> dict:
             stop, degraded = "budget", True
             break
         changed_any = False
+        snap_before = lc.snapshot.snapshot_id
         for cv, route in zip(conflicts, routes):
             mon["routes"][route["route"]] += 1
+            if lc.snapshot.snapshot_id != snap_before:
+                # both tracks were re-run on a child snapshot earlier in this pass: the remaining routes refer to
+                # the parent's plans, so they are not applied; the next pass adjudicates the new plans
+                route["skipped"] = "superseded by the re-run on the child snapshot"
+                continue
             # re-resolve against the current panel plan: an earlier route in this pass may have changed it
             cur = next((x for x in lc.panel_plan["items"] if x["item_id"] == cv["panel_item"]["item_id"]), None)
             if route["route"] == "reask_panel":
@@ -262,7 +269,7 @@ def run_loop(lc: LoopContext, store=None) -> dict:
         plan = consolidate(cfg, lc.fired, lc.panel_plan, run_id=lc.run_id, pass_no=pass_no,
                            urgent_alerts=lc.urgent_alerts, rule_flags=lc.rule_flags)
         apply_state(lc, plan)
-        history.append(plan_signature(plan))
+        history.append((lc.snapshot.snapshot_id, plan_signature(plan)))
         states.append(conflict_state(plan))
         passes.append({"pass_no": pass_no, "open_conflicts": len(open_conflicts(plan)),
                        "routes": [{k: v for k, v in r.items()} for r in routes], "monitors": finalize(mon),

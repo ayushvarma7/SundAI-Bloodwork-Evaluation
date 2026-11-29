@@ -17,5 +17,5 @@ effect: "raises likelihood of tick-borne infection when compatible symptoms are 
 source: "CDC Lyme disease surveillance data"
 url: https://www.cdc.gov/lyme/data-research/facts-stats/index.html
 evidence_grade: null
-valid_from: 2026-01-01
+valid_from: 2023-01-01
 expires_at: 2027-03-31

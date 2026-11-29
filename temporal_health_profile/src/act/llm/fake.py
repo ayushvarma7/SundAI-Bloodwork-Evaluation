@@ -9,6 +9,8 @@ Scripts (YAML or dict) map (role, doctor_id, pass_no, prompt_contains) to a cann
         times: 2                          # optional: how many calls this rule answers
       - match: {role: doctor, doctor_id: coach}
         respond: {...}                    # template; see placeholders below
+      - match: {role: doctor, doctor_id: coach}
+        respond_cycle: [{...}, {...}]     # the n-th call this rule answers gets respond_cycle[n % len]
 
 Placeholders inside a `respond` template (test double only; the real model sees only the prompt text):
   "${nonce}"            the nonce in this prompt
@@ -16,7 +18,8 @@ Placeholders inside a `respond` template (test double only; the real model sees 
   "${f:c.alt}"          the alias of the newest fact of that concept in this prompt's manifest
   "${fs:c.ferritin}"    as a list element: expands to every alias of that concept in the manifest
   "${card:<id>}"        "card:<id>"
-Panel adjudicator decisions may name a variant by selector instead of its random label:
+Final adjudicator responses may use {route_all: {route, reason, fields, applicability_reason, cites, only_type}}
+(scripts can't know conflict ids). Panel adjudicator decisions may name a variant by selector instead of its random label:
   {key: test:alt, choose: drop}  or  {key: none:alt, choose_where: {action_type: no_action}}
 
 Unmatched calls get a neutral default per role (an empty draft, keep, no violations, show_both, ...).
@@ -174,6 +177,19 @@ class FakeLLM:
         raise ValueError(f"unknown fake behavior {name}")
 
     def _resolve_choices(self, data: dict, req: LLMRequest) -> dict:
+        if req.role == "final_adjudicator" and "route_all" in data:
+            # scripts can't know conflict ids (content hashes): {route_all: {route, reason, ...}} routes every
+            # open conflict the same way; `only_type` restricts it to one conflict type (others: show_both)
+            spec = data.pop("route_all")
+            routes = []
+            for c in req.meta.get("conflicts", []):
+                hit = spec.get("only_type") in (None, c.get("type"))
+                routes.append({"conflict_id": c["conflict_id"], "route": spec["route"] if hit else "show_both",
+                               "reason": spec.get("reason", "scripted"), "fields": list(spec.get("fields") or []),
+                               "applicability_reason": spec.get("applicability_reason"),
+                               "cites": list(spec.get("cites") or [])})
+            data["routes"] = routes
+            return data
         if req.role != "panel_adjudicator":
             return data
         disputed = {d["key"]: d for d in req.meta.get("disputed", [])}
@@ -204,7 +220,11 @@ class FakeLLM:
         elif "behavior" in rule:
             data = self._behave(rule["behavior"], req)
         else:
-            data = self._sub(copy.deepcopy(rule["respond"]), req)
+            if "respond_cycle" in rule:   # the n-th call this rule answers gets respond_cycle[n % len]
+                tmpl = rule["respond_cycle"][(rule["_used"] - 1) % len(rule["respond_cycle"])]
+            else:
+                tmpl = rule["respond"]
+            data = self._sub(copy.deepcopy(tmpl), req)
             data = self._resolve_choices(data, req)
         raw = json.dumps(data) if data is not None else "{not valid json"
         usage = {"input_tokens": estimate_tokens(req.text()), "output_tokens": estimate_tokens(raw),

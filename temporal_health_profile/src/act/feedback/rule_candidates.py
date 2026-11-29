@@ -26,8 +26,14 @@ expression over the listed variables only, using names, numbers, and/or/not, com
 No other functions, no arithmetic, no attribute access. Return JSON {"trigger_expr": "...", "why": "..."}."""
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["trigger_expr", "why"],
           "properties": {"trigger_expr": {"type": "string"}, "why": {"type": "string"}}}
+# The rules team's real formats (../rules): rule_table.csv has 11 columns; action_vocab.csv is
+# rule_id,action_types,tests with |-separated lists, joined to the table by rule_id.
 RULE_COLUMNS = ["rule_id", "pathway", "trigger_expr", "action_text_doctor", "action_text_patient", "priority",
-                "retest_days", "source", "section", "evidence_grade", "team_judgment", "action_types", "tests", "url"]
+                "retest_days", "source", "section", "evidence_grade", "team_judgment"]
+VOCAB_COLUMNS = ["rule_id", "action_types", "tests"]
+CANDIDATE_SOURCE = "panel candidate; needs guideline source"
+CANDIDATE_SECTION = "needs source"          # their loader requires a non-empty section
+DEFAULT_RETEST_DAYS = 365                   # their loader requires an integer interval
 FLAG_COLUMNS = ["rule_id", "run_id", "person_id", "reason", "cites", "source"]
 
 
@@ -110,6 +116,15 @@ def _default_expr(cfg, target: str) -> str:
     return f"missing({var})" if var else "missing(x)"
 
 
+def known_action_types(cfg) -> set[str]:
+    """Every action type the rules team's action_vocab.csv already uses (|-separated per rule)."""
+    p = Path(cfg.binding.rules_dir) / "action_vocab.csv"
+    if not p.exists():
+        return set()
+    with open(p, newline="") as f:
+        return {a.strip() for r in csv.DictReader(f) for a in (r.get("action_types") or "").split("|") if a.strip()}
+
+
 def draft_candidates(tracker: CandidateTracker, cfg, gw_or_llm, min_support: int, date: str,
                      store_dir: str | Path | None = None) -> tuple[list[dict], list[dict]]:
     exported, rejected = [], []
@@ -131,27 +146,25 @@ def draft_candidates(tracker: CandidateTracker, cfg, gw_or_llm, min_support: int
             rejected.append({**c, "trigger_expr": expr, "reason": why})
             continue
         tgt = cfg.normalize_target(c["target"])
+        rd = c["retest_days"]
         exported.append({
-            "rule_id": f"CAND_{tgt.upper()}_{len(exported) + 1}", "pathway": "candidate", "trigger_expr": expr,
-            "action_text_doctor": f"Panel candidate: {c['action_type']} {tgt} (accepted by clinicians in {c['runs']} runs).",
+            "rule_id": f"CAND_{tgt.upper()}_{len(exported) + 1}", "pathway": "any", "trigger_expr": expr,
+            "action_text_doctor": f"Panel candidate: {c['action_type']} {tgt} (accepted by clinicians in {c['runs']} runs)."
+                                  + ("" if rd is not None else f" No interval proposed; {DEFAULT_RETEST_DAYS} days is a placeholder."),
             "action_text_patient": c["person_text"] or f"Your care team may suggest a {tgt.replace('_', ' ')} check.",
-            "priority": c["priority"], "retest_days": "" if c["retest_days"] is None else c["retest_days"],
-            "source": "panel candidate; needs guideline source", "section": "", "evidence_grade": "",
-            "team_judgment": "true", "action_types": c["action_type"], "tests": tgt, "url": "",
+            "priority": c["priority"], "retest_days": DEFAULT_RETEST_DAYS if rd is None else int(rd),
+            "source": CANDIDATE_SOURCE, "section": CANDIDATE_SECTION, "evidence_grade": "",
+            "team_judgment": "true", "action_types": c["action_type"], "tests": tgt,
         })
     d = _dir(store_dir, date)
     with open(d / "candidate_rules.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=RULE_COLUMNS)
+        w = csv.DictWriter(f, fieldnames=RULE_COLUMNS, extrasaction="ignore")
         w.writeheader()
         w.writerows(exported)
-    known = set()
-    vocab_csv = Path(cfg.binding.rules_dir) / "action_vocab.csv"
-    if vocab_csv.exists():
-        with open(vocab_csv, newline="") as f:
-            known = {r["action_type"] for r in csv.DictReader(f)}
     with open(d / "candidate_action_vocab.csv", "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["action_type", "description"])
+        w = csv.DictWriter(f, fieldnames=VOCAB_COLUMNS, extrasaction="ignore")
         w.writeheader()
-        for at in sorted({r["action_types"] for r in exported} - known):
-            w.writerow({"action_type": at, "description": f"Part 2 action type '{at}' used by a panel candidate rule"})
+        w.writerows(exported)
+    for r in exported:
+        r["new_action_types"] = sorted(set(r["action_types"].split("|")) - known_action_types(cfg))
     return exported, rejected

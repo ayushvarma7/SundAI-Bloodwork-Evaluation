@@ -1,5 +1,6 @@
-"""Minimal whitelist AST evaluator for seat and triage conditions (designdoc2 5.7; ADR P2-001: the rules team's
-safe_expr has no attribute access or string constants, so this is a separate, smaller whitelist).
+"""Minimal whitelist AST evaluator for seat and triage conditions (designdoc2 5.7; ADR P2-002: the rules team's
+safe_expr has no attribute access (`flags.x`) and raises on unknown names, so this is a separate, smaller
+whitelist).
 
 Allowed: names, `flags.<name>` attribute access, string/number/bool constants, and/or/not, == != < <= > >=,
 parentheses. Unknown names and flags evaluate to False. Never calls eval().

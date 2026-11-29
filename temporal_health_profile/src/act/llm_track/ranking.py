@@ -12,6 +12,21 @@ def _h(ps: list[float]) -> float:
     return -sum(p * math.log2(p) for p in ps if p > 0)
 
 
+def test_cost(test_costs: dict, test_key: str) -> dict:
+    """Cost of a candidate test. Keys may be bare test names (`hba1c`) or plan item keys (`test:hba1c`,
+    `question:<field>`); a question to the person costs 0 (`ask_patient`)."""
+    tests = test_costs.get("tests", {})
+    default = test_costs.get("default", {"cost_tier": 1, "wait_days": 3})
+    if test_key in tests:
+        return tests[test_key]
+    fam, _, target = test_key.partition(":")
+    if target:
+        if fam == "question":
+            return tests.get("ask_patient", {"cost_tier": 0, "wait_days": 0})
+        return tests.get(target, default)
+    return default
+
+
 def rank(hypotheses: list[dict], likelihoods: list[dict], test_costs: dict, *, bucket_weight: dict | None = None,
          label_p: dict | None = None) -> list[dict]:
     bw, lp = bucket_weight or BUCKET_WEIGHT, label_p or LABEL_P
@@ -34,7 +49,7 @@ def rank(hypotheses: list[dict], likelihoods: list[dict], test_costs: dict, *, b
             post_pos = [prior[h] * p[h] / p_pos for h in prior]
             post_neg = [prior[h] * (1 - p[h]) / (1 - p_pos) for h in prior]
             ig = h0 - (p_pos * _h(post_pos) + (1 - p_pos) * _h(post_neg))
-        cost = test_costs.get("tests", {}).get(t["test_key"], test_costs.get("default", {"cost_tier": 1, "wait_days": 3}))
+        cost = test_cost(test_costs, t["test_key"])
         score = ig / (1 + w_cost * float(cost.get("cost_tier", 1)) + w_wait * float(cost.get("wait_days", 3)) / 30)
         pair = max(((a, b) for a in p for b in p if a < b), key=lambda ab: abs(p[ab[0]] - p[ab[1]]), default=None)
         reason = (f"separates {names[pair[0]]} from {names[pair[1]]}" if pair and abs(p[pair[0]] - p[pair[1]]) > 0

@@ -1,0 +1,45 @@
+# SYN-007: ALT 72 U/L the day after a 100 km ride (designdoc2 section 8). Two of three doctors see no need to
+# act; one proposes a late recheck. The panel adjudicator keeps no_action; the final adjudicator flags the rule.
+rules:
+  - match: {role: doctor, doctor_id: coach}
+    respond: &noact
+      draft_nonce: "${nonce}"
+      doctor_id: "${doctor_id}"
+      hypotheses: []
+      actions:
+        - {aid: a1, action_type: no_action, target: alt, target_detail: null, priority: routine, retest_days: null,
+           why: "drawn the day after a 100 km ride; hard exercise raises ALT",
+           cites: ["${f:c.alt}", "${f:c.exercise}", "${card:population-exercise-labs}"], supports: []}
+      needs: []
+      blind_spots: []
+      wellness:
+        going_well: [{text: "Training toward the cycling goal is on track", cites: ["${f:c.goal}", "${f:c.exercise}"]}]
+        watching: []
+        work_on: []
+  - match: {role: doctor, doctor_id: steward}
+    respond: *noact
+  - match: {role: doctor, doctor_id: generalist_prevention}
+    respond:
+      draft_nonce: "${nonce}"
+      doctor_id: "${doctor_id}"
+      hypotheses: []
+      actions:
+        - {aid: a1, action_type: repeat_test, target: alt, target_detail: null, priority: routine, retest_days: 84,
+           why: "ALT above the laboratory range", cites: ["${f:c.alt}"], supports: []}
+      needs: []
+      blind_spots: []
+      wellness: {going_well: [], watching: [], work_on: []}
+  - match: {role: panel_adjudicator}
+    respond:
+      decisions:
+        - {key: "test:alt", choose: drop, reason: "single value right after prolonged exercise",
+           cites: ["${f:c.alt}", "${card:population-exercise-labs}"]}
+        - {key: "none:alt", choose_where: {action_type: no_action}, reason: "exercise explains the value"}
+      test_likelihoods: []
+  - match: {role: final_adjudicator}
+    respond:
+      route_all:
+        route: flag_rule
+        reason: "value measured the day after prolonged exercise"
+        applicability_reason: "ALT drawn the day after a 100 km ride; exercise raises ALT"
+        cites: ["card:population-exercise-labs"]

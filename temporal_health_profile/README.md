@@ -4,7 +4,8 @@ Turns raw health documents (NHANES lab panels, clinic notes, lab reports, patien
 **bitemporal** patient profile on Graphiti + FalkorDB. Every fact records when it was true for the patient
 (valid time) and when the system believed it (system time). Nothing is overwritten, every fact has provenance,
 and the schema grows under governance.
-Part 2 (the call-to-action reasoner) plugs into `src/accum/part2_api.py`.
+Part 2 (the call-to-action reasoner, [`designdoc2.md`](designdoc2.md)) lives in `src/act/` and reaches Part 1
+only through `src/accum/part2_api.py`. See "Part 2" below.
 
 The design is in [`designdoc.md`](designdoc.md). Status per phase: [`docs/progress.md`](docs/progress.md).
 Decisions: [`docs/adr/`](docs/adr).
@@ -62,4 +63,34 @@ tested. The LLM path (note extraction, backfill, the question/answer loop) is bu
 offline. Mechanics tests check the code around the LLM with fixed structured outputs or a labelled keyword test
 double; none of them feed a quality metric.
 
-Synthetic patients only (SYN-001…005) plus public-domain NHANES. No real patient data.
+Synthetic patients only (SYN-001…007) plus public-domain NHANES. No real patient data.
+
+## Part 2: call to action
+
+```
+trigger -> snapshot -> rules adapter (real rules track, consume only) -> urgent alerts
+        -> LLM track: triage (data only) -> quick pass | isolated doctors -> digest -> panel adjudicator
+                      -> verify / patch / critic
+        -> consolidate (code) -> final adjudicator loop -> run record -> write-back (feedback channels)
+```
+
+```bash
+.venv/bin/python -m pytest tests/part2 -m "not slow"       # every P2 acceptance test, scripted fake model
+.venv/bin/python eval/part2/run_eval.py                     # writes eval/part2/report.md (+ baselines.json)
+.venv/bin/python scripts/demo_part2.py                      # section 14 demo, headless, fresh FalkorDB namespace
+.venv/bin/streamlit run app/streamlit_app.py                # pages: review, run_trail, registries
+```
+
+| Module | Role |
+|---|---|
+| `src/act/pipeline.py` | One run end to end; pass 0 stored permanently before the loop |
+| `src/act/rules_track_shim.py` | Binds Part 2 to `../backend/app/guideline` + `../rules` without modifying them (ADR P2-001) |
+| `src/act/rules_adapter/` | Variables from the snapshot, the rules team's engine, urgent alerts |
+| `src/act/llm_track/` | Triage, seats, case card and lens blocks, doctors, digest, panel adjudicator, verify/critic/patch, quick pass (`track.py` ties them) |
+| `src/act/consolidate/`, `src/act/final_loop/` | Where the two tracks meet; routes `reask_panel` / `request_data` / `flag_rule` / `show_both` |
+| `src/act/review/`, `app/pages/` | Delivery policy, review decisions, clinician UI |
+| `src/act/feedback/` | Write-back, needs -> Part 1 registry, vocabulary registry, rule candidates, card feedback, stats |
+| `src/act/run/scans.py` | Post-run isolation, track-boundary and sensitive-term scans |
+| `src/act/llm/fake.py`, `tests/fixtures/part2/fake_llm_scripts/` | Scripted fake model (test doubles: mechanics, not clinical quality) |
+
+Status, baselines and open decisions: [`docs/progress.md`](docs/progress.md). Decisions: `docs/adr/P2-*.md`.

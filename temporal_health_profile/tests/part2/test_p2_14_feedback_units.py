@@ -32,10 +32,11 @@ def test_e4_unknown_target_proposed_then_active_after_approval(tmp_path):
     c1 = load_config(vocab_registry=reg)
     assert "vitamin_b12" not in c1.alias_index
     ids = reg.propose_unknown_targets([{"action_type": "order_test", "target": "vitamin B12"}], c1, "clinician:dr1")
-    assert len(ids) == 1 and reg.open()[0]["value"] == "vitamin_b12"
+    assert len(ids) == 1
+    assert [p["value"] for p in reg.open() if p["kind"] == "target_alias"] == ["vitamin_b12"]
     assert load_config(vocab_registry=reg).alias_index.get("vitamin_b12") is None   # not before approval
     reg.approve(ids[0], "reviewer")
-    assert [p["value"] for p in reg.active()] == ["vitamin_b12"]
+    assert [p["value"] for p in reg.active()] == ["vitamin_b12"]   # only the approved proposal is active
     c2 = load_config(vocab_registry=reg)
     assert c2.normalize_target("vitamin_b12") == "vitamin_b12" and "vitamin_b12" in c2.alias_index
 
@@ -99,19 +100,25 @@ def test_e5_candidate_passes_safe_expr_and_bad_draft_is_rejected(tmp_path, cfg):
         rows = list(csv.DictReader(f))
     assert [r["rule_id"] for r in rows] == ["CAND_VITAMIN_D_1"]
     r = rows[0]
+    assert list(r) == ["rule_id", "pathway", "trigger_expr", "action_text_doctor", "action_text_patient", "priority",
+                       "retest_days", "source", "section", "evidence_grade", "team_judgment"]   # their 11 columns
     assert r["team_judgment"] == "true" and r["source"] == "panel candidate; needs guideline source"
-    assert r["action_types"] == "order_test" and r["tests"] == "vitamin_d"
+    assert r["pathway"] == "any" and r["section"]
     with open(tmp_path / "exp" / "2026-11-29" / "candidate_action_vocab.csv", newline="") as f:
-        assert [x["action_type"] for x in csv.DictReader(f)] == ["order_test"]   # not in the rules' vocab
-    # the exported row loads through the rules team's loader
+        vocab = list(csv.DictReader(f))
+    assert vocab == [{"rule_id": "CAND_VITAMIN_D_1", "action_types": "order_test", "tests": "vitamin_d"}]
+    assert exported[0]["new_action_types"] == ["order_test"]   # not used by any rule in the rules' vocab
+    # the exported rows load through the rules team's own loader (real format, appended to a copy of the table)
     import shutil
     d = tmp_path / "rules_copy"
     shutil.copytree(f"{FIX}/rules", d)
     with open(d / "rule_table.csv", "a", newline="") as f:
         csv.DictWriter(f, fieldnames=list(rows[0])).writerow(rows[0])
-    with open(d / "action_vocab.csv", "a") as f:
-        f.write("order_test,Order a test\n")
-    assert "CAND_VITAMIN_D_1" in [x.rule_id for x in cfg.binding.load(d)]
+    with open(d / "action_vocab.csv", "a", newline="") as f:
+        csv.DictWriter(f, fieldnames=list(vocab[0])).writerow(vocab[0])
+    loaded = {x.rule_id: x for x in cfg.binding.load(d)}
+    assert loaded["CAND_VITAMIN_D_1"].action_types == ("order_test",)
+    assert loaded["CAND_VITAMIN_D_1"].tests == ("vitamin_d",)
 
 
 def test_e5_unmapped_variable_rejected(tmp_path, cfg):

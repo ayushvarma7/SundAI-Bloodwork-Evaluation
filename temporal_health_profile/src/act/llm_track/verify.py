@@ -133,6 +133,10 @@ class Verifier:
                 hits = banned_hits(w.get("text", ""), self.cfg.banned, self.mode)
                 if hits:
                     out.append({"item_id": iid, "reason": "banned_phrase", "detail": hits, "fix": "remove"})
+                if not (w.get("cites") or []):
+                    # a wellness statement is a claim about the person's data: it needs a citation like any item
+                    out.append({"item_id": iid, "reason": "uncited", "detail": "wellness item has no citation",
+                                "fix": "remove"})
                 out += [dict(v, fix="remove") for v in self._cite_violations(iid, w.get("cites") or [])]
         return out
 

@@ -12,5 +12,5 @@ effect: "none unless a rule variable uses it"
 source: "Calendar"
 url: null
 evidence_grade: null
-valid_from: 2026-01-01
+valid_from: 2023-01-01
 expires_at: 2028-01-01

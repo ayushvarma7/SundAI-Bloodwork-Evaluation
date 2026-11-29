@@ -1,0 +1,27 @@
+# Eval-only selector for the "clean NHANES adult" subset (designdoc2 P2-15, wellness false-alarm rate).
+#
+# A clean adult has every measured lab within the SOURCE reference range. The NHANES 2017-2020 public files carry
+# no per-row reference ranges (Part 1 never invents one: F10), so the source-range test alone is vacuous for
+# NHANES. The eval therefore also requires every measured lab to fall inside the conventional adult interval
+# below. These intervals are used ONLY to pick the evaluation subset: they are never written to the graph, never
+# attached to a fact and never shown to a model. Blank (unmeasured) columns are skipped, not treated as normal.
+#
+# Units are the NHANES CSV units of the listed column.
+source_note: >-
+  Conventional adult intervals: ADA Standards of Care 2026 section 2 (HbA1c < 5.7 %, fasting glucose 70-99 mg/dL);
+  NCEP ATP III (total cholesterol < 200, LDL-C < 130, HDL-C >= 40, triglycerides < 150 mg/dL);
+  AHA/CDC 2003 hs-CRP statement (< 3 mg/L); typical US laboratory adult intervals for ALT, creatinine, WBC,
+  hemoglobin (sex-specific) and platelets.
+columns:
+  LBXGH:    {concept: c.hba1c,             unit: "%",        hi: 5.6}
+  LBXGLU:   {concept: c.glucose,           unit: mg/dL,      lo: 70, hi: 99}
+  LBXTC:    {concept: c.total_cholesterol, unit: mg/dL,      hi: 199}
+  LBDLDL:   {concept: c.ldl_c,             unit: mg/dL,      hi: 129}
+  LBDHDD:   {concept: c.hdl_c,             unit: mg/dL,      lo: 40}
+  LBXTR:    {concept: c.triglycerides,     unit: mg/dL,      hi: 149}
+  LBXSATSI: {concept: c.alt,               unit: U/L,        lo: 7, hi: 56}
+  LBXSCR:   {concept: c.creatinine,        unit: mg/dL,      lo: 0.6, hi: 1.3}
+  LBXWBCSI: {concept: c.wbc,               unit: 10*3/uL,    lo: 4.0, hi: 11.0}
+  LBXHGB:   {concept: c.hemoglobin,        unit: g/dL,       by_sex: {male: {lo: 13.5, hi: 17.5}, female: {lo: 12.0, hi: 15.5}}}
+  LBXPLTSI: {concept: c.platelets,         unit: 10*3/uL,    lo: 150, hi: 450}
+  LBXHSCRP: {concept: c.hs_crp,            unit: mg/L,       hi: 2.99}

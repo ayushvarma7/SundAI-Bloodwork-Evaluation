@@ -14,5 +14,5 @@ effect: "screening due if no colorectal screening is recorded"
 source: "USPSTF Colorectal Cancer: Screening (2021), grade A (50-75) and B (45-49)"
 url: https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening
 evidence_grade: A
-valid_from: 2026-01-01
+valid_from: 2023-01-01
 expires_at: 2027-12-31

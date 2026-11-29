@@ -80,13 +80,48 @@ def test_v5_urgent_alert_written_and_idempotent(mem_ctx, p2cfg, tmp_path):
     assert len(store.alerts("P-V5")) == 1
 
 
+def test_v5_alert_row_before_llm_track_starts(mem_ctx, p2cfg, tmp_path):
+    """V5 timestamps: in a full run (fake model), the alert row is older than the LLM-track marker and every LLM
+    call. (Idempotency per (rule_id, snapshot_id) is test_v5_urgent_alert_written_and_idempotent.)"""
+    from act.llm.fake import FakeLLM
+    from act.pipeline import Pipeline
+
+    add_facts(mem_ctx, "P-V5B", [draw("d", "2026-10-30", [
+        {"concept": "c.glucose", "value": 450, "unit": "mg/dL", "attributes": {"fasting": False}}])])
+    pipe = Pipeline(mem_ctx, p2cfg, FakeLLM(), workdir=tmp_path / "p2", write_back=False)
+    out = pipe.run("P-V5B", valid_at=AT, known_at=AT)
+    assert out.alerts == ["GLY_URGENT_TEST"]
+    alerts = pipe.store.alerts("P-V5B")
+    assert len(alerts) == 1
+    marks = pipe.store.markers(out.run_id)
+    assert alerts[0]["at_ns"] < marks["llm_track_start"]
+    calls = pipe.store.calls(out.run_id)
+    assert calls and all(alerts[0]["at_ns"] < c["at_ns"] for c in calls)
+
+
+def test_v5_real_rules_urgent_rule_fires_through_adapter(mem_ctx):
+    """Production binding (the rules team's table): random glucose 450 mg/dL fires their urgent GLY_SAFETY."""
+    cfg = load_config(variables_path=VARS_FIX)
+    add_facts(mem_ctx, "P-V5R", [draw("d", "2026-10-30", [
+        {"concept": "c.glucose", "value": 450, "unit": "mg/dL", "attributes": {"fasting": False}}])])
+    snap = snapshot(mem_ctx, cfg, "P-V5R", AT)
+    res = RulesAdapter(cfg).run(snap)
+    assert [f.rule["rule_id"] for f in res.fired if f.urgent] == ["GLY_SAFETY"]
+    gly = next(f for f in res.fired if f.rule["rule_id"] == "GLY_SAFETY")
+    assert gly.inputs["rpg"].value == 450 and gly.unmapped_variables == []
+    for f in res.fired:  # nothing that needs an unmapped variable is ever reported as fired
+        assert not (cfg.rule_variables[f.rule["rule_id"]] - set(cfg.variables))
+
+
 def test_v6_sensitive_variable_in_inputs_never_in_prompts(mem_ctx, tmp_path):
     from act.llm_track.prompts import build_doctor_prompt
     from tests.part2.helpers import view_of
 
     rules = copy_rules(tmp_path)
     with open(rules / "rule_table.csv", "a") as f:
-        f.write('ASIAN_A1C_TEST,A,asian == true and hba1c >= 5.7,"d text","p text",routine,365,Test,n/a,,true,repeat_test,hba1c,\n')
+        f.write('ASIAN_A1C_TEST,A,asian == true and hba1c >= 5.7,"d text","p text",routine,365,Test fixture,n/a,,true\n')
+    with open(rules / "action_vocab.csv", "a") as f:
+        f.write("ASIAN_A1C_TEST,repeat_test,hba1c\n")
     cfg = load_config(rules_dir=rules, variables_path=VARS_FIX)
     add_facts(mem_ctx, "P-V6", [
         draw("demo", "2026-01-01", [{"concept": "c.race_ethnicity", "kind": "demographic", "value": "Non-Hispanic Asian"},

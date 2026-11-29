@@ -54,13 +54,17 @@ def build_request(conflicts: list[dict], view, *, seed: int, pass_no: int) -> tu
     rng = random.Random(seed * 1000 + pass_no)
     version, system = prompt_files.load("final_adjudicator")
     core, _ = render_block("core", view)
-    lines, order = ["OPEN CONFLICTS"], {}
-    for c in conflicts:
+    lines, order, labels = ["OPEN CONFLICTS"], {}, {}
+    for i, c in enumerate(conflicts, 1):
         pa, pb = c["positions"]["rule"], c["positions"]["panel"]
         pair = [("x", pa), ("y", pb)]
         rng.shuffle(pair)
         order[c["conflict_id"]] = [p[0] for p in pair]
-        lines.append(f"Conflict {c['conflict_id']} (type: {c['type']}; {c['detail']})")
+        # blind: the stored conflict id names the sources ("rule:...", "panel:...") and its detail is written in
+        # source order, so the prompt shows an opaque label and the type only (positions carry timing/priority)
+        label = f"C{i}"
+        labels[label] = c["conflict_id"]
+        lines.append(f"Conflict {label} (type: {c['type']})")
         lines.append("Position A")
         lines += _render(pair[0][1])
         lines.append("Position B")
@@ -68,7 +72,7 @@ def build_request(conflicts: list[dict], view, *, seed: int, pass_no: int) -> tu
     req = LLMRequest(role="final_adjudicator", tier="adjudicator", system=system, blocks=[core, "\n".join(lines)],
                      schema=SCHEMA, prompt_version=version,
                      meta={"pass_no": pass_no, "conflicts": [{"conflict_id": c["conflict_id"], "type": c["type"]}
-                                                             for c in conflicts], "order": order})
+                                                             for c in conflicts], "order": order, "labels": labels})
     return req, order
 
 
@@ -77,7 +81,12 @@ def adjudicate(conflicts: list[dict], view, gw, *, seed: int, pass_no: int) -> l
     res = gw.call(req, required_step="final_adjudicator")
     if res is None:
         return None
-    got = {r["conflict_id"]: r for r in (res.data or {}).get("routes", []) if r.get("route") in ROUTES}
+    labels = req.meta.get("labels", {})
+    got = {}
+    for r in (res.data or {}).get("routes", []):
+        if r.get("route") in ROUTES:
+            cid = labels.get(r.get("conflict_id"), r.get("conflict_id"))   # the model answers with the blind label
+            got[cid] = dict(r, conflict_id=cid)
     return [got.get(c["conflict_id"]) or {"conflict_id": c["conflict_id"], "route": "show_both",
                                           "reason": "no route returned", "fields": [], "applicability_reason": None,
                                           "cites": []} for c in conflicts]

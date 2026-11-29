@@ -28,6 +28,23 @@ def concept_meta(registry, concept_ids: set[str]) -> dict[str, dict]:
     return out
 
 
+def _config_versions(cfg) -> dict[str, str]:
+    """File hashes keyed by path. A configuration copied elsewhere (outside the project root, so keyed by absolute
+    path) is keyed as `config/<relative path>`, so identical files give the same snapshot_id wherever they live."""
+    root = str(cfg.dir).rstrip("/") + "/"
+    return {("config/" + k[len(root):] if k.startswith(root) else k): v for k, v in cfg.config_versions.items()}
+
+
+def _identity(body: dict) -> dict:
+    """What snapshot_id hashes: the body minus Part 1's ingestion-run bookkeeping (provenance.run_id is a fresh
+    random id per ingestion run, not evidence). Same evidence + same configuration -> same id across workspaces,
+    which also keeps prompt nonces, and so the record/replay cache keys, stable (R5)."""
+    def strip(v: dict) -> dict:
+        prov = {k: x for k, x in v["fact"].get("provenance", {}).items() if k != "run_id"}
+        return {**v, "fact": {**v["fact"], "provenance": prov}}
+    return {**body, "slice": {**body["slice"], "facts": [strip(v) for v in body["slice"]["facts"]]}}
+
+
 def build_snapshot(api, cfg, person_id: str, *, valid_at: datetime | None = None, known_at: datetime | None = None,
                    parent: str | None = None, focus: str | None = None, last_run_at: datetime | None = None) -> Snapshot:
     now = now_utc()
@@ -57,10 +74,10 @@ def build_snapshot(api, cfg, person_id: str, *, valid_at: datetime | None = None
         "parent_snapshot_id": parent, "person_id": person_id, "known_at": k.isoformat(), "valid_at": t.isoformat(),
         "slice": slice_, "gaps": gaps, "cards": cards, "card_payloads": payloads,
         "variables": {n: v.model_dump(mode="json") for n, v in variables.items()},
-        "config_versions": cfg.config_versions, "fact_alias": _alias(facts), "concepts": concepts, "focus": focus,
+        "config_versions": _config_versions(cfg), "fact_alias": _alias(facts), "concepts": concepts, "focus": focus,
         "last_run_at": last_run_at.isoformat() if last_run_at else None,
     }
-    sid = "s-" + sha256_hex(canonical_json(body))[:20]
+    sid = "s-" + sha256_hex(canonical_json(_identity(body)))[:20]
     return Snapshot(snapshot_id=sid, created_at=now, **{**body, "variables": variables})
 
 

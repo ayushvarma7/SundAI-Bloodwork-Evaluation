@@ -48,6 +48,20 @@ def mem_ctx(tmp_path):
     c.close()
 
 
+def pytest_sessionstart(session):
+    """X4 (designdoc2 P2-0): hash the protected rules-track paths before any test runs."""
+    from tests.part2.conftest import x4_start
+
+    x4_start()
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """X4: the protected rules-track paths must hash the same after the whole suite; otherwise fail the session."""
+    from tests.part2.conftest import x4_finish
+
+    x4_finish(session)
+
+
 def skip_if_no_llm(exc: Exception):
     from accum.llm_cache import CacheMiss, LLMUnavailable
 

@@ -14,5 +14,5 @@ effect: "screening due if no mammogram in the last two years"
 source: "USPSTF Breast Cancer: Screening (2024), grade B"
 url: https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/breast-cancer-screening
 evidence_grade: B
-valid_from: 2026-01-01
+valid_from: 2023-01-01
 expires_at: 2027-12-31

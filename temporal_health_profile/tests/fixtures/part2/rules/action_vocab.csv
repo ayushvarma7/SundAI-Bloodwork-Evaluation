@@ -1,5 +1,7 @@
-action_type,description
-diagnostic_visit,Schedule a visit to evaluate a finding
-repeat_test,Repeat a laboratory test
-urgent_care,Seek urgent care now
-monitor,Keep watching at routine intervals
+rule_id,action_types,tests
+DM_RANGE_BOTH,diagnostic_visit|repeat_test,hba1c|fasting_glucose|*
+DM_RANGE_A1C,repeat_test,hba1c
+GLY_URGENT_TEST,urgent_care,random_glucose
+LIPID_HIGH_TEST,repeat_test,ldl
+ALT_RECHECK_TEST,repeat_test,alt
+UNMAPPED_TEST,monitor,alt

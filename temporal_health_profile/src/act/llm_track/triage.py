@@ -90,7 +90,8 @@ def triage(facts: list[dict], concepts: dict[str, dict], cards: list[str], basel
         new_syms = [f for f in syms if f.get("valid_from") and at - utc(f["valid_from"]) <= timedelta(days=90)]
     uc = sig["unexplained_cluster"]
     codes = {c for f in findings for c in hpo_codes(f, concepts)}
-    dates = [utc(f["valid_from"]) for f in findings if f.get("valid_from")]
+    # persistence: when a finding was observed (valid_from), else when it was first documented (recorded_at)
+    dates = [utc(f.get("valid_from") or f["recorded_at"]) for f in findings if f.get("valid_from") or f.get("recorded_at")]
     span = (max(dates) - min(dates)).days if len(dates) >= 2 else 0
     top = rare[0]["score"] if rare else 0.0
     unexplained = (len(codes) >= int(uc["min_findings"]) and top >= float(uc["min_rare_score"])
@@ -116,10 +117,12 @@ def triage(facts: list[dict], concepts: dict[str, dict], cards: list[str], basel
     else:
         mode = cfg_triage["mode"].get("else", "wellness")
     env["mode"] = mode
-    if evaluate(cfg_triage["depth"]["quick_if"], env):
-        depth = "quick"
-    elif evaluate(cfg_triage["depth"]["full_if"], env):
+    # full is checked first: an unexplained cluster can exist with every lab in range and no new symptom, and
+    # it must never be routed to the quick pass (no zebra seat without a panel).
+    if evaluate(cfg_triage["depth"]["full_if"], env):
         depth = "full"
+    elif evaluate(cfg_triage["depth"]["quick_if"], env):
+        depth = "quick"
     else:
         depth = cfg_triage["depth"].get("else", "small")
     return TriageResult(flags=flags, mode=mode, depth=depth,

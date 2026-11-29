@@ -47,7 +47,8 @@ class Trigger:
         if p.get("doc_type") in c.get("ignore_doc_types_unless_new_data", []):
             if kind == "clinician_assessment":
                 return False, "decision-only clinician review"
-            if ev.type == "new_fact" and p.get("concept_id") == "c.condition" and p.get("ruled_out"):
+            # ADR P2-010: hypothesis rule-outs and confirms (c.condition, absent or present) are decisions too
+            if ev.type == "new_fact" and p.get("concept_id") == "c.condition":
                 return False, "decision-only clinician review"
             return True, "clinician review changed data"
         return True, "ok"

@@ -1,4 +1,9 @@
-"""Part 2 test fixtures. X4: protected rules-track paths are hashed at session start and compared at the end."""
+"""Part 2 test fixtures and X4 helpers.
+
+X4: protected rules-track paths are hashed at session start and compared at the end. The session hooks that do
+this live in tests/conftest.py (pytest only calls pytest_sessionstart on conftests loaded before the session
+starts, which a nested conftest is not); they call x4_start / x4_finish below and fill _START here.
+"""
 from __future__ import annotations
 
 import hashlib
@@ -31,11 +36,12 @@ def protected_paths() -> list[Path]:
     return load_binding(CONFIG_DIR).protected_paths
 
 
-def pytest_sessionstart(session):
+def x4_start() -> None:
+    _START.clear()
     _START.update(tree_hash(protected_paths()))
 
 
-def pytest_sessionfinish(session, exitstatus):
+def x4_finish(session) -> None:
     if not _START:
         return
     now = tree_hash(protected_paths())

@@ -1,0 +1,26 @@
+# SYN-005: wearable-only healthy tracker.
+rules:
+  - match: {role: doctor}
+    respond:
+      draft_nonce: "${nonce}"
+      doctor_id: "${doctor_id}"
+      hypotheses: []
+      actions:
+        - {aid: a1, action_type: lifestyle, target: sleep_routine, target_detail: null, priority: routine,
+           retest_days: null, why: "readiness dips track short nights", cites: ["${f:c.oura_readiness_score}"], supports: []}
+      needs: []
+      blind_spots: []
+      wellness:
+        going_well: [{text: "Heart-rate variability rose between the two September exports", cites: ["${fs:c.hrv_rmssd}"]}]
+        watching: []
+        work_on: [{text: "Keep a regular sleep schedule before hard sessions", cites: ["${f:c.oura_readiness_score}"]}]
+  - match: {role: quick_pass}
+    respond:
+      wellness:
+        going_well: [{text: "Heart-rate variability rose between the two September exports", cites: ["${fs:c.hrv_rmssd}"]}]
+        watching: []
+        work_on: []
+      actions:
+        - {aid: a1, action_type: monitor, target: readiness_score, target_detail: null, priority: routine, retest_days: 365,
+           why: "no concerning trend", cites: ["${f:c.oura_readiness_score}"], supports: [],
+           person_text: "Keep tracking as you are and look again at your yearly check."}
