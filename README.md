@@ -74,7 +74,39 @@ The rule engine branches on whether the patient has **known diabetes**:
 
 **Dropped from the CV plan:** ApoB and Lp(a) (not in this dataset). hs-CRP (`LBXHSCRP`) is kept only as optional context, since ADA gives no threshold for it.
 
-**Dataset:** NHANES **2017–March 2020 pre-pandemic** (`P_` files). 14,300 people were examined, and the fasting subsample has **5,090 records** (4,476 with a valid fasting weight `WTSAFPRP`).
+**Dataset:** NHANES **2017–March 2020 pre-pandemic** (`P_` files), via the starter repo below (§4.4).
+
+### 4.4 Dataset: `lab-action-datasets` (starter repo)
+
+**Source:** https://github.com/sergeicu/lab-action-datasets · full guide in [`data/README.md`](data/README.md)
+
+The script `scripts/build_nhanes_2017_2020.py` produces **one row per adult**: **9,693 adults × 83 columns**. Each row has about 45 labs, the "did a doctor tell you to…" advice flags, diagnosis and treatment answers, and named prescriptions. No synthetic data is needed for the labs.
+
+```bash
+git clone https://github.com/sergeicu/lab-action-datasets.git ../lab-action-datasets
+cd ../lab-action-datasets && pip install -r requirements.txt
+python scripts/build_nhanes_2017_2020.py --out ../SundAI-Bloodwork-Evaluation/data/raw/nhanes_2017_2020_adults.csv
+```
+
+| Our input | Column | Adults with a value |
+|---|---|---|
+| HbA1c | `hba1c_pct` | 8,464 |
+| Fasting glucose | `glucose_fasting_mg_dl` | 4,173 (**3,956 with `wt_fasting > 0`**; use only these) |
+| LDL / TG | `ldl_friedewald_mg_dl` / `triglycerides_mg_dl` | ~4,100 |
+| HDL / total chol | `hdl_mg_dl` / `total_chol_mg_dl` | 8,298 |
+| UACR | `urine_alb_creat_mg_g` | 8,729 |
+| Creatinine (→ eGFR) | `creatinine_mg_dl` | 8,257 |
+| Insulin / hs-CRP | `insulin_uu_ml` / `hscrp_mg_l` | 4,079 / 8,237 |
+| Diagnosis / meds | `told_diabetes`, `told_prediabetes`, `taking_insulin`, `taking_diabetes_pills`, `rx_metformin` | ✓ |
+
+**Missing; add these from the same source** (`ml/prepare_nhanes.py`): BMI + waist (`P_BMX`), BP (`P_BPXO`), smoking (`P_SMQ`), the extra `P_DIQ` questions (`DIQ291` A1c goal, `DIQ275`, `DIQ180`, `DIQ360`, `DID341`), and pregnancy (`RIDEXPRG` in `P_DEMO`).
+
+**Key counts (unweighted):**
+- 1,423 have diagnosed diabetes; of these, 647 have A1c ≥ 7 and 457 have UACR ≥ 30.
+- **2,185 have prediabetes-range A1c without a diabetes diagnosis, and only 412 (19%) were ever told they had prediabetes.**
+- 285 have diabetes-range A1c but no diagnosis.
+
+**It's also an Autolab "hill"** (`lab-to-action`): a train/held-out split predicting 8 "usual care" labels, including `told_prediabetes` and `rx_metformin`, scored by macro AUROC (best reported score 0.79). These labels record **what doctors did, not what the guideline says**. We use them as a comparison, not as ground truth.
 
 ### 4.3 Out of scope (say so in the demo)
 
@@ -202,8 +234,9 @@ We avoid circularity: **the tree never sees HbA1c or FPG when predicting a label
 
 ## 12. Open questions (resolve by 11:30)
 
-- [ ] Does the organizer starter repo include a Track 2 gold set?
-- [ ] Check the `DIQ291` answer codes (A1c goal categories) before building E3.
+- [x] Starter data: `lab-action-datasets` (§4.4). It has usual-care labels but no guideline gold set, so we still hand-label `gold_set/`.
+- [ ] Do we submit our tree to the `lab-to-action` hill? If yes, exclude `heldout_seqn.csv` from training.
+- [ ] Confirm the `DIQ291` code labels against the CDC codebook (counts are in `data/README.md` §4).
 - [ ] Which ADA Standards edition to cite (the current-year *Diabetes Care* supplement) — Bio 1.
 - [ ] Stack: FastAPI + React (Vite), or Streamlit if time is short.
 

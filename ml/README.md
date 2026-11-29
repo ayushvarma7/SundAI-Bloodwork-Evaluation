@@ -4,7 +4,7 @@
 
 ## Data: NHANES 2017–March 2020 pre-pandemic (`P_` files)
 
-Download the XPT files from https://wwwn.cdc.gov/nchs/nhanes/ into `data/raw/`. Read them with `pandas.read_sas` and merge on `SEQN`.
+**Start from the starter repo's table**: see [`../data/README.md`](../data/README.md) for setup, column names, and the extra tables to merge. The table below lists the underlying NHANES variables.
 
 | File | Variables | Notes |
 |---|---|---|
