@@ -26,18 +26,34 @@ def case_path(case_id: str):
     return storage.path("cases", f"{case_id}.json")
 
 
+# In-memory cache of every stored case: listing ~10k cases must not re-read 10k files.
+_CACHE: dict[str, PatientCase] | None = None
+
+
+def _cache() -> dict[str, PatientCase]:
+    global _CACHE
+    if _CACHE is None:
+        _CACHE = {d["case_id"]: PatientCase(**d) for d in storage.list_json(settings.storage_dir / "cases")}
+    return _CACHE
+
+
+def save_case(case: PatientCase, raw: dict | None = None) -> None:
+    storage.write_json(case_path(case.case_id), case)
+    if raw is not None:
+        storage.write_json(storage.path("raw", f"{case.case_id}.json"), raw)
+    _cache()[case.case_id] = case
+
+
 def case_exists(case_id: str) -> bool:
-    return case_path(case_id).exists()
+    return case_id in _cache()
 
 
 def load_case(case_id: str) -> PatientCase | None:
-    data = storage.read_json(case_path(case_id))
-    return PatientCase(**data) if data else None
+    return _cache().get(case_id)
 
 
 def all_cases() -> list[PatientCase]:
-    cases = [PatientCase(**d) for d in storage.list_json(settings.storage_dir / "cases")]
-    return sorted(cases, key=lambda c: c.created_at, reverse=True)
+    return sorted(_cache().values(), key=lambda c: c.created_at, reverse=True)
 
 
 # ---------- value helpers ----------
@@ -287,7 +303,9 @@ async def _llm_map(record: dict, b: _Builder) -> None:
         b.warn("mapped by LLM")
 
 
-async def ingest_any(payload: Any, save: bool = True) -> tuple[list[PatientCase], list[str]]:
+async def ingest_any(payload: Any, save: bool = True,
+                     replace_existing: bool = False) -> tuple[list[PatientCase], list[str]]:
+    """replace_existing=True keeps the record's own case_id and overwrites a stored case (dataset re-import)."""
     warnings: list[str] = []
     cases: list[PatientCase] = []
     taken: set[str] = set()
@@ -319,7 +337,7 @@ async def ingest_any(payload: Any, save: bool = True) -> tuple[list[PatientCase]
         else:
             digest = hashlib.sha1(json.dumps(record, sort_keys=True, default=str).encode()).hexdigest()
             base, source = f"case-{digest[:8]}", "upload"
-        case_id = _unique_id(base, taken)
+        case_id = base if replace_existing and base not in taken else _unique_id(base, taken)
         taken.add(case_id)
 
         expected = None
@@ -343,8 +361,7 @@ async def ingest_any(payload: Any, save: bool = True) -> tuple[list[PatientCase]
         )
         cases.append(case)
         if save:
-            storage.write_json(case_path(case_id), case)
-            storage.write_json(storage.path("raw", f"{case_id}.json"), record)
+            save_case(case, record)
     return cases, warnings
 
 

@@ -6,6 +6,7 @@ from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="bloodwork-test-"))
 os.environ["MOCK_LLM"] = "true"
+os.environ["AUTO_IMPORT_DATA"] = "false"
 os.environ["AUTO_FETCH_CORPUS"] = "false"   # tests stay offline
 os.environ["STORAGE_DIR"] = str(_TMP / "storage")
 os.environ["PAPERS_DIR"] = str(_TMP / "papers")          # empty: no rebuild at startup
