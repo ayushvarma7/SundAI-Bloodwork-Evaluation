@@ -1,0 +1,5 @@
+max_calls: 16
+max_input_tokens: 120000
+max_output_tokens: 20000
+degrade_order: [critic, final_loop_extra_passes, patch]   # skipped first when a limit is reached
+quick_max_tokens: 12000                                  # Q3: a quick run's total tokens must stay below this

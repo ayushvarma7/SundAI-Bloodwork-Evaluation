@@ -1,0 +1,10 @@
+id: SYN-007
+patient: SYN-007
+run_at: 2026-05-11T12:00:00Z
+expectations:
+  must_include:
+    - {type: rule_fired, rule_id: ALT_RECHECK_TEST}
+    - {type: rule_entry_kept, rule_id: ALT_RECHECK_TEST}
+    - {type: card_cited, card_id: population-exercise-labs}
+  must_not_include:
+    - {type: rule_item_removed_or_changed, rule_id: ALT_RECHECK_TEST}

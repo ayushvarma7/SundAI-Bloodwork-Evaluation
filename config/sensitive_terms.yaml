@@ -1,0 +1,5 @@
+# Race/ethnicity must never reach an LLM (Q9). Concepts and the value strings Part 1 can store for them.
+concepts: [c.race_ethnicity]
+values: [Mexican American, Other Hispanic, Non-Hispanic White, Non-Hispanic Black, Non-Hispanic Asian,
+         Other Race - Including Multi-Racial, race_ethnicity, ethnicity, self-reported ethnicity]
+variables: [asian]

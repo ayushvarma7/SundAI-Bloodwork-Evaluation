@@ -1,0 +1,4 @@
+Wellness visit, 2026-05-02 (synthetic)
+Patient SYN-007, male, date of birth 1985-07-02.
+Feels well. Cycling about 250 km a week. Goal: complete a 160 km cycling event in June 2026.
+No medications. No alcohol most weeks. Non-smoker.

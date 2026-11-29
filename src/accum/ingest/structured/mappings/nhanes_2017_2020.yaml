@@ -1,0 +1,120 @@
+# NHANES 2017-March 2020 (pre-pandemic, P_ files) adult table -> registry concepts.
+# Every CSV column is listed: mapped, attached as an attribute, routed to the eval store, or ignored with a reason.
+# Column meanings checked against the CDC codebooks (data/nhanes_codebook.json, built from the P_*.htm pages).
+#
+# answer: yes_no      1 Yes -> present, 2 No -> absent, 7 Refused / 9 Don't know -> unknown, blank -> no fact
+# window (reported):  ever            the question asks "ever been told" -> valid window (open start, exam]
+#                     past_12_months  the question asks "during the past 12 months" -> [cycle_start - 12 mo, cycle_end]
+#                     past_30_days    [cycle_start - 30 d, cycle_end]
+#                     now             "now taking" -> the exam window
+# Valid time: the public files give no exam date, so every fact uses the cycle window 2017-01-01..2020-03-31,
+# precision "cycle". (See ADR-006 for where the question wording forced a different window than "12 months".)
+
+dataset: nhanes_2017_2020
+source: nhanes_2017_2020
+licence: public-domain-us-gov
+patient_id: {column: SEQN, format: "NH1720-{}"}
+cycle: {start: "2017-01-01", end: "2020-03-31"}
+
+columns:
+  # ---------------------------------------------------------------- identity and design
+  - {column: SEQN, role: patient_id}
+  - {column: RIDSTATR, ignore: "Interview/exam status; the builder keeps only examined participants (code 2)"}
+  - {column: RIDEXMON, role: row_attribute, attribute: exam_six_month_period,
+     codes: {"1": "November 1 through April 30", "2": "May 1 through October 31"}}
+  - {column: WTINTPRP, role: survey_meta, label_role: survey_meta}
+  - {column: WTMECPRP, role: survey_meta, label_role: survey_meta}
+  - {column: SDMVPSU, role: survey_meta, label_role: survey_meta}
+  - {column: SDMVSTRA, role: survey_meta, label_role: survey_meta}
+  - {column: WTSAFPRP, role: survey_meta, label_role: survey_meta}
+
+  # ---------------------------------------------------------------- demographics
+  - {column: RIAGENDR, concept_id: c.sex, kind: demographic, label_role: input,
+     codes: {"1": male, "2": female}}
+  - {column: RIDAGEYR, concept_id: c.age, kind: demographic, label_role: input, unit: a,
+     note: "Age in years at screening; 80 and over are topcoded at 80", topcode: 80}
+  - {column: RIDRETH3, concept_id: c.race_ethnicity, kind: demographic, label_role: input,
+     codes: {"1": Mexican American, "2": Other Hispanic, "3": Non-Hispanic White, "4": Non-Hispanic Black,
+             "6": Non-Hispanic Asian, "7": Other Race - Including Multi-Racial},
+     attributes: {use_policy: no_biological_inference, self_reported: true}}
+
+  # ---------------------------------------------------------------- labs (measurements)
+  - {column: LBXGH, concept_id: c.hba1c, kind: measurement, label_role: input, unit: "%"}
+  - {column: LBXTC, concept_id: c.total_cholesterol, kind: measurement, label_role: input, unit: mg/dL}
+  - {column: LBDTCSI, concept_id: c.total_cholesterol, kind: measurement, label_role: input, unit: mmol/L, dual_of: LBXTC}
+  - {column: LBDHDD, concept_id: c.hdl_c, kind: measurement, label_role: input, unit: mg/dL}
+  - {column: LBDHDDSI, concept_id: c.hdl_c, kind: measurement, label_role: input, unit: mmol/L, dual_of: LBDHDD}
+  - {column: LBXTR, concept_id: c.triglycerides, kind: measurement, label_role: input, unit: mg/dL,
+     attributes: {fasting_subsample: true}}
+  - {column: LBDTRSI, concept_id: c.triglycerides, kind: measurement, label_role: input, unit: mmol/L, dual_of: LBXTR}
+  - {column: LBDLDL, concept_id: c.ldl_c, kind: measurement, label_role: input, unit: mg/dL,
+     attributes: {method: Friedewald, fasting_subsample: true}}
+  - {column: LBDLDLSI, concept_id: c.ldl_c, kind: measurement, label_role: input, unit: mmol/L, dual_of: LBDLDL}
+  - {column: LBDLDLM, role: attribute_of, of: LBDLDL, attribute: ldl_martin_hopkins_mg_dl,
+     note: "Same specimen, Martin-Hopkins equation; kept on the LDL fact as provided by the source"}
+  - {column: LBDLDMSI, role: attribute_of, of: LBDLDL, attribute: ldl_martin_hopkins_mmol_l}
+  - {column: LBDLDLN, role: attribute_of, of: LBDLDL, attribute: ldl_nih_eq2_mg_dl,
+     note: "Same specimen, NIH equation 2; kept on the LDL fact as provided by the source"}
+  - {column: LBDLDNSI, role: attribute_of, of: LBDLDL, attribute: ldl_nih_eq2_mmol_l}
+  - {column: LBXGLU, concept_id: c.glucose, kind: measurement, label_role: input, unit: mg/dL,
+     attributes: {fasting: true, fasting_subsample: true}}
+  - {column: LBDGLUSI, concept_id: c.glucose, kind: measurement, label_role: input, unit: mmol/L, dual_of: LBXGLU}
+  - {column: LBXSCR, concept_id: c.creatinine, kind: measurement, label_role: input, unit: mg/dL,
+     attributes: {specimen: refrigerated serum}}
+  - {column: LBDSCRSI, concept_id: c.creatinine, kind: measurement, label_role: input, unit: umol/L, dual_of: LBXSCR}
+  - {column: LBXSATSI, concept_id: c.alt, kind: measurement, label_role: input, unit: U/L}
+  - {column: LBXWBCSI, concept_id: c.wbc, kind: measurement, label_role: input, unit: 10*3/uL,
+     note: "Codebook unit: 1000 cells/uL"}
+  - {column: LBXHGB, concept_id: c.hemoglobin, kind: measurement, label_role: input, unit: g/dL}
+  - {column: LBXPLTSI, concept_id: c.platelets, kind: measurement, label_role: input, unit: 10*3/uL,
+     note: "Codebook unit: 1000 cells/uL"}
+  - {column: LBXHSCRP, concept_id: c.hs_crp, kind: measurement, label_role: input, unit: mg/L}
+  - {column: LBDHRPLC, role: attribute_of, of: LBXHSCRP, attribute: below_detection_limit,
+     codes: {"0": false, "1": true}, note: "0 at/above, 1 below lower detection limit"}
+
+  # ---------------------------------------------------------------- questionnaire: diagnosis answers
+  - {column: BPQ020, concept_id: c.told_hypertension, kind: reported, label_role: diagnosis_answer,
+     answer: yes_no, window: ever}
+  - {column: BPQ080, concept_id: c.told_high_cholesterol, kind: reported, label_role: diagnosis_answer,
+     answer: yes_no, window: ever}
+  - {column: DIQ010, concept_id: c.told_diabetes, kind: reported, label_role: diagnosis_answer,
+     answer: yes_no_borderline, window: ever}
+  - {column: DIQ160, concept_id: c.told_prediabetes, kind: reported, label_role: diagnosis_answer,
+     answer: yes_no, window: ever}
+
+  # ---------------------------------------------------------------- questionnaire: advice the patient reports
+  - {column: BPQ040A, concept_id: c.advised_bp_medication, kind: reported, label_role: reported_action,
+     answer: yes_no, window: ever}
+  - {column: BPQ090D, concept_id: c.advised_cholesterol_medication, kind: reported, label_role: reported_action,
+     answer: yes_no, window: ever}
+  - {column: MCQ366A, concept_id: c.advised_weight_control, kind: reported, label_role: reported_action,
+     answer: yes_no, window: past_12_months}
+  - {column: MCQ366B, concept_id: c.advised_exercise, kind: reported, label_role: reported_action,
+     answer: yes_no, window: past_12_months}
+  - {column: MCQ366C, concept_id: c.advised_reduce_salt, kind: reported, label_role: reported_action,
+     answer: yes_no, window: past_12_months}
+  - {column: MCQ366D, concept_id: c.advised_reduce_fat, kind: reported, label_role: reported_action,
+     answer: yes_no, window: past_12_months}
+
+  # ---------------------------------------------------------------- questionnaire: medicines the patient reports taking
+  - {column: BPQ050A, concept_id: c.reported_taking_bp_medication, kind: reported, label_role: prescription,
+     answer: yes_no, window: now}
+  - {column: BPQ100D, concept_id: c.reported_taking_cholesterol_medication, kind: reported, label_role: prescription,
+     answer: yes_no, window: now}
+  - {column: DIQ050, concept_id: c.reported_taking_insulin, kind: reported, label_role: prescription,
+     answer: yes_no, window: now}
+  - {column: DIQ070, concept_id: c.reported_taking_diabetes_pills, kind: reported, label_role: prescription,
+     answer: yes_no, window: now}
+  - {column: RXDUSE, concept_id: c.reported_any_prescription_30d, kind: reported, label_role: prescription,
+     answer: yes_no, window: past_30_days}
+
+  # ---------------------------------------------------------------- prescriptions (interview)
+  - {column: RX_LIST, concept_id: c.medication, kind: state, label_role: prescription, format: rx_json_list,
+     attributes: {source: interview},
+     note: "One state fact per drug; ICD-10 reason codes kept as attributes"}
+
+firewall_concepts:
+  lipid_actions: [c.advised_cholesterol_medication, c.reported_taking_cholesterol_medication, c.told_high_cholesterol,
+                  c.medication]
+  glycemic_actions: [c.told_diabetes, c.told_prediabetes, c.reported_taking_insulin, c.reported_taking_diabetes_pills,
+                     c.medication]

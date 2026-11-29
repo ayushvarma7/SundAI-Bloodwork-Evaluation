@@ -1,0 +1,11 @@
+{"type": "object", "additionalProperties": false,
+ "required": ["doctor_id", "display_name", "version", "model_tier", "stance", "lens", "caps", "modes"],
+ "properties": {
+  "doctor_id": {"type": "string", "pattern": "^[a-z0-9_]+$"}, "display_name": {"type": "string"},
+  "version": {"type": "integer", "minimum": 1}, "model_tier": {"type": "string"},
+  "stance": {"type": "string", "minLength": 1}, "lens": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+  "caps": {"type": "object", "required": ["max_hypotheses", "max_actions", "max_why_words", "max_needs"],
+           "additionalProperties": false,
+           "properties": {"max_hypotheses": {"type": "integer", "minimum": 0}, "max_actions": {"type": "integer", "minimum": 0},
+                          "max_why_words": {"type": "integer", "minimum": 1}, "max_needs": {"type": "integer", "minimum": 0}}},
+  "modes": {"type": "array", "items": {"enum": ["clinical", "mixed", "wellness"]}}}}

@@ -1,0 +1,145 @@
+"""Record/replay cache for LLM calls, keyed by a hash of the full request.
+
+Modes (config llm.cache_mode, or per call):
+  record  read-through: return a cached response if present, otherwise call the API and store it
+  replay  never touch the network; a miss raises CacheMiss
+  off     always call the API (used by the stability test E7); responses are not stored
+"""
+from __future__ import annotations
+
+import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+from accum import config
+from accum.ids import canonical_json, sha256_hex
+
+
+class CacheMiss(RuntimeError):
+    pass
+
+
+class LLMUnavailable(RuntimeError):
+    """No cached answer and no credentials to fetch one."""
+
+
+class LLMRefused(RuntimeError):
+    pass
+
+
+def has_credentials() -> bool:
+    config.settings()  # loads .env
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
+
+class LLMCache:
+    def __init__(self, directory: str | os.PathLike):
+        self.dir = Path(directory)
+        self.dir.mkdir(parents=True, exist_ok=True)
+
+    @staticmethod
+    def key_for(request: dict[str, Any]) -> str:
+        return sha256_hex(canonical_json(request))
+
+    def _path(self, key: str) -> Path:
+        return self.dir / f"{key}.json"
+
+    def get(self, key: str) -> Any | None:
+        p = self._path(key)
+        if not p.exists():
+            return None
+        return json.loads(p.read_text())["response"]
+
+    def put(self, key: str, request: dict[str, Any], response: Any) -> None:
+        payload = {
+            "request": request,
+            "response": response,
+            "recorded_at": datetime.now(timezone.utc).isoformat(),
+        }
+        tmp = self._path(key).with_suffix(".tmp")
+        tmp.write_text(json.dumps(payload, indent=1, ensure_ascii=False, sort_keys=True))
+        tmp.replace(self._path(key))
+
+
+def _default_client_factory():
+    import anthropic
+
+    return anthropic.Anthropic()
+
+
+class CachedLLM:
+    """Structured-output LLM calls through the cache. The API client is created lazily, only on a miss."""
+
+    def __init__(
+        self,
+        cache: LLMCache | None = None,
+        client_factory: Callable[[], Any] | None = None,
+        model: str | None = None,
+        effort: str | None = None,
+        mode: str | None = None,
+    ):
+        self.cache = cache or LLMCache(config.resolve_path(config.get("llm.cache_dir", "var/llm_cache")))
+        self._client_factory = client_factory or _default_client_factory
+        self._client = None
+        self.model = model or config.get("llm.model")
+        self.effort = effort or config.get("llm.effort", "medium")
+        self.mode = mode or config.get("llm.cache_mode", "record")
+        self.network_calls = 0
+
+    def _get_client(self):
+        if self._client is None:
+            self._client = self._client_factory()
+        return self._client
+
+    def request_for(self, *, system: str, user: str, schema: dict[str, Any], prompt_version: str | None = None,
+                    registry_version: int | None = None) -> dict[str, Any]:
+        """The cache key covers the model id, prompt version and registry version (Part 2 change R5)."""
+        return {"model": self.model, "effort": self.effort, "prompt_version": prompt_version,
+                "registry_version": registry_version, "system": system, "user": user, "schema": schema}
+
+    def complete_json(
+        self, *, system: str, user: str, schema: dict[str, Any], mode: str | None = None,
+        prompt_version: str | None = None, registry_version: int | None = None,
+    ) -> dict[str, Any]:
+        mode = mode or self.mode
+        request = self.request_for(system=system, user=user, schema=schema, prompt_version=prompt_version,
+                                   registry_version=registry_version)
+        key = self.cache.key_for(request)
+        if mode != "off":
+            hit = self.cache.get(key)
+            if hit is not None:
+                return hit
+            if mode == "replay":
+                raise CacheMiss(f"no cached LLM response for key {key[:12]}")
+        if self._client_factory is _default_client_factory and not has_credentials():
+            raise LLMUnavailable("no cached response and no ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN set")
+        data = self._call(system=system, user=user, schema=schema)
+        if mode != "off":
+            self.cache.put(key, request, data)
+        return data
+
+    def _call(self, *, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
+        client = self._get_client()
+        self.network_calls += 1
+        kwargs: dict[str, Any] = dict(
+            model=self.model,
+            max_tokens=int(config.get("llm.max_tokens", 16000)),
+            system=system,
+            messages=[{"role": "user", "content": user}],
+            output_config={"effort": self.effort, "format": {"type": "json_schema", "schema": schema}},
+        )
+        if config.get("llm.server_side_fallback", False):
+            response = client.beta.messages.create(
+                betas=["server-side-fallback-2026-07-01"], fallbacks="default", **kwargs
+            )
+        else:
+            response = client.messages.create(**kwargs)
+        if response.stop_reason == "refusal":
+            details = getattr(response, "stop_details", None)
+            raise LLMRefused(f"model refused: {getattr(details, 'category', None)}")
+        if response.stop_reason == "max_tokens":
+            raise RuntimeError("LLM output truncated at max_tokens; raise llm.max_tokens")
+        text = next(b.text for b in response.content if b.type == "text")
+        return json.loads(text)

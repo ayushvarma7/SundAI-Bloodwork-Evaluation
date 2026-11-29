@@ -1,0 +1,2 @@
+require_review_if_any: [clinical_item, tracks_disagree, urgent]
+wellness_only_requires_review: true    # open decision; default safe

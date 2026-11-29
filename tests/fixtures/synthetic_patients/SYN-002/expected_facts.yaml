@@ -1,0 +1,15 @@
+# Golden labels for SYN-002 (family history and negation). Never mentions ticks or travel.
+patient_id: SYN-002
+documents:
+  - {id: d1, file: notes/2025-03-03_clinic_note.txt, doc_type: clinic_note, authored_at: 2025-03-03, received_at: "2025-03-03T17:00:00Z"}
+facts:
+  - {doc: d1, concept: c.condition, subject: family_member, relation: mother, assertion: present,
+     value: {name: breast cancer, age_at_diagnosis: 45}, evidence: "Mother diagnosed with breast cancer at 45",
+     precision: approximate}
+  - {doc: d1, concept: c.condition, subject: family_member, relation: maternal aunt, assertion: present,
+     value: {name: ovarian cancer}, evidence: "Maternal aunt with ovarian cancer", precision: approximate}
+  - {doc: d1, concept: c.condition, assertion: absent, value: {name: cancer},
+     evidence: "No personal history of cancer", valid_from: 2025-03-03, precision: day}
+  - {doc: d1, concept: c.breast_lump, assertion: absent, evidence: "Denies breast lumps", valid_from: 2025-03-03, precision: day}
+  - {doc: d1, concept: c.referral, assertion: present, value: {to: genetic counselling},
+     evidence: "Referred to genetic counselling", valid_from: 2025-03-03, valid_to: 2025-03-04, precision: day}

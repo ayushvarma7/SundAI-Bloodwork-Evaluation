@@ -1,0 +1,14 @@
+# One phrase per line, case-insensitive, matched on word boundaries. Lines starting with "wellness:" apply only
+# in wellness mode (alarm words). Diagnosis wording is banned in every person-facing text.
+you have
+you've got
+diagnosed with
+you are diabetic
+you suffer from
+confirms that you
+definitely
+wellness: alarming
+wellness: dangerous
+wellness: urgent
+wellness: serious disease
+wellness: emergency

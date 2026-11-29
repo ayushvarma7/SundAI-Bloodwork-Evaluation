@@ -1,0 +1,2 @@
+# Self-reported race/ethnicity value -> the boolean the rules' `asian` variable expects. Rules-only (Q9).
+true_values: [Non-Hispanic Asian, Asian]

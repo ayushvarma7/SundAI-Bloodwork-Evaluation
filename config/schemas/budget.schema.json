@@ -1,0 +1,4 @@
+{"type": "object", "required": ["max_calls", "max_input_tokens", "max_output_tokens", "degrade_order"],
+ "properties": {"max_calls": {"type": "integer", "minimum": 0}, "max_input_tokens": {"type": "integer"},
+  "max_output_tokens": {"type": "integer"}, "quick_max_tokens": {"type": "integer"},
+  "degrade_order": {"type": "array", "items": {"enum": ["critic", "final_loop_extra_passes", "patch"]}}}}

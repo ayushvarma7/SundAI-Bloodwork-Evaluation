@@ -1,0 +1,7 @@
+ALLERGY REVIEW
+Date: 2025-01-12
+Patient: SYN-001 (synthetic record)
+
+The penicillin allergy on her record was entered in error; it belonged to another chart.
+She tolerated amoxicillin in 2023 with no reaction.
+Allergy list corrected.

@@ -1,0 +1,6 @@
+CLINIC NOTE
+Date: 2025-06-10
+Patient: SYN-001 (synthetic record)
+
+Diabetes follow-up. HbA1c 7.4% today.
+Plan: Increase metformin to 1000 mg daily.

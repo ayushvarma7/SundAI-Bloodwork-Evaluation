@@ -1,0 +1,8 @@
+CLINIC NOTE
+Date: 2025-03-03
+Patient: SYN-002 (synthetic record)
+
+38-year-old woman here to discuss her family history of cancer.
+Family history: Mother diagnosed with breast cancer at 45. Maternal aunt with ovarian cancer.
+Personal history: No personal history of cancer. Denies breast lumps.
+Plan: Referred to genetic counselling for hereditary breast and ovarian cancer risk assessment.

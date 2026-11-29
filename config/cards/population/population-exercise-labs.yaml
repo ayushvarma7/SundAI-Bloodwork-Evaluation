@@ -1,0 +1,17 @@
+card_id: population-exercise-labs
+version: 1
+type: soft
+domain: population
+lenses: [coach, steward, generalist_prevention, generalist, context, quick_pass]
+applies_when:
+  any:
+    - {concept: c.exercise, assertion: present, within_days: 7}
+text: >
+  Hard or prolonged exercise raises CK, AST and ALT for several days. Results drawn soon after such exercise
+  may not reflect the person's usual values.
+effect: "a raised CK, AST or ALT within days of hard exercise may be exercise-related; recheck after rest"
+source: "Pettersson et al., Br J Clin Pharmacol 2008: muscular exercise can cause highly pathological liver function tests"
+url: https://doi.org/10.1111/j.1365-2125.2007.03001.x
+evidence_grade: null
+valid_from: 2026-01-01
+expires_at: 2028-01-01

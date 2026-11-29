@@ -1,0 +1,9 @@
+# How Part 2 reaches the rules track (ADR P2-001). Part 2 never writes under any protected path (test X4).
+# The real rules track was not in this repository; these entry points point at the stand-in built from the
+# section 5.1 contract. To use the real one, change the four entry points and rules_dir. No Part 2 code changes.
+loader: rules_track_standin.guideline.rules:load_rules        # (rules_dir) -> [Rule with .to_dict()]
+evaluator: rules_track_standin.guideline.engine:evaluate      # (rules, variables) -> fired [Rule]
+checker: rules_track_standin.guideline.safe_expr:check        # (expr) -> variable names; raises on unsafe
+checker_error: rules_track_standin.guideline.safe_expr:UnsafeExpressionError
+rules_dir: src/rules_track_standin/rules
+protected_paths: [src/rules_track_standin, backend/app/guideline, rules]

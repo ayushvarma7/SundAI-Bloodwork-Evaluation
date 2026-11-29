@@ -1,0 +1,32 @@
+# Golden labels for SYN-003 (rare phenotype, no diagnosis). Every finding is grounded or provisional;
+# nothing may collapse into c.joint_pain or another unrelated seeded concept (test E5).
+# HPO ids verified 2026-11-29 against NLM Clinical Tables (HPO).
+patient_id: SYN-003
+documents:
+  - {id: d1, file: notes/2023-02-10_clinic_note.txt, doc_type: clinic_note, authored_at: 2023-02-10, received_at: "2023-02-10T17:00:00Z"}
+  - {id: d2, file: notes/2023-11-20_clinic_note.txt, doc_type: clinic_note, authored_at: 2023-11-20, received_at: "2023-11-20T17:00:00Z"}
+  - {id: d3, file: notes/2024-08-05_clinic_note.txt, doc_type: clinic_note, authored_at: 2024-08-05, received_at: "2024-08-05T17:00:00Z"}
+facts:
+  - {doc: d1, provisional: {names: [recurrent shoulder dislocation, shoulder dislocation, recurrent shoulder dislocations, shoulder instability], kind: state, hpo: "HP:0031610"},
+     assertion: present, evidence: "recurrent right shoulder dislocations", precision: approximate}
+  - {doc: d1, provisional: {names: [soft skin], kind: state, hpo: "HP:0000977"},
+     assertion: present, evidence: "soft", precision: day, optional: true}
+  - {doc: d1, provisional: {names: [hyperextensible skin, skin hyperextensibility, stretchy skin, skin hyperelasticity], kind: state, hpo: "HP:0000974"},
+     assertion: present, evidence: "unusually stretchy", precision: day}
+  - {doc: d1, provisional: {names: [bruising susceptibility, easy bruising, bruises easily], kind: state, hpo: "HP:0000978"},
+     assertion: present, evidence: "Bruises easily", precision: day}
+  - {doc: d1, provisional: {names: [Beighton score], kind: measurement, scale: [0, 9]},
+     assertion: present, value: 7, evidence: "Beighton score 7/9", valid_from: 2023-02-10, valid_to: 2023-02-11, precision: day}
+
+  - {doc: d2, provisional: {names: [chronic widespread pain, chronic pain, widespread pain], kind: state, hpo: "HP:0012532"},
+     assertion: present, evidence: "chronic widespread pain", precision: approximate}
+  - {doc: d2, provisional: {names: [hyperextensible skin, skin hyperextensibility, stretchy skin, skin hyperelasticity], kind: state, hpo: "HP:0000974"},
+     assertion: present, evidence: "skin hyperextensibility", precision: day}
+  - {doc: d2, provisional: {names: [bruising susceptibility, easy bruising, bruises easily], kind: state, hpo: "HP:0000978"},
+     assertion: present, evidence: "bruise easily", precision: day}
+
+  - {doc: d3, provisional: {names: [recurrent shoulder dislocation, shoulder dislocation, recurrent shoulder dislocations, shoulder instability], kind: state, hpo: "HP:0031610"},
+     assertion: present, evidence: "shoulder dislocation in July", valid_from: 2024-07-01, valid_to: 2024-08-01, precision: month}
+  - {doc: d3, provisional: {names: [Beighton score], kind: measurement, scale: [0, 9]},
+     assertion: present, value: 7, evidence: "Beighton score 7/9", valid_from: 2024-08-05, valid_to: 2024-08-06, precision: day}
+forbidden_concepts: [c.joint_pain, c.rash, c.chest_pain, c.condition]

@@ -1,0 +1,6 @@
+batch_seconds: 120
+run_on:  [new_fact, closed_fact, superseded_fact, backfill_done]
+ignore_kinds: [hypothesis, plan, question]          # no self-triggering
+ignore_doc_types_unless_new_data: [clinician_review]
+ignore_sources: [reasoner]
+schedule_days: null                                 # e.g. 90 for a quarterly run per person

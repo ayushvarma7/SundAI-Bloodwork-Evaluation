@@ -1,0 +1,5 @@
+WELLNESS VISIT NOTE
+Date: 2025-09-15
+Patient: SYN-005 (synthetic record)
+
+Patient shares wearable data from this morning: readiness 70, HRV (RMSSD) 41 ms.

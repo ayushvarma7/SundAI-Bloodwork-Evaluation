@@ -1,0 +1,543 @@
+# Seed concept catalogue (registry version 1..N, created_by: seed).
+# LOINC codes verified 2026-11-29 against NLM Clinical Tables (clinicaltables.nlm.nih.gov/api/loinc_items).
+# HPO ids verified 2026-11-29 against NLM Clinical Tables (clinicaltables.nlm.nih.gov/api/hpo).
+#
+# value_type mini-language (see registry/shapes.py):
+#   number | string | integer | boolean   required field of that type
+#   <type>?                                optional field of that type
+#   optional                               optional string
+#   [a, b, c]                              required enum
+#
+# The description is what the extractor LLM reads. Write it carefully.
+
+concepts:
+  # ------------------------------------------------------------------ core lab panel (kind: measurement)
+  - concept_id: c.hba1c
+    name: HbA1c
+    aliases: [hemoglobin A1c, haemoglobin A1c, glycohemoglobin, glycated hemoglobin, A1c, glycosylated hemoglobin]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: mmol/mol
+    description: Glycated hemoglobin (HbA1c) in whole blood, reported as NGSP percent or IFCC mmol/mol.
+    ontology: {loinc: 4548-4}
+
+  - concept_id: c.total_cholesterol
+    name: total cholesterol
+    aliases: [cholesterol, serum cholesterol, TC]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: mmol/L
+    description: Total cholesterol concentration in serum or plasma.
+    ontology: {loinc: 2093-3}
+
+  - concept_id: c.hdl_c
+    name: HDL cholesterol
+    aliases: [HDL, HDL-C, HDL-cholesterol, direct HDL cholesterol, high-density lipoprotein cholesterol]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: mmol/L
+    description: High-density lipoprotein cholesterol concentration in serum or plasma.
+    ontology: {loinc: 2085-9}
+
+  - concept_id: c.ldl_c
+    name: LDL cholesterol
+    aliases: [LDL, LDL-C, LDL-cholesterol, calculated LDL, low-density lipoprotein cholesterol]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: mmol/L
+    description: Low-density lipoprotein cholesterol concentration in serum or plasma (calculated, e.g. Friedewald).
+    ontology: {loinc: 13457-7}
+
+  - concept_id: c.triglycerides
+    name: triglycerides
+    aliases: [triglyceride, TG, trigs]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: mmol/L
+    description: Triglyceride concentration in serum or plasma.
+    ontology: {loinc: 2571-8}
+
+  - concept_id: c.glucose
+    name: glucose
+    aliases: [blood glucose, plasma glucose, serum glucose, fasting glucose, fasting plasma glucose, FPG, blood sugar]
+    kind: measurement
+    value_type: {value: number, unit: string, fasting: "boolean?"}
+    canonical_unit: mmol/L
+    description: Glucose concentration in serum or plasma, fasting or random.
+    ontology: {loinc: 2345-7}
+
+  - concept_id: c.creatinine
+    name: creatinine
+    aliases: [serum creatinine, plasma creatinine, sCr, Cr]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: umol/L
+    description: Creatinine concentration in serum or plasma. A raw measurement, not an eGFR.
+    ontology: {loinc: 2160-0}
+
+  - concept_id: c.alt
+    name: ALT
+    aliases: [alanine aminotransferase, alanine transaminase, SGPT, GPT]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: U/L
+    description: Alanine aminotransferase enzyme activity in serum or plasma.
+    ontology: {loinc: 1742-6}
+
+  - concept_id: c.hemoglobin
+    name: hemoglobin
+    aliases: [haemoglobin, Hb, Hgb, blood hemoglobin]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: g/dL
+    description: Hemoglobin concentration in whole blood.
+    ontology: {loinc: 718-7}
+
+  - concept_id: c.platelets
+    name: platelet count
+    aliases: [platelets, PLT, thrombocyte count]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: 10*3/uL
+    description: Platelet count in whole blood by automated count.
+    ontology: {loinc: 777-3}
+
+  - concept_id: c.wbc
+    name: white blood cell count
+    aliases: [WBC, leukocyte count, leukocytes, white cell count]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: 10*3/uL
+    description: Leukocyte (white blood cell) count in whole blood by automated count.
+    ontology: {loinc: 6690-2}
+
+  - concept_id: c.hs_crp
+    name: hs-CRP
+    aliases: [high-sensitivity C-reactive protein, high sensitivity CRP, hsCRP, C-reactive protein, CRP]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: mg/L
+    description: C-reactive protein in serum or plasma measured by a high-sensitivity method.
+    ontology: {loinc: 30522-7}
+
+  - concept_id: c.vitamin_d_25oh
+    name: 25-OH vitamin D
+    aliases: [Vit D, 25-hydroxyvitamin D, 25(OH)D, calcidiol, vitamin D 25-hydroxy]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: nmol/L
+    description: Serum 25-hydroxyvitamin D (D2 + D3) concentration, the standard measure of vitamin D status.
+    ontology: {loinc: 62292-8}
+
+  # ------------------------------------------------------------------ demographics (kind: demographic)
+  - concept_id: c.sex
+    name: sex
+    aliases: [gender, sex assigned at birth]
+    kind: demographic
+    value_type: {value: [male, female, other]}
+    description: The patient's recorded sex.
+
+  - concept_id: c.age
+    name: age
+    aliases: [age in years, age at screening]
+    kind: demographic
+    value_type: {value: number, unit: string}
+    canonical_unit: a
+    description: The patient's age in years at the time of the source document.
+
+  - concept_id: c.date_of_birth
+    name: date of birth
+    aliases: [DOB, birth date, birthdate]
+    kind: demographic
+    value_type: {value: string}
+    description: The patient's date of birth (ISO date, possibly partial).
+
+  - concept_id: c.race_ethnicity
+    name: self-reported race/ethnicity
+    aliases: [race, ethnicity, race and ethnicity, Hispanic origin]
+    kind: demographic
+    value_type: {value: string}
+    description: >-
+      Self-reported race and Hispanic origin, a social category. It is not a genetic ancestry measure and
+      must never be used for biological inference or to adjust clinical values.
+
+  # ------------------------------------------------------------------ generic states (kind: state)
+  - concept_id: c.medication
+    name: medication
+    aliases: [drug, prescription, medicine, current medication]
+    kind: state
+    label_role: prescription
+    value_type: {name: string, dose: optional, frequency: optional, route: optional}
+    description: >-
+      A medication the patient takes (name = generic drug name, lower case; dose such as "500 mg";
+      frequency such as "daily"). A dose change is a new value for the same drug.
+    ontology: {rxnorm: null}
+
+  - concept_id: c.condition
+    name: condition
+    aliases: [diagnosis, disease, medical history, problem]
+    kind: state
+    value_type: {name: string, icd10: optional, age_at_diagnosis: "number?"}
+    description: >-
+      A diagnosed medical condition (name = the condition, e.g. "type 2 diabetes", "breast cancer").
+      Use subject family_member with a relation for family history. Use assertion absent for a documented
+      denial ("no history of cancer").
+    ontology: {icd10: null, snomed: null}
+
+  - concept_id: c.allergy
+    name: allergy
+    aliases: [drug allergy, allergic reaction, intolerance]
+    kind: state
+    value_type: {name: string, reaction: optional}
+    description: >-
+      An allergy or intolerance (name = the substance, e.g. "penicillin"; reaction such as "rash").
+      Use assertion absent when a substance was tolerated without reaction.
+
+  - concept_id: c.tobacco_smoking
+    name: tobacco smoking
+    aliases: [smoking, smoker, cigarette smoking, tobacco use]
+    kind: state
+    value_type: {status: [current, former, never], product: optional}
+    description: >-
+      Tobacco smoking. Record the interval during which the patient smoked as the valid time
+      (status current for that interval).
+
+  - concept_id: c.residence
+    name: residence
+    aliases: [home address, place of residence, lives in]
+    kind: state
+    value_type: {location: string}
+    description: Where the patient lives (state, region or country), with the interval they lived there.
+
+  - concept_id: c.occupation
+    name: occupation
+    aliases: [job, employment, work]
+    kind: state
+    value_type: {title: string, exposures: optional}
+    description: The patient's occupation and any occupational exposures, with the interval.
+
+  # ------------------------------------------------------------------ findings with HPO slots (kind: state)
+  - concept_id: c.chest_pain
+    name: chest pain
+    aliases: [chest discomfort, thoracic pain]
+    kind: state
+    value_type: {status: [present, absent, unknown]}
+    description: Pain or discomfort in the chest reported by the patient or documented on exam.
+    ontology: {hpo: "HP:0100749", icd10: R07.9}
+
+  - concept_id: c.joint_pain
+    name: joint pain
+    aliases: [arthralgia, painful joints]
+    kind: state
+    value_type: {status: [present, absent, unknown]}
+    description: Pain located in one or more joints.
+    ontology: {hpo: "HP:0002829"}
+
+  - concept_id: c.breast_lump
+    name: breast lump
+    aliases: [breast mass, lump in breast]
+    kind: state
+    value_type: {status: [present, absent, unknown]}
+    description: A palpable lump or mass in the breast.
+    ontology: {hpo: "HP:0032408"}
+
+  - concept_id: c.night_sweats
+    name: night sweats
+    aliases: [nocturnal sweating, nocturnal hyperhidrosis]
+    kind: state
+    value_type: {status: [present, absent, unknown]}
+    description: Episodes of heavy sweating during sleep.
+    ontology: {hpo: "HP:0030166"}
+
+  - concept_id: c.rash
+    name: skin rash
+    aliases: [rash, skin eruption, exanthem]
+    kind: state
+    value_type: {status: [present, absent, unknown], location: optional}
+    description: A rash or eruption on the skin.
+    ontology: {hpo: "HP:0000988"}
+
+  # ------------------------------------------------------------------ events (kind: event)
+  - concept_id: c.travel
+    name: travel
+    aliases: [trip, travelled, traveled, travel history]
+    kind: event
+    value_type: {destination: string, purpose: optional}
+    description: Travel by the patient to a place away from home, with when it happened.
+
+  - concept_id: c.illness_episode
+    name: past illness episode
+    aliases: [past infection, prior illness, history of infection]
+    kind: event
+    value_type: {name: string, icd10: optional}
+    description: >-
+      A self-limited illness that happened in the past and resolved (e.g. "shingles", "influenza"),
+      as opposed to an ongoing condition.
+
+  - concept_id: c.procedure
+    name: procedure
+    aliases: [surgery, operation, intervention]
+    kind: event
+    value_type: {name: string}
+    description: A procedure the patient underwent.
+
+  - concept_id: c.referral
+    name: referral
+    aliases: [referred to, referral to specialist]
+    kind: event
+    label_role: clinician_action
+    value_type: {to: string}
+    description: A clinician referral of the patient to another service (e.g. "genetic counselling").
+
+  # ------------------------------------------------------------------ NHANES questionnaire answers (kind: reported)
+  # Stored as what the patient reported, never as what a clinician did or should do (principle P9).
+  - concept_id: c.told_hypertension
+    name: reported told had hypertension
+    kind: reported
+    label_role: diagnosis_answer
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported ever being told by a doctor or health professional that they had high blood pressure.
+
+  - concept_id: c.told_high_cholesterol
+    name: reported told cholesterol high
+    kind: reported
+    label_role: diagnosis_answer
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported ever being told by a doctor or health professional that their blood cholesterol was high.
+
+  - concept_id: c.told_diabetes
+    name: reported told had diabetes
+    kind: reported
+    label_role: diagnosis_answer
+    value_type: {status: [present, absent, unknown], answer: ["yes", "no", "borderline"]}
+    description: Patient reported ever being told by a doctor that they had diabetes (outside pregnancy); borderline allowed.
+
+  - concept_id: c.told_prediabetes
+    name: reported told had prediabetes
+    kind: reported
+    label_role: diagnosis_answer
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported ever being told they had prediabetes, impaired fasting glucose or borderline diabetes.
+
+  - concept_id: c.advised_bp_medication
+    name: reported advised to take blood pressure medicine
+    kind: reported
+    label_role: reported_action
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported ever being told, because of high blood pressure, to take prescribed medicine.
+
+  - concept_id: c.advised_cholesterol_medication
+    name: reported advised to take cholesterol medicine
+    kind: reported
+    label_role: reported_action
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported ever being told by a doctor, to lower blood cholesterol, to take prescribed medicine.
+
+  - concept_id: c.advised_weight_control
+    name: reported advised to control or lose weight
+    kind: reported
+    label_role: reported_action
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported being told by a doctor in the past 12 months to control or lose weight.
+
+  - concept_id: c.advised_exercise
+    name: reported advised to exercise
+    kind: reported
+    label_role: reported_action
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported being told by a doctor in the past 12 months to increase physical activity or exercise.
+
+  - concept_id: c.advised_reduce_salt
+    name: reported advised to reduce salt
+    kind: reported
+    label_role: reported_action
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported being told by a doctor in the past 12 months to reduce sodium or salt in the diet.
+
+  - concept_id: c.advised_reduce_fat
+    name: reported advised to reduce fat or calories
+    kind: reported
+    label_role: reported_action
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported being told by a doctor in the past 12 months to reduce fat or calories in the diet.
+
+  - concept_id: c.reported_taking_bp_medication
+    name: reported now taking blood pressure medicine
+    kind: reported
+    label_role: prescription
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported now taking prescribed medicine for high blood pressure.
+
+  - concept_id: c.reported_taking_cholesterol_medication
+    name: reported now taking cholesterol medicine
+    kind: reported
+    label_role: prescription
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported now following advice to take prescribed medicine for cholesterol.
+
+  - concept_id: c.reported_taking_insulin
+    name: reported now taking insulin
+    kind: reported
+    label_role: prescription
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported now taking insulin.
+
+  - concept_id: c.reported_taking_diabetes_pills
+    name: reported now taking diabetes pills
+    kind: reported
+    label_role: prescription
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported now taking oral medicine to lower blood sugar.
+
+  - concept_id: c.reported_any_prescription_30d
+    name: reported prescription medicine use in past 30 days
+    kind: reported
+    label_role: prescription
+    value_type: {status: [present, absent, unknown]}
+    description: Patient reported taking any prescription medicine in the past 30 days.
+
+  # ------------------------------------------------------------------ Part 2 write-back (never evidence, principle P6)
+  - concept_id: c.hypothesis
+    name: reasoner hypothesis
+    kind: hypothesis
+    value_type: {text: string, about: optional}
+    description: A hypothesis written back by the Part 2 reasoner. Inferred; never evidence; must cite evidence facts.
+
+  - concept_id: c.plan
+    name: reasoner plan
+    kind: plan
+    value_type: {text: string}
+    description: A plan written back by the Part 2 reasoner. Inferred; never evidence; must cite evidence facts.
+
+  - concept_id: c.question
+    name: question to patient
+    kind: question
+    value_type: {text: string}
+    description: A data-gathering question from Part 2 to the patient. Answers come back as patient_answer documents.
+
+  # ------------------------------------------------------------------ Part 2 change R2 (seeded for triage, cards, rules)
+  # eGFR and BMI are deliberately absent: they are derived values (principle P8, check F9). Part 2 derives them
+  # as rule variables from creatinine/age/sex and weight/height (ADR P2-003).
+  # LOINC codes verified 2026-11-29 against NLM Clinical Tables (same service as above).
+  - concept_id: c.ast
+    name: AST
+    aliases: [aspartate aminotransferase, SGOT, aspartate transaminase]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: U/L
+    description: Aspartate aminotransferase activity in serum or plasma.
+    ontology: {loinc: 1920-8}
+
+  - concept_id: c.ck
+    name: creatine kinase
+    aliases: [CK, CPK, creatine phosphokinase]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: U/L
+    description: Creatine kinase activity in serum or plasma.
+    ontology: {loinc: 2157-6}
+
+  - concept_id: c.ferritin
+    name: ferritin
+    aliases: [serum ferritin]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: ug/L
+    description: Ferritin mass concentration in serum or plasma (ug/L, numerically equal to ng/mL).
+    ontology: {loinc: 2276-4}
+
+  - concept_id: c.uacr
+    name: urine albumin-creatinine ratio
+    aliases: [UACR, albumin/creatinine ratio, ACR]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: mg/g
+    description: Albumin to creatinine ratio in a spot urine sample.
+    ontology: {loinc: 9318-7}
+
+  - concept_id: c.sbp
+    name: systolic blood pressure
+    aliases: [SBP, systolic BP]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: "mm[Hg]"
+    description: Systolic blood pressure.
+    ontology: {loinc: 8480-6}
+
+  - concept_id: c.dbp
+    name: diastolic blood pressure
+    aliases: [DBP, diastolic BP]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: "mm[Hg]"
+    description: Diastolic blood pressure.
+    ontology: {loinc: 8462-4}
+
+  - concept_id: c.body_weight
+    name: body weight
+    aliases: [weight]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: kg
+    description: Measured body weight.
+    ontology: {loinc: 29463-7}
+
+  - concept_id: c.body_height
+    name: body height
+    aliases: [height, stature]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: cm
+    description: Measured body height.
+    ontology: {loinc: 8302-2}
+
+  - concept_id: c.goal
+    name: personal health goal
+    aliases: [health goal, training goal, fitness goal]
+    kind: state
+    value_type: {name: string, target_date: optional}
+    description: A goal the person has set (e.g. "complete a 160 km cycling event"), with when it was set.
+
+  - concept_id: c.exercise
+    name: exercise session
+    aliases: [workout, training session, physical activity]
+    kind: event
+    value_type: {type: string, duration_min: "number?", distance_km: "number?", intensity: optional, device: optional}
+    description: >-
+      One bout of exercise or training (type such as cycling or running; duration, distance, intensity), from a
+      note or a wearable export. valid_from is when it happened.
+
+  - concept_id: c.diet_pattern
+    name: diet pattern
+    aliases: [dietary pattern, eating pattern]
+    kind: state
+    value_type: {pattern: string}
+    description: The person's usual diet (e.g. vegetarian, Mediterranean), with the interval it applies to.
+
+  - concept_id: c.sleep
+    name: nightly sleep duration
+    aliases: [hours of sleep, sleep duration]
+    kind: measurement
+    value_type: {value: number, unit: string}
+    canonical_unit: h
+    description: Hours slept in one night (or a stated average), from a note or a wearable.
+    ontology: {loinc: 93832-4}
+
+  - concept_id: c.symptom
+    name: symptom
+    aliases: [complaint, presenting symptom]
+    kind: state
+    value_type: {name: string, hpo: optional}
+    description: >-
+      A symptom without a dedicated concept (name = the symptom, e.g. "fatigue"). Use a dedicated finding
+      concept instead when one exists.
+    ontology: {hpo: null}
+
+  - concept_id: c.clinician_assessment
+    name: clinician assessment
+    aliases: [clinician review decision]
+    kind: clinician_assessment
+    value_type: {decision: string, target: optional, text: optional}
+    description: >-
+      A licensed clinician's recorded decision about a plan item or hypothesis (accept, edit, reject, defer,
+      confirm, rule out, keep open). Human evidence; written only by the clinician-review mapper.

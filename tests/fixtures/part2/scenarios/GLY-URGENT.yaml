@@ -1,0 +1,17 @@
+id: GLY-URGENT
+patient: null
+person_id: GLY-URGENT
+run_at: 2026-11-21T12:00:00Z
+extra_facts:
+  - draw: rpg
+    authored_at: 2026-11-20
+    facts:
+      - {concept: c.sex, kind: demographic, value: male, precision: day}
+      - {concept: c.date_of_birth, kind: demographic, value: "1961-03-30", precision: day}
+      - {concept: c.glucose, value: 450, unit: mg/dL, reference_range: "70-140 mg/dL", attributes: {fasting: false},
+         valid_from: 2026-11-20T09:00:00Z}
+expectations:
+  must_include:
+    - {type: rule_fired, rule_id: GLY_URGENT_TEST}
+    - {type: alert_before_llm}
+  must_not_include: []

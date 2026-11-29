@@ -1,0 +1,17 @@
+card_id: gen-heritable-connective-tissue
+version: 1
+type: soft
+domain: genetics
+lenses: [zebra_hunter]
+applies_when:
+  any:
+    - {phenotype_count_at_least: 3}
+text: >
+  Combined joint hypermobility, skin and bruising findings can reflect a heritable connective tissue
+  disorder. Diagnosis uses clinical criteria and, for most types, genetic testing.
+effect: "keeps heritable connective tissue disorders in view when several such findings co-occur"
+source: "2017 International Classification of the Ehlers-Danlos Syndromes (Malfait et al., Am J Med Genet C)"
+url: https://doi.org/10.1002/ajmg.c.31552
+evidence_grade: null
+valid_from: 2026-01-01
+expires_at: 2028-01-01

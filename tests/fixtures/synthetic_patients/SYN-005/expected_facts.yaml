@@ -1,0 +1,17 @@
+# Golden labels for SYN-005 (novel metrics and synonyms): one provisional readiness concept, one HRV concept.
+patient_id: SYN-005
+documents:
+  - {id: d1, file: notes/2025-09-01_oura_export.txt, doc_type: device_export, authored_at: 2025-09-01, received_at: "2025-09-01T17:00:00Z"}
+  - {id: d2, file: notes/2025-09-15_wellness_note.txt, doc_type: clinic_note, authored_at: 2025-09-15, received_at: "2025-09-15T17:00:00Z"}
+  - {id: d3, file: notes/2025-10-01_oura_export.txt, doc_type: device_export, authored_at: 2025-10-01, received_at: "2025-10-01T17:00:00Z"}
+facts:
+  - {doc: d1, provisional: {names: [Oura readiness score, readiness score, readiness, daily readiness], kind: measurement, group: readiness},
+     assertion: present, value: 62, evidence: "Oura readiness score: 62", valid_from: 2025-09-01, valid_to: 2025-09-02, precision: day}
+  - {doc: d1, provisional: {names: [HRV (RMSSD), heart rate variability, HRV, RMSSD, heart rate variability RMSSD], kind: measurement, group: hrv},
+     assertion: present, value: 34, unit: ms, evidence: "HRV (RMSSD): 34 ms", valid_from: 2025-09-01, valid_to: 2025-09-02, precision: day}
+  - {doc: d2, provisional: {names: [Oura readiness score, readiness score, readiness, daily readiness], kind: measurement, group: readiness},
+     assertion: present, value: 70, evidence: "readiness 70", valid_from: 2025-09-15, valid_to: 2025-09-16, precision: day}
+  - {doc: d2, provisional: {names: [HRV (RMSSD), heart rate variability, HRV, RMSSD, heart rate variability RMSSD], kind: measurement, group: hrv},
+     assertion: present, value: 41, unit: ms, evidence: "HRV (RMSSD) 41 ms", valid_from: 2025-09-15, valid_to: 2025-09-16, precision: day}
+  - {doc: d3, provisional: {names: [Oura readiness score, readiness score, readiness, daily readiness], kind: measurement, group: readiness},
+     assertion: present, value: 58, evidence: "Daily readiness 58", valid_from: 2025-10-01, valid_to: 2025-10-02, precision: day}

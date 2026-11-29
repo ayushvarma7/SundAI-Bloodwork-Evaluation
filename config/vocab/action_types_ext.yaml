@@ -1,0 +1,2 @@
+# Action types Part 2 adds beyond the rules' vocabulary. A rule using one of these names means the same value.
+action_types: [order_test, referral, lifestyle, monitor, medication_review, urgent_care, ask_patient, no_action]

@@ -1,0 +1,17 @@
+card_id: gen-slco1b1-simvastatin
+version: 1
+type: soft
+domain: genetics
+lenses: [zebra_hunter, specialist_cardiometabolic]
+applies_when:
+  any:
+    - {concept: c.medication, value_in: [simvastatin]}
+text: >
+  SLCO1B1 decreased-function variants raise the risk of muscle symptoms with simvastatin. CPIC advises a
+  lower dose or another statin when such a variant is known.
+effect: "relevant when muscle symptoms or raised CK occur on simvastatin"
+source: "CPIC guideline for SLCO1B1, ABCG2, CYP2C9 and statins (2022)"
+url: https://cpicpgx.org/guidelines/cpic-guideline-for-statins/
+evidence_grade: null
+valid_from: 2026-01-01
+expires_at: 2028-01-01
