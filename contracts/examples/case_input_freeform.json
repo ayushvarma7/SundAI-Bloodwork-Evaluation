@@ -1,0 +1,17 @@
+{
+  "cases": [
+    {
+      "SEQN": 93711,
+      "RIDAGEYR": 61,
+      "RIAGENDR": 2,
+      "BMXBMI": 34.2,
+      "hba1c_pct": 8.4,
+      "glucose_fasting_mg_dl": 171,
+      "urine_alb_creat_mg_g": 45,
+      "ldl_friedewald_mg_dl": 110,
+      "told_diabetes": 1,
+      "rx_drugs": "METFORMIN",
+      "cohort_note": "anything else the data team adds is kept in extra"
+    }
+  ]
+}

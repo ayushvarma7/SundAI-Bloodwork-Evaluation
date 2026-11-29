@@ -1,0 +1,24 @@
+[
+  {
+    "chunk": {
+      "chunk_id": "PMC5560685:p2:c1",
+      "doc_id": "PMC5560685",
+      "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+      "page_start": 2,
+      "page_end": 2,
+      "text": "The American Diabetes Association recommends HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes. In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing. Discordance between HbA1c and FPG was observed in a substantial proportion of participants."
+    },
+    "score": 12.41
+  },
+  {
+    "chunk": {
+      "chunk_id": "PMC9870667:p4:c2",
+      "doc_id": "PMC9870667",
+      "doc_title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the American Diabetes Association (ADA) and Kidney Disease: Improving Global Outcomes (KDIGO)",
+      "page_start": 4,
+      "page_end": 4,
+      "text": "Screening for CKD in people with diabetes should be performed at least annually by measuring urine albumin-to-creatinine ratio (UACR) and estimated glomerular filtration rate (eGFR). Albuminuria should be confirmed in two of three samples collected over 3 to 6 months."
+    },
+    "score": 7.02
+  }
+]

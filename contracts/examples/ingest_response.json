@@ -1,0 +1,62 @@
+{
+  "cases": [
+    {
+      "case_id": "nhanes-93711",
+      "label": "61F, A1c 8.4",
+      "source": "nhanes:93711",
+      "panel_date": null,
+      "patient": {
+        "age": 61,
+        "sex": "F",
+        "race_ethnicity": null,
+        "bmi": 34.2,
+        "waist_cm": null,
+        "sbp": null,
+        "dbp": null,
+        "smoker": "unknown",
+        "has_diabetes": true,
+        "pregnant": null,
+        "medications": [
+          "METFORMIN"
+        ]
+      },
+      "labs": [
+        {
+          "name": "hba1c",
+          "value": 8.4,
+          "unit": "%",
+          "raw_name": "hba1c_pct"
+        },
+        {
+          "name": "fasting_glucose",
+          "value": 171,
+          "unit": "mg/dL",
+          "raw_name": "glucose_fasting_mg_dl"
+        },
+        {
+          "name": "uacr",
+          "value": 45,
+          "unit": "mg/g",
+          "raw_name": "urine_alb_creat_mg_g"
+        },
+        {
+          "name": "ldl_c",
+          "value": 110,
+          "unit": "mg/dL",
+          "raw_name": "ldl_friedewald_mg_dl"
+        }
+      ],
+      "notes": null,
+      "expected_actions": null,
+      "extra": {
+        "SEQN": 93711,
+        "cohort_note": "anything else the data team adds is kept in extra"
+      },
+      "created_at": "2026-11-29T15:00:00Z"
+    }
+  ],
+  "warnings": [
+    "Case 0: no panel_date; due dates use today's date",
+    "Case 0: 'cohort_note' not recognised, stored in extra"
+  ]
+}

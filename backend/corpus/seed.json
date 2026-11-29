@@ -1,0 +1,26 @@
+{
+  "_comment": "Corpus definition for app/corpus/fetch.py. pinned_pmcids are always downloaded. Each topic query runs against Europe PMC with ' AND OPEN_ACCESS:y AND HAS_PDF:y' appended, sorted by citations; the first max_per_topic results that pass the filters are downloaded. Verified 2026-11-29: every topic returns papers whose PDFs exist in the PMC open-data bucket.",
+  "max_total_documents": 30,
+  "max_per_topic": 3,
+  "min_pages": 3,
+  "max_pages": 60,
+  "exclude_title_terms": ["type 1", "gestational", "children", "adolescent", "pediatric", "mice", "rats", "murine", "zebrafish"],
+  "pinned_pmcids": [
+    "PMC9870667",
+    "PMC4623946",
+    "PMC5560685"
+  ],
+  "topics": {
+    "diagnosis_thresholds": "(TITLE:\"HbA1c\" OR TITLE:\"glycated hemoglobin\") AND TITLE:\"diagnosis\" AND TITLE:\"diabetes\"",
+    "prediabetes_lifestyle": "TITLE:\"prediabetes\" AND (TITLE:\"lifestyle\" OR TITLE:\"prevention\")",
+    "diabetes_prevention_program": "TITLE:\"Diabetes Prevention Program\"",
+    "glycemic_targets": "(TITLE:\"glycemic control\" OR TITLE:\"glycaemic control\" OR TITLE:\"HbA1c target\") AND TITLE:\"type 2 diabetes\" AND PUB_TYPE:\"Review\"",
+    "older_adults_targets": "TITLE:\"older adults\" AND (TITLE:\"glycemic\" OR TITLE:\"HbA1c\") AND TITLE:\"diabetes\"",
+    "kidney_disease": "TITLE:\"diabetes\" AND (TITLE:\"albuminuria\" OR TITLE:\"chronic kidney disease\") AND (TITLE:\"consensus\" OR TITLE:\"guideline\")",
+    "statins": "TITLE:\"statin\" AND TITLE:\"diabetes\" AND (TITLE:\"meta-analysis\" OR TITLE:\"cardiovascular\")",
+    "blood_pressure": "TITLE:\"blood pressure\" AND TITLE:\"type 2 diabetes\" AND (TITLE:\"target\" OR TITLE:\"intensive\")",
+    "screening": "TITLE:\"screening\" AND (TITLE:\"type 2 diabetes\" OR TITLE:\"prediabetes\") AND PUB_TYPE:\"Review\"",
+    "asian_bmi_screening": "TITLE:\"Asian\" AND TITLE:\"BMI\" AND TITLE:\"diabetes\"",
+    "hypertriglyceridemia": "TITLE:\"hypertriglyceridemia\" AND TITLE:\"pancreatitis\""
+  }
+}

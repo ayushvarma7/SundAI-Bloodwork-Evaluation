@@ -1,0 +1,9 @@
+{
+  "status": "ok",
+  "api_key_configured": true,
+  "mock_llm": false,
+  "model": "claude-opus-5-5",
+  "corpus_documents": 24,
+  "corpus_chunks": 1180,
+  "index_ready": true
+}

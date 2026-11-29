@@ -1,0 +1,72 @@
+{
+  "case_id": "demo-a",
+  "label": "Patient A (52M, undiagnosed)",
+  "source": "upload",
+  "panel_date": "2026-11-29",
+  "patient": {
+    "age": 52,
+    "sex": "M",
+    "race_ethnicity": null,
+    "bmi": 31.4,
+    "waist_cm": 108,
+    "sbp": 132,
+    "dbp": 83,
+    "smoker": "former",
+    "has_diabetes": false,
+    "pregnant": null,
+    "medications": []
+  },
+  "labs": [
+    {
+      "name": "hba1c",
+      "value": 7.1,
+      "unit": "%",
+      "raw_name": "hba1c"
+    },
+    {
+      "name": "fasting_glucose",
+      "value": 142,
+      "unit": "mg/dL",
+      "raw_name": "fasting_glucose"
+    },
+    {
+      "name": "triglycerides",
+      "value": 260,
+      "unit": "mg/dL",
+      "raw_name": "triglycerides"
+    },
+    {
+      "name": "hdl_c",
+      "value": 36,
+      "unit": "mg/dL",
+      "raw_name": "hdl_c"
+    },
+    {
+      "name": "ldl_c",
+      "value": 128,
+      "unit": "mg/dL",
+      "raw_name": "ldl_c"
+    },
+    {
+      "name": "uacr",
+      "value": 18,
+      "unit": "mg/g",
+      "raw_name": "uacr"
+    }
+  ],
+  "notes": null,
+  "expected_actions": [
+    {
+      "action_type": "REPEAT_TEST",
+      "target": "hba1c",
+      "timeframe_days": 14
+    },
+    {
+      "action_type": "LIFESTYLE",
+      "target": "diet",
+      "timeframe_days": null
+    }
+  ],
+  "extra": {},
+  "created_at": "2026-11-29T15:00:00Z"
+}

@@ -1,0 +1,161 @@
+{
+  "analysis_id": "an_7f3c21",
+  "case_id": "demo-a",
+  "created_at": "2026-11-29T15:00:00Z",
+  "model": "claude-opus-5-5",
+  "plan": {
+    "summary": "HbA1c (7.1%) and fasting glucose (142 mg/dL) are both above the diabetes-range thresholds described in the evidence. Because both tests are elevated in the same sample, discuss a diabetes evaluation promptly. Lipids show high triglycerides and low HDL.",
+    "findings": [
+      {
+        "biomarker": "hba1c",
+        "value": 7.1,
+        "unit": "%",
+        "status": "abnormal",
+        "interpretation": "Above the 6.5% threshold cited for diabetes.",
+        "citations": [
+          {
+            "chunk_id": "PMC5560685:p2:c1",
+            "quote": "HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes",
+            "valid": true,
+            "doc_id": "PMC5560685",
+            "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+            "page": 2
+          }
+        ]
+      },
+      {
+        "biomarker": "fasting_glucose",
+        "value": 142,
+        "unit": "mg/dL",
+        "status": "abnormal",
+        "interpretation": "Above 126 mg/dL.",
+        "citations": [
+          {
+            "chunk_id": "PMC5560685:p2:c1",
+            "quote": "fasting plasma glucose ≥126 mg/dL",
+            "valid": true,
+            "doc_id": "PMC5560685",
+            "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+            "page": 2
+          }
+        ]
+      },
+      {
+        "biomarker": "uacr",
+        "value": 18,
+        "unit": "mg/g",
+        "status": "normal",
+        "interpretation": "Below 30 mg/g.",
+        "citations": []
+      }
+    ],
+    "actions": [
+      {
+        "rank": 1,
+        "action_type": "REFERRAL",
+        "target": "primary_care_visit",
+        "target_detail": null,
+        "description": "Schedule a visit to discuss the elevated HbA1c and fasting glucose and confirm next steps.",
+        "priority": "high",
+        "timeframe_days": 14,
+        "due_date": "2026-12-13",
+        "rationale": "Two different tests are above threshold; confirmation guidance applies.",
+        "citations": [
+          {
+            "chunk_id": "PMC5560685:p2:c1",
+            "quote": "In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing",
+            "valid": true,
+            "doc_id": "PMC5560685",
+            "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+            "page": 2
+          }
+        ]
+      },
+      {
+        "rank": 2,
+        "action_type": "LIFESTYLE",
+        "target": "diabetes_prevention_program",
+        "target_detail": null,
+        "description": "Ask about a structured lifestyle program.",
+        "priority": "moderate",
+        "timeframe_days": 30,
+        "due_date": "2026-12-29",
+        "rationale": "Structured lifestyle change lowered diabetes incidence in trials.",
+        "citations": [
+          {
+            "chunk_id": "PMC4623946:p1:c0",
+            "quote": "lifestyle intervention reduced the incidence of diabetes by 27%",
+            "valid": true,
+            "doc_id": "PMC4623946",
+            "doc_title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+            "page": 1
+          }
+        ]
+      },
+      {
+        "rank": 3,
+        "action_type": "MONITOR",
+        "target": "uacr",
+        "target_detail": null,
+        "description": "Repeat UACR and eGFR yearly.",
+        "priority": "routine",
+        "timeframe_days": 365,
+        "due_date": "2027-11-29",
+        "rationale": "Annual kidney screening is recommended in diabetes.",
+        "citations": [
+          {
+            "chunk_id": "PMC9870667:p4:c2",
+            "quote": "measuring urine albumin-to-creatinine ratio (UACR) and estimated glomerular filtration rate (eGFR)",
+            "valid": true,
+            "doc_id": "PMC9870667",
+            "doc_title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the American Diabetes Association (ADA) and Kidney Disease: Improving Global Outcomes (KDIGO)",
+            "page": 4
+          }
+        ]
+      }
+    ],
+    "patient_message": "Two of your blood sugar tests came back higher than the levels used to check for diabetes. This is not a diagnosis. Please book a visit with your doctor in the next two weeks to talk about what these results mean and whether to repeat them.",
+    "uncertainty_notes": "Single blood draw; no symptoms recorded. Evidence pack did not include lipid-management guidance."
+  },
+  "evidence": [
+    {
+      "chunk_id": "PMC5560685:p2:c1",
+      "doc_id": "PMC5560685",
+      "doc_title": "Discordance in the diagnosis of diabetes: Comparison between HbA1c and fasting plasma glucose",
+      "page_start": 2,
+      "page_end": 2,
+      "text": "The American Diabetes Association recommends HbA1c ≥6.5% or fasting plasma glucose ≥126 mg/dL for the diagnosis of diabetes. In the absence of unequivocal hyperglycemia, the result should be confirmed by repeat testing. Discordance between HbA1c and FPG was observed in a substantial proportion of participants."
+    },
+    {
+      "chunk_id": "PMC4623946:p1:c0",
+      "doc_id": "PMC4623946",
+      "doc_title": "Long-term effects of lifestyle intervention or metformin on diabetes development and microvascular complications over 15-year follow-up: the Diabetes Prevention Program Outcomes Study",
+      "page_start": 1,
+      "page_end": 1,
+      "text": "Over 15 years of follow-up, lifestyle intervention reduced the incidence of diabetes by 27% and metformin by 18% compared with placebo among adults with impaired glucose tolerance and elevated fasting glucose."
+    },
+    {
+      "chunk_id": "PMC9870667:p4:c2",
+      "doc_id": "PMC9870667",
+      "doc_title": "Diabetes Management in Chronic Kidney Disease: A Consensus Report by the American Diabetes Association (ADA) and Kidney Disease: Improving Global Outcomes (KDIGO)",
+      "page_start": 4,
+      "page_end": 4,
+      "text": "Screening for CKD in people with diabetes should be performed at least annually by measuring urine albumin-to-creatinine ratio (UACR) and estimated glomerular filtration rate (eGFR). Albuminuria should be confirmed in two of three samples collected over 3 to 6 months."
+    }
+  ],
+  "validation": {
+    "citation_coverage": 1.0,
+    "citation_validity": 1.0,
+    "invalid_citations": [],
+    "diagnostic_language_hits": []
+  },
+  "usage": {
+    "calls": 1,
+    "input_tokens": 2140,
+    "output_tokens": 1630,
+    "cache_read_input_tokens": 9800,
+    "cache_creation_input_tokens": 0,
+    "est_cost_usd": 0.043
+  },
+  "disclaimer": "Decision support only, not medical advice or a diagnosis. Discuss every item with a licensed clinician."
+}

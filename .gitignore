@@ -19,3 +19,6 @@ dist/
 .env
 .DS_Store
 .idea/
+
+# platform runtime data
+backend/storage/
