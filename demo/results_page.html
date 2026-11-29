@@ -1,0 +1,328 @@
+<title>Bloodwork to Action</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one 960px reading column, like a lab report: thesis, pipeline, findings, patients, grader, sources. */
+:root {
+  --bg: #f6f8f9; --paper: #ffffff; --ink: #14212b; --ink-2: #4f5f6b; --rule: #d8e0e5;
+  --teal: #0f6e56; --teal-soft: #e1f5ee; --violet: #534ab7; --violet-soft: #eeedfe;
+  --ok: #067647; --bad: #b42318; --warn: #b54708; --muted-bar: #b9c5cc;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1519; --paper: #162027; --ink: #e6edf1; --ink-2: #9db0bc; --rule: #2a3843;
+  --teal: #3cc39b; --teal-soft: #12302a; --violet: #a49cf2; --violet-soft: #25233f;
+  --ok: #47c98a; --bad: #f2786c; --warn: #f0a35c; --muted-bar: #4a5c68; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1519; --paper: #162027; --ink: #e6edf1; --ink-2: #9db0bc; --rule: #2a3843;
+  --teal: #3cc39b; --teal-soft: #12302a; --violet: #a49cf2; --violet-soft: #25233f;
+  --ok: #47c98a; --bad: #f2786c; --warn: #f0a35c; --muted-bar: #4a5c68; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 960px; margin: 0 auto; padding-block: 40px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 48px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.9rem, 4.6vw, 2.9rem); line-height: 1.08; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 600 0.72rem/1 var(--body); text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-2); }
+.mono { font-family: var(--mono); font-size: 0.86em; }
+.sec { display: grid; gap: 18px; }
+.sec-head { display: grid; gap: 6px; }
+.note { color: var(--ink-2); font-size: 0.86rem; }
+.banner { border: 1px solid var(--rule); border-left: 4px solid var(--warn); background: var(--paper);
+  padding: 12px 16px; border-radius: 6px; font-size: 0.9rem; }
+
+/* hero */
+.hero { display: grid; gap: 22px; }
+.thesis { display: grid; grid-template-columns: auto 1fr; gap: 20px 28px; align-items: center; }
+.big { font: 700 clamp(4rem, 13vw, 7rem)/0.9 var(--display); color: var(--teal); font-variant-numeric: tabular-nums; }
+.ci-strip { display: grid; gap: 6px; max-width: 520px; }
+.ci-strip svg { width: 100%; height: auto; overflow: visible; }
+@media (max-width: 620px) { .thesis { grid-template-columns: 1fr; } }
+
+/* pipeline */
+.diagram { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; overflow-x: auto; padding: 18px 12px; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+.box-t { fill: var(--teal-soft); stroke: var(--teal); stroke-width: 1.5; }
+.box-v { fill: var(--violet-soft); stroke: var(--violet); stroke-width: 1.5; }
+.box-n { fill: var(--paper); stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.lbl { fill: var(--ink); font: 600 13px var(--display); }
+.sub { fill: var(--ink-2); font: 11px var(--body); }
+.lane { fill: var(--ink-2); font: 600 10.5px var(--body); letter-spacing: 0.08em; text-transform: uppercase; }
+.arrow { stroke: var(--ink-2); stroke-width: 1.4; fill: none; marker-end: url(#ah); }
+.ahead { fill: var(--ink-2); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 0.82rem; color: var(--ink-2); }
+.key { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; }
+
+/* findings */
+.findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 18px; display: grid; gap: 12px; align-content: start; min-width: 0; }
+.card.wide { grid-column: 1 / -1; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.bar-lbl { fill: var(--ink); font: 12px var(--body); }
+.bar-val { fill: var(--ink); font: 600 12px var(--mono); }
+.axis { fill: var(--ink-2); font: 10.5px var(--mono); }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.bar-hi { fill: var(--teal); }
+.bar-lo { fill: var(--muted-bar); }
+.err { stroke: var(--ink-2); stroke-width: 1.2; }
+@media (max-width: 700px) { .findings { grid-template-columns: 1fr; } }
+
+/* patients */
+.patients { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 860px) { .patients { grid-template-columns: 1fr; } }
+.pt { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; display: grid; grid-template-rows: auto auto 1fr; min-width: 0; }
+.pt-head { padding: 14px 16px 10px; border-bottom: 1px solid var(--rule); display: grid; gap: 4px; }
+.labs { padding: 10px 16px; display: grid; grid-template-columns: 1fr auto auto; gap: 3px 12px; font-size: 0.84rem; border-bottom: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+.labs .v { font-family: var(--mono); text-align: right; }
+.flag { font: 600 0.72rem var(--mono); color: var(--bad); width: 1.2em; }
+.acts { padding: 12px 16px 16px; display: grid; gap: 10px; align-content: start; }
+.act { display: grid; gap: 2px; font-size: 0.86rem; }
+.pill { justify-self: start; font: 600 0.68rem/1 var(--body); letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 7px; border-radius: 999px; color: var(--paper); }
+.p-high { background: var(--bad); } .p-moderate { background: var(--warn); } .p-routine { background: var(--ink-2); }
+.cite { color: var(--ink-2); font-size: 0.78rem; }
+.vs { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.78rem; }
+.vs span { border: 1px solid var(--rule); border-radius: 999px; padding: 2px 8px; }
+.yes { color: var(--ok); } .no { color: var(--bad); }
+
+/* grader */
+.tbl-wrap { overflow-x: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; font-size: 0.86rem; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 0.72rem var(--body); text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-2); }
+tr:last-child td { border-bottom: 0; }
+.mark { font-weight: 600; white-space: nowrap; }
+.m-ok { color: var(--ok); } .m-bad { color: var(--bad); } .m-warn { color: var(--warn); } .m-x { color: var(--ink-2); }
+.score { font: 700 1.1rem var(--display); }
+
+.sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 28px; font-size: 0.88rem; }
+.sources ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+a { color: var(--teal); }
+a:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+</style>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">SF × MIT Hack Day · Track 2: Blood tests · type 2 diabetes &amp; prediabetes</div>
+    <h1>Bloodwork to Action: one panel in, a ranked, dated, cited plan out</h1>
+    <div class="thesis">
+      <div class="big">78%</div>
+      <div class="ci-strip">
+        <p><strong>of US adults with a prediabetes-range HbA1c (5.7–6.4%) were never told</strong> they had prediabetes or diabetes.</p>
+        <svg viewBox="0 0 520 44" role="img" aria-label="Estimate 78.5 percent, 95 percent CI 75.2 to 81.8 percent, on a 0 to 100 percent scale">
+          <line x1="0" y1="18" x2="520" y2="18" class="grid"/>
+          <rect x="391" y="11" width="34.6" height="14" rx="3" fill="var(--teal-soft)" stroke="var(--teal)"/>
+          <line x1="408.3" y1="6" x2="408.3" y2="30" stroke="var(--teal)" stroke-width="3"/>
+          <text x="0" y="42" class="axis">0%</text><text x="260" y="42" class="axis" text-anchor="middle">50%</text><text x="520" y="42" class="axis" text-anchor="end">100%</text>
+        </svg>
+        <p class="note">NHANES 2017–Mar 2020, survey-weighted (WTMECPRP), 95% CI 75.2–81.8%, n = 2,179. Single blood draw, so "lab-defined", not a diagnosis.</p>
+      </div>
+    </div>
+    <div class="banner"><strong>Decision support, not a diagnosis.</strong> The tool flags results that cross published guideline thresholds and suggests follow-up to discuss with a clinician.</div>
+  </header>
+
+  <section class="sec" aria-labelledby="h-pipe">
+    <div class="sec-head">
+      <div class="eyebrow">How it works</div>
+      <h2 id="h-pipe">The LLM reads; the rules decide</h2>
+      <p>Every action comes from a row in a clinician-editable rule table with a guideline section attached. Claude only turns a clinician's free text into structured items; scoring is plain Python, so the same panel always gets the same plan.</p>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 960 300" role="img" aria-label="Pipeline: panel, normalizer, rule engine, planner, cited plan; clinician plan, LLM extraction, deterministic comparison, grade">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahead"/></marker></defs>
+        <text x="16" y="22" class="lane">Results to action</text>
+        <rect x="16" y="36" width="150" height="74" rx="8" class="box-n"/>
+        <text x="91" y="66" class="lbl" text-anchor="middle">Blood panel</text>
+        <text x="91" y="84" class="sub" text-anchor="middle">labs · vitals · history</text>
+        <rect x="204" y="36" width="160" height="74" rx="8" class="box-t"/>
+        <text x="284" y="66" class="lbl" text-anchor="middle">Normalizer</text>
+        <text x="284" y="84" class="sub" text-anchor="middle">units · BP mean · eGFR 2021</text>
+        <rect x="402" y="36" width="170" height="74" rx="8" class="box-t"/>
+        <text x="487" y="62" class="lbl" text-anchor="middle">Rule engine</text>
+        <text x="487" y="80" class="sub" text-anchor="middle">21 rules · rule_table.csv</text>
+        <text x="487" y="95" class="sub" text-anchor="middle">ADA · USPSTF · KDIGO</text>
+        <rect x="610" y="36" width="150" height="74" rx="8" class="box-t"/>
+        <text x="685" y="66" class="lbl" text-anchor="middle">Planner</text>
+        <text x="685" y="84" class="sub" text-anchor="middle">rank · date · merge</text>
+        <rect x="798" y="36" width="146" height="74" rx="8" class="box-t"/>
+        <text x="871" y="62" class="lbl" text-anchor="middle">Cited plan</text>
+        <text x="871" y="80" class="sub" text-anchor="middle">rule_id + § on</text>
+        <text x="871" y="95" class="sub" text-anchor="middle">every action</text>
+        <path d="M166,73 H202" class="arrow"/><path d="M364,73 H400" class="arrow"/><path d="M572,73 H608" class="arrow"/><path d="M760,73 H796" class="arrow"/>
+
+        <text x="16" y="172" class="lane">Grader</text>
+        <rect x="16" y="186" width="150" height="74" rx="8" class="box-n"/>
+        <text x="91" y="216" class="lbl" text-anchor="middle">Clinician plan</text>
+        <text x="91" y="234" class="sub" text-anchor="middle">free text</text>
+        <rect x="204" y="186" width="200" height="74" rx="8" class="box-v"/>
+        <text x="304" y="212" class="lbl" text-anchor="middle">Claude extraction</text>
+        <text x="304" y="230" class="sub" text-anchor="middle">fixed vocabulary → JSON</text>
+        <text x="304" y="245" class="sub" text-anchor="middle">schema-validated, cached</text>
+        <rect x="442" y="186" width="200" height="74" rx="8" class="box-t"/>
+        <text x="542" y="212" class="lbl" text-anchor="middle">Compare</text>
+        <text x="542" y="230" class="sub" text-anchor="middle">interval ±25% or ±14 d</text>
+        <text x="542" y="245" class="sub" text-anchor="middle">top-priority check</text>
+        <rect x="680" y="186" width="264" height="74" rx="8" class="box-t"/>
+        <text x="812" y="212" class="lbl" text-anchor="middle">Grade</text>
+        <text x="812" y="230" class="sub" text-anchor="middle">matched · missed · extra ·</text>
+        <text x="812" y="245" class="sub" text-anchor="middle">wrong interval, each with a citation</text>
+        <path d="M166,223 H202" class="arrow"/><path d="M404,223 H440" class="arrow"/><path d="M642,223 H678" class="arrow"/>
+        <path d="M871,110 V150 H542 V184" class="arrow"/>
+        <text x="706" y="144" class="sub" text-anchor="middle">reference plan</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span class="key"><span class="sw" style="background:var(--teal-soft);border-color:var(--teal)"></span>Deterministic: same input, same output</span>
+      <span class="key"><span class="sw" style="background:var(--violet-soft);border-color:var(--violet)"></span>LLM: extracts only, never invents actions</span>
+      <span class="key"><span class="sw" style="background:var(--paper);border-color:var(--ink-2);border-style:dashed"></span>Input</span>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-find">
+    <div class="sec-head">
+      <div class="eyebrow">What NHANES shows · survey-weighted, 95% CI</div>
+      <h2 id="h-find">Follow-up advice varies, and guidelines disagree</h2>
+    </div>
+    <div class="findings">
+      <article class="card">
+        <h3>A1c goals people were given</h3>
+        <p class="note">Adults with diagnosed diabetes, DIQ291, n = 1,201. <strong>22%</strong> had no goal or didn't know it; 36% report a goal under 6%, stricter than ADA's general goal of under 7%.</p>
+        <div class="chart">
+          <svg viewBox="0 0 440 236" role="img" aria-label="A1c goal distribution">
+            <!-- x scale: 0 to 45% maps to 150..420 (6 px per %) -->
+            <line x1="150" y1="4" x2="150" y2="214" class="grid"/><line x1="240" y1="4" x2="240" y2="214" class="grid"/><line x1="330" y1="4" x2="330" y2="214" class="grid"/><line x1="420" y1="4" x2="420" y2="214" class="grid"/>
+            <text x="150" y="230" class="axis" text-anchor="middle">0%</text><text x="240" y="230" class="axis" text-anchor="middle">15%</text><text x="330" y="230" class="axis" text-anchor="middle">30%</text><text x="420" y="230" class="axis" text-anchor="middle">45%</text>
+            <g>
+              <text x="142" y="22" class="bar-lbl" text-anchor="end">Less than 6%</text><rect x="150" y="10" width="213.6" height="18" rx="3" class="bar-lo"/><line x1="338.2" y1="19" x2="389" y2="19" class="err"/><text x="395" y="23" class="bar-val">36%</text>
+              <text x="142" y="52" class="bar-lbl" text-anchor="end">Less than 7%</text><rect x="150" y="40" width="220.7" height="18" rx="3" class="bar-lo"/><line x1="340.7" y1="49" x2="400.8" y2="49" class="err"/><text x="406" y="53" class="bar-val">37%</text>
+              <text x="142" y="82" class="bar-lbl" text-anchor="end">Less than 8%</text><rect x="150" y="70" width="23.9" height="18" rx="3" class="bar-lo"/><line x1="164" y1="79" x2="183.7" y2="79" class="err"/><text x="190" y="83" class="bar-val">4%</text>
+              <text x="142" y="112" class="bar-lbl" text-anchor="end">Less than 9%</text><rect x="150" y="100" width="2.6" height="18" rx="1" class="bar-lo"/><text x="162" y="113" class="bar-val">&lt;1%</text>
+              <text x="142" y="142" class="bar-lbl" text-anchor="end">Less than 10%</text><rect x="150" y="130" width="6.1" height="18" rx="2" class="bar-lo"/><text x="168" y="143" class="bar-val">1%</text>
+              <text x="142" y="172" class="bar-lbl" text-anchor="end">No goal specified</text><rect x="150" y="160" width="82.9" height="18" rx="3" class="bar-hi"/><line x1="212.9" y1="169" x2="253" y2="169" class="err"/><text x="259" y="173" class="bar-val">14%</text>
+              <text x="142" y="202" class="bar-lbl" text-anchor="end">Don't know</text><rect x="150" y="190" width="49.5" height="18" rx="3" class="bar-hi"/><line x1="184.4" y1="199" x2="214.7" y2="199" class="err"/><text x="221" y="203" class="bar-val">8%</text>
+            </g>
+          </svg>
+        </div>
+      </article>
+
+      <article class="card">
+        <h3>Under 35: who would have been screened?</h3>
+        <p class="note">Share of adults under 35 with lab-defined dysglycemia (A1c ≥ 5.7% or FPG ≥ 100) that each approach would flag for testing. Test set, n = 642.</p>
+        <div class="chart">
+          <svg viewBox="0 0 440 150" role="img" aria-label="Sensitivity under 35: ADA 60 percent, decision tree 6 percent, USPSTF 0 percent">
+            <!-- x scale: 0 to 100% maps to 130..420 (2.9 px per %) -->
+            <line x1="130" y1="4" x2="130" y2="124" class="grid"/><line x1="275" y1="4" x2="275" y2="124" class="grid"/><line x1="420" y1="4" x2="420" y2="124" class="grid"/>
+            <text x="130" y="142" class="axis" text-anchor="middle">0%</text><text x="275" y="142" class="axis" text-anchor="middle">50%</text><text x="420" y="142" class="axis" text-anchor="middle">100%</text>
+            <text x="122" y="30" class="bar-lbl" text-anchor="end">ADA</text><rect x="130" y="14" width="174" height="24" rx="3" class="bar-hi"/><text x="312" y="31" class="bar-val">60%</text>
+            <text x="122" y="70" class="bar-lbl" text-anchor="end">Decision tree</text><rect x="130" y="54" width="16" height="24" rx="3" class="bar-lo"/><text x="154" y="71" class="bar-val">6%</text>
+            <text x="122" y="110" class="bar-lbl" text-anchor="end">USPSTF 2021</text><text x="138" y="111" class="bar-val">0%: starts at age 35</text>
+          </svg>
+        </div>
+        <p class="note">All adults: ADA flags 93% (screens 79% of people), USPSTF 52%, the tree 62%. The tree never sees HbA1c or glucose; it is weak under 35 because it was trained on all ages.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-pts">
+    <div class="sec-head">
+      <div class="eyebrow">Demo patients · actual engine output</div>
+      <h2 id="h-pts">Three panels, three plans</h2>
+    </div>
+    <div class="patients">
+      <article class="pt">
+        <div class="pt-head"><div class="eyebrow">Patient A · pathway A, screening</div><h3>Undiagnosed, two tests high</h3><span class="note">52 M · BMI 31.4</span></div>
+        <div class="labs">
+          <span>HbA1c</span><span class="v">7.1 %</span><span class="flag">H</span>
+          <span>Fasting glucose</span><span class="v">142 mg/dL</span><span class="flag">H</span>
+          <span>Triglycerides</span><span class="v">260 mg/dL</span><span class="flag">H</span>
+          <span>HDL</span><span class="v">36 mg/dL</span><span class="flag">L</span>
+        </div>
+        <div class="acts">
+          <div class="act"><span class="pill p-high">1 · high · 14 d</span>Two different tests from the same sample are above the ADA diabetes thresholds: schedule a visit to discuss evaluation<span class="cite"><span class="mono">DM_RANGE_BOTH</span> · ADA 2026 §2</span></div>
+          <div class="act"><span class="pill p-moderate">2 · moderate · 365 d</span>Three or more metabolic syndrome criteria met: lifestyle program<span class="cite"><span class="mono">METSYN</span> · Alberti 2009</span></div>
+        </div>
+      </article>
+      <article class="pt">
+        <div class="pt-head"><div class="eyebrow">Patient B · pathway A, screening</div><h3>The guidelines disagree</h3><span class="note">30 F · Asian American · BMI 24 · family history</span></div>
+        <div class="labs">
+          <span>HbA1c</span><span class="v">5.9 %</span><span class="flag">H</span>
+          <span>HDL</span><span class="v">58 mg/dL</span><span class="flag"></span>
+          <span>Total cholesterol</span><span class="v">182 mg/dL</span><span class="flag"></span>
+        </div>
+        <div class="acts">
+          <div class="act"><span class="pill p-moderate">1 · moderate · 365 d</span>HbA1c in the prediabetes range (5.7–6.4%): refer to a lifestyle program; retest yearly<span class="cite"><span class="mono">PRE_A1C</span> · ADA 2026 §2, §3</span></div>
+          <div class="vs"><span class="yes">ADA: would screen (BMI ≥ 23 + risk factor)</span><span class="no">USPSTF: would not (under 35)</span></div>
+          <p class="note">Her labs are in the prediabetes range, so the USPSTF criteria would have missed her.</p>
+        </div>
+      </article>
+      <article class="pt">
+        <div class="pt-head"><div class="eyebrow">Patient C · pathway B, monitoring</div><h3>Known diabetes</h3><span class="note">58 F · on statin · hypertension</span></div>
+        <div class="labs">
+          <span>HbA1c</span><span class="v">8.4 %</span><span class="flag">H</span>
+          <span>UACR</span><span class="v">45 mg/g</span><span class="flag">H</span>
+          <span>BP (mean)</span><span class="v">138/84</span><span class="flag">H</span>
+          <span>LDL</span><span class="v">64 mg/dL</span><span class="flag"></span>
+        </div>
+        <div class="acts">
+          <div class="act"><span class="pill p-high">1 · high · 90 d</span>UACR ≥ 30 mg/g: repeat to confirm (2 of 3 over 3–6 months); discuss kidney protection<span class="cite"><span class="mono">DM_UACR</span> · ADA 2026 §11 · KDIGO 2022</span></div>
+          <div class="act"><span class="pill p-high">2 · high · 90 d</span>HbA1c above the general goal: discuss treatment options; retest in 3 months<span class="cite"><span class="mono">DM_A1C_ABOVE_GOAL</span> · ADA 2026 §6, §13</span></div>
+          <div class="act"><span class="pill p-moderate">3 · moderate · 30 d</span>Mean BP ≥ 130/80: discuss BP management<span class="cite"><span class="mono">DM_BP</span> · ADA 2026 §10</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-grade">
+    <div class="sec-head">
+      <div class="eyebrow">Grader · Patient C</div>
+      <h2 id="h-grade">Two clinicians, two different gaps</h2>
+      <p>Both plans score 67%, for different reasons. The grader names the gap and cites the guideline for each item.</p>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Guideline item</th><th>Clinician 1: "recheck A1c in 3 months, BP in 4 weeks"</th><th>Clinician 2: "repeat urine ACR in 3 months, A1c in 12 months"</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mono">DM_UACR</span><br><span class="cite">repeat UACR, 90 d · ADA §11</span></td><td><span class="mark m-bad">✗ Missed</span><br><span class="cite">no kidney confirmation</span></td><td><span class="mark m-ok">✓ Matched</span><br><span class="cite">90 d</span></td></tr>
+          <tr><td><span class="mono">DM_A1C_ABOVE_GOAL</span><br><span class="cite">retest A1c, 90 d · ADA §6</span></td><td><span class="mark m-ok">✓ Matched</span><br><span class="cite">90 d</span></td><td><span class="mark m-warn">⏱ Wrong interval</span><br><span class="cite">365 d vs 90 ± 22 d</span></td></tr>
+          <tr><td><span class="mono">DM_BP</span><br><span class="cite">discuss BP, 30 d · ADA §10</span></td><td><span class="mark m-ok">✓ Matched</span><br><span class="cite">28 d</span></td><td><span class="mark m-ok">✓ Matched</span><br><span class="cite">30 d</span></td></tr>
+          <tr><td>Not in the guideline plan</td><td><span class="mark m-x">＋ Extra</span><br><span class="cite">"continue current statin"</span></td><td><span class="mark m-x">＋ Extra</span><br><span class="cite">"reinforce diet and exercise"</span></td></tr>
+          <tr><td><strong>Score</strong> · top-priority item first?</td><td><span class="score">67%</span> · yes</td><td><span class="score">67%</span> · yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Extras are flagged, not marked wrong. Interval tolerance is ±25% or ±14 days, whichever is larger. These are hand-labeled extractions; live extraction uses Claude with a fixed vocabulary and schema validation.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-src">
+    <div class="sec-head">
+      <div class="eyebrow">Evidence &amp; limits</div>
+      <h2 id="h-src">Where every claim comes from</h2>
+    </div>
+    <div class="sources">
+      <div><h3>Guidelines</h3><ul>
+        <li>ADA Standards of Care in Diabetes 2026 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183" target="_blank" rel="noopener">§2</a>, §3, §6, §9–11, §13)</li>
+        <li>USPSTF 2021 screening (<a href="https://pubmed.ncbi.nlm.nih.gov/34427594/" target="_blank" rel="noopener">PMID 34427594</a>)</li>
+        <li>KDIGO 2022 diabetes in CKD; CKD-EPI 2021 (<a href="https://pubmed.ncbi.nlm.nih.gov/34554658/" target="_blank" rel="noopener">PMID 34554658</a>)</li>
+      </ul></div>
+      <div><h3>Papers</h3><ul>
+        <li>39 references, PMIDs checked against PubMed; 36 are human-subject studies</li>
+        <li>DPP (<a href="https://pubmed.ncbi.nlm.nih.gov/11832527/" target="_blank" rel="noopener">11832527</a>), UKPDS 33, ACCORD (<a href="https://pubmed.ncbi.nlm.nih.gov/18539917/" target="_blank" rel="noopener">18539917</a>), CKD-PC, CTT</li>
+        <li>Design: Hager 2024 Nat Med (<a href="https://pubmed.ncbi.nlm.nih.gov/38965432/" target="_blank" rel="noopener">38965432</a>), Kawamoto 2005 BMJ</li>
+      </ul></div>
+      <div><h3>Limits</h3><ul>
+        <li>One blood draw per person: results are lab-defined, not diagnoses</li>
+        <li>Self-reported diagnoses and goals</li>
+        <li>ADA risk factors not modeled: inactivity, PCOS, prior GDM</li>
+        <li>Small, team-labeled test sets</li>
+      </ul></div>
+    </div>
+  </section>
+
+</div>
