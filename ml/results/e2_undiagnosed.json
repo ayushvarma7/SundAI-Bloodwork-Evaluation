@@ -1,0 +1,46 @@
+{
+  "definition": "never told = DIQ160 != 1 and DIQ010 != 1 (borderline DIQ010=3 counts as not told diabetes)",
+  "prediabetes_a1c": {
+    "domain": "A1c 5.7-6.4%, no diabetes diagnosis",
+    "weight": "WTMECPRP",
+    "estimate": 0.7852,
+    "se": 0.0161,
+    "ci95": [
+      0.752,
+      0.8184
+    ],
+    "n_unweighted": 2179,
+    "n_events_unweighted": 1769,
+    "weighted_population": 50738642,
+    "df": 25
+  },
+  "prediabetes_fpg": {
+    "domain": "Fasting glucose 100-125 mg/dL, no diabetes diagnosis (fasting subsample)",
+    "weight": "WTSAFPRP",
+    "estimate": 0.8606,
+    "se": 0.0157,
+    "ci95": [
+      0.8282,
+      0.893
+    ],
+    "n_unweighted": 1670,
+    "n_events_unweighted": 1424,
+    "weighted_population": 113522526,
+    "df": 25
+  },
+  "diabetes_range_a1c": {
+    "domain": "A1c >= 6.5%, no diabetes diagnosis",
+    "weight": "WTMECPRP",
+    "note": "share of all adults with diabetes-range A1c who report no diabetes diagnosis",
+    "estimate": 0.2307,
+    "se": 0.0155,
+    "ci95": [
+      0.1987,
+      0.2627
+    ],
+    "n_unweighted": 1172,
+    "n_events_unweighted": 285,
+    "weighted_population": 23666969,
+    "df": 25
+  }
+}

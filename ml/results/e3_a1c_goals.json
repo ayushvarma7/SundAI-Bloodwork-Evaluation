@@ -1,0 +1,178 @@
+{
+  "domain": "diagnosed diabetes (DIQ010 == 1) answering DIQ291",
+  "weight": "WTMECPRP",
+  "n_diagnosed": 1420,
+  "n_answered": 1201,
+  "categories": {
+    "Less than 6%": {
+      "code": 1,
+      "estimate": 0.356,
+      "se": 0.0205,
+      "ci95": [
+        0.3137,
+        0.3983
+      ],
+      "n_unweighted": 1123,
+      "n_events_unweighted": 401,
+      "weighted_population": 24268725,
+      "df": 25
+    },
+    "Less than 7%": {
+      "code": 2,
+      "estimate": 0.3679,
+      "se": 0.0243,
+      "ci95": [
+        0.3178,
+        0.418
+      ],
+      "n_unweighted": 1123,
+      "n_events_unweighted": 361,
+      "weighted_population": 24268725,
+      "df": 25
+    },
+    "Less than 8%": {
+      "code": 3,
+      "estimate": 0.0398,
+      "se": 0.008,
+      "ci95": [
+        0.0234,
+        0.0562
+      ],
+      "n_unweighted": 1123,
+      "n_events_unweighted": 59,
+      "weighted_population": 24268725,
+      "df": 25
+    },
+    "Less than 9%": {
+      "code": 4,
+      "estimate": 0.0044,
+      "se": 0.0021,
+      "ci95": [
+        0.0001,
+        0.0087
+      ],
+      "n_unweighted": 1123,
+      "n_events_unweighted": 7,
+      "weighted_population": 24268725,
+      "df": 25
+    },
+    "Less than 10%": {
+      "code": 5,
+      "estimate": 0.0102,
+      "se": 0.0038,
+      "ci95": [
+        0.0024,
+        0.0179
+      ],
+      "n_unweighted": 1123,
+      "n_events_unweighted": 15,
+      "weighted_population": 24268725,
+      "df": 25
+    },
+    "Provider did not specify goal": {
+      "code": 6,
+      "estimate": 0.1382,
+      "se": 0.0162,
+      "ci95": [
+        0.1048,
+        0.1716
+      ],
+      "n_unweighted": 1123,
+      "n_events_unweighted": 146,
+      "weighted_population": 24268725,
+      "df": 25
+    },
+    "Don't know": {
+      "code": 99,
+      "estimate": 0.0825,
+      "se": 0.0123,
+      "ci95": [
+        0.0573,
+        0.1078
+      ],
+      "n_unweighted": 1123,
+      "n_events_unweighted": 132,
+      "weighted_population": 24268725,
+      "df": 25
+    },
+    "Refused": {
+      "code": 77,
+      "estimate": 0.001,
+      "se": 0.0004,
+      "ci95": [
+        0.0003,
+        0.0018
+      ],
+      "n_unweighted": 1123,
+      "n_events_unweighted": 2,
+      "weighted_population": 24268725,
+      "df": 25
+    }
+  },
+  "by_age": {
+    "age_under_65": {
+      "no_goal_or_dont_know": {
+        "estimate": 0.2064,
+        "se": 0.0264,
+        "ci95": [
+          0.152,
+          0.2607
+        ],
+        "n_unweighted": 573,
+        "n_events_unweighted": 127,
+        "weighted_population": 13099523,
+        "df": 25
+      },
+      "goal_below_7": {
+        "estimate": 0.7499,
+        "se": 0.0297,
+        "ci95": [
+          0.6889,
+          0.811
+        ],
+        "n_unweighted": 573,
+        "n_events_unweighted": 411,
+        "weighted_population": 13099523,
+        "df": 25
+      }
+    },
+    "age_65_plus": {
+      "no_goal_or_dont_know": {
+        "estimate": 0.2376,
+        "se": 0.022,
+        "ci95": [
+          0.1923,
+          0.2829
+        ],
+        "n_unweighted": 550,
+        "n_events_unweighted": 151,
+        "weighted_population": 11169202,
+        "df": 25
+      },
+      "goal_below_7": {
+        "estimate": 0.6933,
+        "se": 0.0177,
+        "ci95": [
+          0.6568,
+          0.7299
+        ],
+        "n_unweighted": 550,
+        "n_events_unweighted": 351,
+        "weighted_population": 11169202,
+        "df": 25
+      }
+    }
+  },
+  "no_goal_or_dont_know": {
+    "estimate": 0.2207,
+    "se": 0.0174,
+    "ci95": [
+      0.185,
+      0.2565
+    ],
+    "n_unweighted": 1123,
+    "n_events_unweighted": 278,
+    "weighted_population": 24268725,
+    "df": 25
+  }
+}

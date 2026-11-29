@@ -1,0 +1,152 @@
+{
+  "population": "adults, no diabetes diagnosis, >=1 glycemic lab",
+  "label": "A1c >= 5.7 or FPG >= 100",
+  "features": [
+    "age",
+    "bmi",
+    "waist_cm",
+    "sbp",
+    "dbp",
+    "hdl_c",
+    "male",
+    "asian",
+    "nh_black",
+    "hispanic",
+    "smoker",
+    "family_hx_diabetes",
+    "cvd_history",
+    "htn_history"
+  ],
+  "n_train": 4995,
+  "n_test": 2142,
+  "seed": 20261129,
+  "tree": {
+    "max_depth": 4,
+    "min_samples_leaf": 50,
+    "class_weight": "balanced"
+  },
+  "results": {
+    "overall": {
+      "TREE": {
+        "unweighted": {
+          "sensitivity": 0.652,
+          "specificity": 0.636,
+          "yield": 0.623,
+          "screen_rate": 0.502,
+          "n": 2142,
+          "prevalence": 0.48
+        },
+        "weighted": {
+          "sensitivity": 0.618,
+          "specificity": 0.637,
+          "yield": 0.561,
+          "screen_rate": 0.472,
+          "n": 2142,
+          "prevalence": 0.429
+        }
+      },
+      "ADA": {
+        "unweighted": {
+          "sensitivity": 0.921,
+          "specificity": 0.304,
+          "yield": 0.55,
+          "screen_rate": 0.804,
+          "n": 2142,
+          "prevalence": 0.48
+        },
+        "weighted": {
+          "sensitivity": 0.925,
+          "specificity": 0.308,
+          "yield": 0.501,
+          "screen_rate": 0.792,
+          "n": 2142,
+          "prevalence": 0.429
+        }
+      },
+      "USPSTF": {
+        "unweighted": {
+          "sensitivity": 0.518,
+          "specificity": 0.665,
+          "yield": 0.588,
+          "screen_rate": 0.423,
+          "n": 2142,
+          "prevalence": 0.48
+        },
+        "weighted": {
+          "sensitivity": 0.522,
+          "specificity": 0.649,
+          "yield": 0.527,
+          "screen_rate": 0.425,
+          "n": 2142,
+          "prevalence": 0.429
+        }
+      },
+      "kappa": {
+        "TREE_vs_ADA": 0.371,
+        "TREE_vs_USPSTF": 0.492,
+        "ADA_vs_USPSTF": 0.303
+      }
+    },
+    "age_under_35": {
+      "TREE": {
+        "unweighted": {
+          "sensitivity": 0.06,
+          "specificity": 0.96,
+          "yield": 0.345,
+          "screen_rate": 0.045,
+          "n": 642,
+          "prevalence": 0.26
+        },
+        "weighted": {
+          "sensitivity": 0.055,
+          "specificity": 0.958,
+          "yield": 0.288,
+          "screen_rate": 0.045,
+          "n": 642,
+          "prevalence": 0.239
+        }
+      },
+      "ADA": {
+        "unweighted": {
+          "sensitivity": 0.515,
+          "specificity": 0.714,
+          "yield": 0.387,
+          "screen_rate": 0.346,
+          "n": 642,
+          "prevalence": 0.26
+        },
+        "weighted": {
+          "sensitivity": 0.6,
+          "specificity": 0.686,
+          "yield": 0.374,
+          "screen_rate": 0.382,
+          "n": 642,
+          "prevalence": 0.239
+        }
+      },
+      "USPSTF": {
+        "unweighted": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "yield": null,
+          "screen_rate": 0.0,
+          "n": 642,
+          "prevalence": 0.26
+        },
+        "weighted": {
+          "sensitivity": 0.0,
+          "specificity": 1.0,
+          "yield": null,
+          "screen_rate": 0.0,
+          "n": 642,
+          "prevalence": 0.239
+        }
+      },
+      "kappa": {
+        "TREE_vs_ADA": 0.052,
+        "TREE_vs_USPSTF": 0.0,
+        "ADA_vs_USPSTF": 0.0
+      }
+    }
+  }
+}

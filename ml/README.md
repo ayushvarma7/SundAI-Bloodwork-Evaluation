@@ -67,3 +67,12 @@
 - **2:30** E1 + E2 done; `predict.py` handed to CS 1.
 - **4:30** E3 chart.
 - **5:30** E4 score + `results/summary.md`.
+
+## How to run (E1–E3)
+
+```bash
+python ml/build_nhanes_diabetes.py   # base parquet + P_DEMO/BMX/BPXO/SMQ/MCQ/DIQ from the nhanes-snapshot mirror
+cd ml && python e2_undiagnosed.py && python e1_tree.py && python e3_a1c_goals.py
+```
+
+Outputs in `ml/results/`: `e1_metrics.json`, `e1_tree.png`, `e1_tree_rules.txt`, `e1_comparison.png`, `e2_undiagnosed.json`, `e3_a1c_goals.json`, `e3_a1c_goals.png`. Weighted estimates use `WTMECPRP` (A1c) / `WTSAFPRP` (fasting glucose) with Taylor-linearized CIs (`SDMVPSU`, `SDMVSTRA`; `survey.py`).
