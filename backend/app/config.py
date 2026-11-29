@@ -25,6 +25,8 @@ class Settings:
     llm_cache: bool = _bool("LLM_CACHE", True)
     # Download open-access evidence PDFs (evidence/papers.csv) on first start if the library is empty
     auto_fetch_corpus: bool = _bool("AUTO_FETCH_CORPUS", True)
+    # "rules" = deterministic guideline engine (rules/rule_table.csv); "llm" = Claude reference analyst
+    analysis_mode: str = os.getenv("ANALYSIS_MODE", "rules").strip().lower()
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BACKEND_DIR / "storage")))
     prompts_dir: Path = BACKEND_DIR / "prompts"
     papers_dir: Path = Path(os.getenv("PAPERS_DIR", str(BACKEND_DIR / "corpus" / "papers")))

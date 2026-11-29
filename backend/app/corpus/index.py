@@ -64,7 +64,7 @@ class Index:
             self._token_sets = [set(t) for t in tokens]
         log.info("index loaded: %d docs, %d chunks", len(self.docs), len(self.chunks))
 
-    def search(self, query: str, k: int = 8) -> list[SearchHit]:
+    def search(self, query: str, k: int = 8, doc_ids: set[str] | None = None) -> list[SearchHit]:
         with self._lock:
             if not self.ready:
                 return []
@@ -73,7 +73,8 @@ class Index:
             chunks, token_sets = self.chunks, self._token_sets
         qset = set(q)
         # BM25Plus gives every chunk a baseline score; keep only chunks sharing a query term
-        matching = [i for i in range(len(chunks)) if token_sets[i] & qset]
+        matching = [i for i in range(len(chunks)) if token_sets[i] & qset
+                    and (doc_ids is None or chunks[i].doc_id in doc_ids)]
         top = sorted(matching, key=lambda i: scores[i], reverse=True)[:k]
         return [SearchHit(chunk=chunks[i], score=round(float(scores[i]), 4)) for i in top]
 

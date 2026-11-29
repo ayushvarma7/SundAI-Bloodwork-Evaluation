@@ -55,6 +55,11 @@ def analyses_dir(case_id: str):
 
 
 async def analyze_case(case: PatientCase, chunks: list[Chunk] | None = None) -> Analysis:
+    """Reference plan for a case. Default: deterministic guideline rules (no API key needed).
+    ANALYSIS_MODE=llm switches back to the Claude reference analyst."""
+    if settings.analysis_mode == "rules":
+        from .rules_plan import analyze_case_rules
+        return analyze_case_rules(case)
     chunks = chunks if chunks is not None else evidence_pack(case)
     plan, validation, usage = await run_role(case, chunks, prompt("reference_analyst.md"))
     analysis = Analysis(
