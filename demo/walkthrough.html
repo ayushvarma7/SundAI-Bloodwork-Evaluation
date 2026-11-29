@@ -1,0 +1,741 @@
+<title>Inside Bloodwork to Action</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one 1100px column. A dark "screen" plays ten chapters like a film; the live rule sandbox sits below it. */
+:root {
+  --bg: #f2f6f7; --panel: #ffffff; --ink: #122029; --ink2: #556773; --line: #d5dfe4;
+  --teal: #0f6e56; --teal-soft: #dcf2ea; --violet: #5a4ec2; --violet-soft: #ebe9fd;
+  --amber: #a85a07; --red: #b42318; --ok: #067647;
+  /* the screen keeps one look in both themes, like a projector */
+  --scr: #0c1519; --scr-2: #13212a; --scr-line: #24363f; --scr-ink: #e7eff2; --scr-ink2: #93a7b2;
+  --scr-teal: #3fd0a5; --scr-teal-dim: #1d5a4a; --scr-violet: #ab9fff; --scr-amber: #f5b453; --scr-red: #ff7b6e; --scr-ok: #57d993;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b1114; --panel: #141e24; --ink: #e5edf0; --ink2: #98abb6; --line: #263640;
+  --teal: #3cc39b; --teal-soft: #13302a; --violet: #a69cf3; --violet-soft: #24223d;
+  --amber: #f0a35c; --red: #f2786c; --ok: #47c98a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0b1114; --panel: #141e24; --ink: #e5edf0; --ink2: #98abb6; --line: #263640;
+  --teal: #3cc39b; --teal-soft: #13302a; --violet: #a69cf3; --violet-soft: #24223d;
+  --amber: #f0a35c; --red: #f2786c; --ok: #47c98a; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1100px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.1; }
+h2 { font-size: 1.35rem; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font: 600 0.72rem/1 var(--body); letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink2); }
+.mono { font-family: var(--mono); }
+.head { display: grid; gap: 10px; }
+.head p { color: var(--ink2); }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+
+/* ---------- player ---------- */
+.player { background: var(--scr); border-radius: 14px; overflow: hidden; color: var(--scr-ink); box-shadow: 0 1px 0 var(--line); }
+.screen { position: relative; aspect-ratio: 16 / 9; min-height: 0; overflow: hidden; }
+@media (max-width: 760px) { .screen { aspect-ratio: auto; min-height: 640px; } }
+.scene { position: absolute; inset: 0; padding: clamp(14px, 2.6vw, 34px); display: grid; gap: 14px; align-content: start; overflow: auto; }
+@media (max-width: 760px) { .scene { position: relative; } }
+.chap { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.chap .n { font: 600 0.75rem var(--mono); color: var(--scr-teal); }
+.chap h3 { font-size: clamp(1.1rem, 2.2vw, 1.55rem); color: var(--scr-ink); }
+.caption { min-height: 3.2em; padding: 12px clamp(14px, 2.6vw, 34px); border-top: 1px solid var(--scr-line); background: var(--scr-2);
+  font-size: 0.98rem; color: var(--scr-ink); display: flex; align-items: center; }
+.caption span { transition: opacity .35s; }
+.controls { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px clamp(14px, 2.6vw, 34px) 14px; background: var(--scr-2); }
+.cbtns { display: flex; gap: 6px; }
+.cb { background: transparent; color: var(--scr-ink); border: 1px solid var(--scr-line); border-radius: 8px; width: 38px; height: 34px; display: grid; place-items: center; }
+.cb:hover { border-color: var(--scr-teal); }
+.cb svg { width: 16px; height: 16px; fill: currentColor; }
+.bar { display: flex; gap: 3px; height: 30px; align-items: stretch; min-width: 0; }
+.seg { flex: var(--w) 1 0; position: relative; background: var(--scr-line); border: 0; border-radius: 3px; padding: 0; overflow: hidden; min-width: 6px; }
+.seg i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--scr-teal); }
+.seg b { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font: 600 0.62rem var(--body); color: var(--scr-ink); white-space: nowrap; pointer-events: none; mix-blend-mode: normal; text-shadow: 0 0 3px var(--scr); }
+@media (max-width: 760px) { .seg b { display: none; } }
+.time { font: 0.75rem var(--mono); color: var(--scr-ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* screen building blocks */
+.s-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+.s-card { background: var(--scr-2); border: 1px solid var(--scr-line); border-radius: 10px; padding: 14px; display: grid; gap: 8px; min-width: 0; }
+.s-muted { color: var(--scr-ink2); font-size: 0.85rem; }
+.s-big { font: 700 clamp(3.2rem, 9vw, 6.2rem)/0.9 var(--display); color: var(--scr-teal); font-variant-numeric: tabular-nums; }
+.reveal { opacity: 0; transform: translateY(8px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.on { opacity: 1; transform: none; }
+.stat { display: grid; grid-template-columns: 4.2rem 1fr; gap: 10px; align-items: baseline; }
+.stat .v { font: 700 1.6rem var(--display); color: var(--scr-amber); font-variant-numeric: tabular-nums; }
+.lab { display: grid; grid-template-columns: 1fr auto 1.4em; gap: 4px 14px; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.lab .v { font-family: var(--mono); text-align: right; }
+.lab .f { font: 600 0.75rem var(--mono); color: var(--scr-red); }
+pre.code { margin: 0; font: 0.76rem/1.5 var(--mono); color: var(--scr-ink2); white-space: pre-wrap; overflow: auto; max-height: 100%; }
+pre.code .k { color: var(--scr-teal); } pre.code .s { color: var(--scr-amber); }
+.formula { font: 0.82rem/1.6 var(--mono); color: var(--scr-ink2); }
+.formula b { color: var(--scr-teal); font-weight: 600; }
+.lanes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lane { border: 1px dashed var(--scr-line); border-radius: 10px; padding: 12px; display: grid; gap: 4px; transition: border-color .4s, background .4s; }
+.lane.on { border: 1px solid var(--scr-teal); background: rgba(63, 208, 165, .08); }
+.chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.chip { font: 600 0.68rem var(--mono); padding: 7px 8px; border-radius: 6px; border: 1px solid var(--scr-line); color: var(--scr-ink2);
+  background: var(--scr-2); transition: all .35s ease; display: flex; justify-content: space-between; gap: 6px; min-width: 0; }
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip em { font-style: normal; font-weight: 400; opacity: .75; }
+.chip.scan { border-color: var(--scr-amber); color: var(--scr-ink); }
+.chip.dim { opacity: .28; }
+.chip.fire { border-color: var(--scr-teal); background: var(--scr-teal-dim); color: var(--scr-ink); box-shadow: 0 0 0 1px var(--scr-teal), 0 0 18px rgba(63, 208, 165, .35); }
+.chip.no { opacity: .45; }
+.trig { font: 0.78rem/1.5 var(--mono); color: var(--scr-ink2); }
+.trig b { color: var(--scr-teal); font-weight: 600; }
+.pill { display: inline-block; font: 600 0.64rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; border-radius: 99px; color: var(--scr); }
+.p-urgent { background: var(--scr-red); } .p-high { background: #ff9f6e; } .p-moderate { background: var(--scr-amber); } .p-routine { background: var(--scr-ink2); }
+.act { display: grid; grid-template-columns: 2rem 1fr; gap: 10px; align-items: start; }
+.rank { font: 700 1.3rem var(--display); color: var(--scr-teal); }
+.tl svg, .chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.mark { font-weight: 600; white-space: nowrap; }
+.m-ok { color: var(--scr-ok); } .m-bad { color: var(--scr-red); } .m-warn { color: var(--scr-amber); } .m-x { color: var(--scr-ink2); }
+.xchip { display: inline-block; font: 0.7rem var(--mono); padding: 3px 7px; border-radius: 6px; border: 1px solid var(--scr-violet); color: var(--scr-violet); margin: 2px 4px 2px 0; }
+.grid384 { display: grid; grid-template-columns: repeat(32, 1fr); gap: 2px; }
+.grid384 i { aspect-ratio: 1; background: var(--scr-line); border-radius: 1px; transition: background .2s; }
+.grid384 i.ok { background: var(--scr-ok); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.kpi { background: var(--scr-2); border: 1px solid var(--scr-line); border-radius: 10px; padding: 12px; }
+.kpi .v { font: 700 1.7rem var(--display); color: var(--scr-teal); font-variant-numeric: tabular-nums; }
+.typed::after { content: "▍"; color: var(--scr-violet); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .reveal, .chip, .grid384 i { transition: none; } .typed::after { animation: none; } }
+
+/* ---------- sandbox (page theme) ---------- */
+.sandbox { display: grid; gap: 16px; }
+.sb { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .sb { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.presets { display: flex; flex-wrap: wrap; gap: 6px; }
+.presets button { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 99px; padding: 5px 11px; font-size: 0.82rem; }
+.presets button[aria-pressed="true"] { border-color: var(--teal); background: var(--teal-soft); }
+.toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 0.85rem; }
+.toggles label, .row label { display: flex; gap: 6px; align-items: center; }
+.row { display: grid; grid-template-columns: 1.1rem 6.6rem 1fr 4.4rem; gap: 8px; align-items: center; font-size: 0.85rem; }
+.row input[type=range] { width: 100%; accent-color: var(--teal); }
+.row output { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.row.off output, .row.off .nm { color: var(--ink2); text-decoration: line-through; }
+.demo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.85rem; }
+.demo select, .demo input { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; width: 100%; }
+.derived { display: flex; flex-wrap: wrap; gap: 6px; }
+.derived span { font: 0.75rem var(--mono); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; color: var(--ink2); }
+.derived span b { color: var(--ink); font-weight: 600; }
+.plan { display: grid; gap: 8px; }
+.pa { display: grid; grid-template-columns: 1.8rem 1fr; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.pa .r { font: 700 1.2rem var(--display); color: var(--teal); }
+.pa .meta { font-size: 0.78rem; color: var(--ink2); }
+.ppill { display: inline-block; font: 600 0.64rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 4px 7px; border-radius: 99px; color: var(--panel); margin-right: 6px; }
+.pp-urgent { background: var(--red); } .pp-high { background: #c4501b; } .pp-moderate { background: var(--amber); } .pp-routine { background: var(--ink2); }
+.rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 5px; }
+.rg { font: 600 0.66rem var(--mono); padding: 6px 7px; border-radius: 6px; border: 1px solid var(--line); color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: help; }
+.rg.fire { border-color: var(--teal); background: var(--teal-soft); color: var(--ink); }
+.rg.other { opacity: .4; }
+.empty { color: var(--ink2); font-size: 0.9rem; border: 1px dashed var(--line); border-radius: 10px; padding: 14px; }
+.foot { color: var(--ink2); font-size: 0.82rem; }
+</style>
+
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">SF × MIT Hack Day · Track 2 · Blood tests · type 2 diabetes &amp; prediabetes</div>
+    <h1>Inside Bloodwork to Action</h1>
+    <p>A blood panel goes in; a ranked, dated plan comes out, every action tied to a rule in a clinician-editable table and to the guideline section behind it. Press play for the ten-chapter walkthrough, or skip to the live rule engine below it.</p>
+    <p class="foot">Decision support, not a diagnosis. All patients shown are demo or synthetic cases.</p>
+  </header>
+
+  <section class="player" aria-label="Walkthrough player">
+    <div class="screen" id="screen"></div>
+    <div class="caption" aria-live="polite"><span id="caption"></span></div>
+    <div class="controls">
+      <div class="cbtns">
+        <button class="cb" id="prev" aria-label="Previous chapter"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg></button>
+        <button class="cb" id="play" aria-label="Pause"><svg viewBox="0 0 16 16" id="playicon"><path d="M4 2h3v12H4zM9 2h3v12H9z"/></svg></button>
+        <button class="cb" id="next" aria-label="Next chapter"><svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+      </div>
+      <div class="bar" id="bar" role="tablist" aria-label="Chapters"></div>
+      <div class="time" id="time">0:00</div>
+    </div>
+  </section>
+
+  <section class="sandbox" aria-labelledby="sbh">
+    <div class="head">
+      <div class="eyebrow">Live rule engine</div>
+      <h2 id="sbh">Change a value and watch the plan change</h2>
+      <p>This runs the same 30 rules as the backend, read from <span class="mono">rules/rule_table.csv</span>. On 600 random test panels it gave the same rules, ranking, dates and merges as the Python engine. Untick a lab to treat it as not measured: missing tests become actions too.</p>
+    </div>
+    <div class="sb">
+      <div class="panel" id="controls">
+        <div class="presets" id="presets"></div>
+        <div class="demo">
+          <label>Age <input type="number" id="age" min="18" max="100"></label>
+          <label>Sex <select id="sex"><option value="F">Female</option><option value="M">Male</option></select></label>
+        </div>
+        <div class="toggles" id="toggles"></div>
+        <div id="labs" style="display:grid;gap:6px"></div>
+      </div>
+      <div style="display:grid;gap:16px;min-width:0">
+        <div class="panel">
+          <div class="eyebrow" id="pathway">Pathway</div>
+          <div class="derived" id="derived"></div>
+          <div class="plan" id="plan"></div>
+        </div>
+        <div class="panel">
+          <div class="eyebrow">All 30 rules · hover for the trigger</div>
+          <div class="rgrid" id="rgrid"></div>
+        </div>
+      </div>
+    </div>
+    <p class="foot">Built 29 Nov 2026. Sources: ADA Standards of Care in Diabetes 2026, USPSTF 2021, KDIGO 2022, AASLD 2023, 2018 AHA/ACC; NHANES 2017–March 2020. Repository: ayushvarma7/SundAI-Bloodwork-Evaluation.</p>
+  </section>
+</div>
+
+<script id="data" type="application/json">{"rules": [{"id": "GLY_SAFETY", "pw": "any", "trig": "hba1c > 10 or fpg >= 300 or rpg >= 300", "doc": "Markedly elevated glycemia (A1c > 10%, or glucose >= 300 mg/dL fasting or random): prompt clinical contact; assess for symptomatic hyperglycemia and ketones", "pt": "Your result is very high. Please contact your doctor within the next few days rather than waiting for a routine visit.", "prio": "urgent", "days": 7, "src": "ADA Standards of Care 2026 (threshold adapted)", "sec": "\u00a79", "grade": "", "tj": true, "types": ["urgent_contact"], "tests": []}, {"id": "DM_RANGE_BOTH", "pw": "A", "trig": "hba1c >= 6.5 and fpg >= 126", "doc": "Two different tests from the same sample are above the ADA diabetes thresholds: schedule a visit to discuss evaluation", "pt": "Two of your tests are above the ADA threshold. This needs a conversation with your doctor. Please book a visit in the next two weeks.", "prio": "high", "days": 14, "src": "ADA Standards of Care 2026", "sec": "\u00a72", "grade": "", "tj": true, "types": ["diagnostic_visit", "repeat_test"], "tests": ["hba1c", "fasting_glucose", "*"]}, {"id": "DM_RANGE_A1C", "pw": "A", "trig": "hba1c >= 6.5 and missing(fpg)", "doc": "Single HbA1c above the ADA diabetes threshold (6.5%): repeat the test to confirm", "pt": "Your HbA1c is above the ADA threshold of 6.5%. One result needs confirming: ask your doctor to repeat the test.", "prio": "high", "days": 21, "src": "ADA Standards of Care 2026", "sec": "\u00a72", "grade": "", "tj": true, "types": ["repeat_test", "diagnostic_visit"], "tests": ["hba1c", "*"]}, {"id": "DM_RANGE_FPG", "pw": "A", "trig": "fpg >= 126 and missing(hba1c)", "doc": "Single fasting glucose above the ADA diabetes threshold (126 mg/dL): repeat the test to confirm", "pt": "Your fasting glucose is above the ADA threshold of 126 mg/dL. One result needs confirming: ask your doctor to repeat the test.", "prio": "high", "days": 21, "src": "ADA Standards of Care 2026", "sec": "\u00a72", "grade": "", "tj": true, "types": ["repeat_test", "diagnostic_visit"], "tests": ["fasting_glucose", "*"]}, {"id": "DM_DISCORDANT", "pw": "A", "trig": "(hba1c >= 6.5 and fpg < 126) or (fpg >= 126 and hba1c < 6.5)", "doc": "Discordant results (one test above the ADA diabetes threshold and the other below): repeat the test that was above threshold", "pt": "One of your blood sugar tests is above the ADA threshold and the other is not. Ask your doctor to repeat the one that was high.", "prio": "high", "days": 21, "src": "ADA Standards of Care 2026", "sec": "\u00a72", "grade": "", "tj": true, "types": ["repeat_test", "diagnostic_visit"], "tests": ["hba1c", "fasting_glucose", "*"]}, {"id": "PRE_A1C", "pw": "A", "trig": "5.7 <= hba1c < 6.5 and not (fpg >= 126)", "doc": "HbA1c in the prediabetes range (5.7-6.4%): refer to a lifestyle program (DPP-style); retest yearly", "pt": "Your HbA1c is a little above the normal range. Ask your doctor about a lifestyle program and rechecking in a year.", "prio": "moderate", "days": 365, "src": "ADA Standards of Care 2026", "sec": "\u00a72; \u00a73", "grade": "", "tj": false, "types": ["lifestyle_program"], "tests": []}, {"id": "PRE_FPG", "pw": "A", "trig": "100 <= fpg < 126 and not (hba1c >= 6.5)", "doc": "Fasting glucose in the prediabetes range (100-125 mg/dL): refer to a lifestyle program (DPP-style); retest yearly", "pt": "Your fasting glucose is a little above the normal range. Ask your doctor about a lifestyle program and rechecking in a year.", "prio": "moderate", "days": 365, "src": "ADA Standards of Care 2026", "sec": "\u00a72; \u00a73", "grade": "", "tj": false, "types": ["lifestyle_program"], "tests": []}, {"id": "PRE_METFORMIN", "pw": "A", "trig": "prediabetes and bmi >= 35 and 25 <= age <= 59", "doc": "Prediabetes with BMI >= 35 and age 25-59: discuss metformin for prevention", "pt": "Ask your doctor whether metformin for prevention makes sense for you.", "prio": "moderate", "days": 365, "src": "ADA Standards of Care 2026", "sec": "\u00a73", "grade": "", "tj": false, "types": ["metformin_prevention"], "tests": []}, {"id": "NORMAL_RESCREEN", "pw": "A", "trig": "glycemia_normal and (age >= 35 or ((bmi >= 25 or (asian and bmi >= 23)) and risk_factor))", "doc": "Glycemic tests in the normal range and screening criteria met: rescreen in 3 years", "pt": "Your blood sugar tests look normal. Plan to recheck in about 3 years.", "prio": "routine", "days": 1095, "src": "ADA Standards of Care 2026; USPSTF 2021", "sec": "\u00a72", "grade": "", "tj": false, "types": ["rescreen"], "tests": []}, {"id": "SCREEN_ORDER", "pw": "A", "trig": "missing(hba1c) and missing(fpg) and (age >= 35 or ((bmi >= 25 or (asian and bmi >= 23)) and risk_factor))", "doc": "Diabetes screening criteria met and no HbA1c or fasting glucose in this panel: order HbA1c or fasting plasma glucose if not done in the past 3 years", "pt": "Based on your age and health, a blood sugar screening test is recommended. If you have not had one in the past 3 years, ask your doctor to order an HbA1c test.", "prio": "moderate", "days": 30, "src": "ADA Standards of Care 2026; USPSTF 2021", "sec": "\u00a72", "grade": "", "tj": true, "types": ["order_test", "rescreen"], "tests": ["hba1c", "fasting_glucose", "*"]}, {"id": "DM_A1C_ABOVE_GOAL", "pw": "B", "trig": "(age < 65 and hba1c >= 7) or (age >= 65 and hba1c >= 8)", "doc": "HbA1c above the general goal: discuss treatment options; retest HbA1c in 3 months", "pt": "Your HbA1c is above the usual goal. Ask your doctor whether your plan should change and recheck in 3 months.", "prio": "high", "days": 90, "src": "ADA Standards of Care 2026", "sec": "\u00a76; \u00a713", "grade": "", "tj": false, "types": ["treatment_adjustment", "routine_retest"], "tests": ["hba1c", "*"]}, {"id": "DM_A1C_INDIVIDUALIZE", "pw": "B", "trig": "age >= 65 and 7 <= hba1c < 8", "doc": "Age >= 65 with HbA1c 7.0-7.9%: confirm the individualized HbA1c goal; retest in 3 months", "pt": "Ask your doctor what your personal HbA1c goal is. For many people over 65 the goal is set individually. Recheck in 3 months.", "prio": "moderate", "days": 90, "src": "ADA Standards of Care 2026", "sec": "\u00a76; \u00a713", "grade": "", "tj": true, "types": ["ask_a1c_goal", "routine_retest", "treatment_adjustment"], "tests": ["hba1c", "*"]}, {"id": "DM_A1C_MISSING", "pw": "B", "trig": "missing(hba1c)", "doc": "Known diabetes and no HbA1c in this panel: order HbA1c if none in the past 3-6 months (a single glucose value does not replace HbA1c)", "pt": "This panel did not include your HbA1c, the main test for tracking diabetes. If you have not had one in the past few months, ask your doctor to order it.", "prio": "moderate", "days": 30, "src": "ADA Standards of Care 2026", "sec": "\u00a76", "grade": "", "tj": true, "types": ["order_test", "routine_retest"], "tests": ["hba1c"]}, {"id": "DM_A1C_AT_GOAL", "pw": "B", "trig": "hba1c < 7 and not (age >= 65 and hba1c < 6.5 and hypo_risk_meds)", "doc": "HbA1c at goal: continue the current plan; retest HbA1c in 6 months", "pt": "Your HbA1c is at goal. Keep up your current plan and recheck in about 6 months.", "prio": "routine", "days": 180, "src": "ADA Standards of Care 2026", "sec": "\u00a76", "grade": "", "tj": false, "types": ["routine_retest"], "tests": ["hba1c"]}, {"id": "DM_OVERTREATMENT", "pw": "B", "trig": "age >= 65 and hba1c < 6.5 and hypo_risk_meds", "doc": "Age >= 65 with HbA1c < 6.5% on therapy that can cause hypoglycemia: assess for low blood sugar; discuss reducing treatment intensity (deintensification) and an individualized goal", "pt": "Your HbA1c is lower than usually needed at your age, and some diabetes medicines can cause low blood sugar. Ask your doctor whether your treatment should be reduced.", "prio": "high", "days": 30, "src": "ADA Standards of Care 2026", "sec": "\u00a76; \u00a713", "grade": "", "tj": true, "types": ["treatment_adjustment", "ask_a1c_goal"], "tests": ["hba1c", "*"]}, {"id": "DM_KIDNEY_ANNUAL", "pw": "B", "trig": "missing(uacr) or missing(egfr)", "doc": "UACR or eGFR not in this panel: order UACR and serum creatinine (eGFR) if not done in the past 12 months", "pt": "This panel did not include your yearly kidney tests. If you have not had them in the past year, ask your doctor to order a urine albumin test and a creatinine blood test.", "prio": "moderate", "days": 30, "src": "ADA Standards of Care 2026", "sec": "\u00a711", "grade": "", "tj": true, "types": ["order_test"], "tests": ["kidney_panel", "uacr", "egfr"]}, {"id": "DM_UACR", "pw": "B", "trig": "uacr >= 30", "doc": "UACR >= 30 mg/g: repeat to confirm (2 of 3 specimens over 3-6 months); discuss kidney protection", "pt": "Your urine test shows more protein than expected. Ask your doctor about repeating it and about ways to protect your kidneys.", "prio": "high", "days": 90, "src": "ADA Standards of Care 2026; KDIGO 2022", "sec": "\u00a711", "grade": "", "tj": false, "types": ["repeat_test", "kidney_protection"], "tests": ["uacr", "*"]}, {"id": "DM_EGFR", "pw": "B", "trig": "30 <= egfr < 60", "doc": "eGFR 30-59 mL/min/1.73m2: repeat to confirm (CKD needs two values >= 3 months apart; consider cystatin C if creatinine may mislead); discuss kidney evaluation; review medication doses for kidney function", "pt": "Your kidney filtration number is lower than expected. Ask your doctor about repeating the test and about a kidney check-up.", "prio": "high", "days": 90, "src": "ADA Standards of Care 2026; KDIGO 2022", "sec": "\u00a711", "grade": "", "tj": false, "types": ["kidney_evaluation", "repeat_test"], "tests": ["egfr", "kidney_panel", "*"]}, {"id": "DM_EGFR_SEVERE", "pw": "B", "trig": "egfr < 30", "doc": "eGFR < 30 mL/min/1.73m2: refer to nephrology; consider cystatin C to confirm; review medication doses for kidney function", "pt": "Your kidney filtration number is low. Please ask your doctor about seeing a kidney specialist soon.", "prio": "high", "days": 30, "src": "ADA Standards of Care 2026; KDIGO 2022", "sec": "\u00a711", "grade": "", "tj": true, "types": ["kidney_evaluation", "repeat_test"], "tests": ["egfr", "kidney_panel", "*"]}, {"id": "DM_STATIN_START", "pw": "B", "trig": "40 <= age <= 75 and not on_statin and not cvd_history", "doc": "Age 40-75 with diabetes, no ASCVD history, not on a statin: discuss starting statin therapy (recommended regardless of LDL)", "pt": "Ask your doctor about cholesterol-lowering treatment. It is usually recommended for people with diabetes aged 40-75.", "prio": "moderate", "days": 84, "src": "ADA Standards of Care 2026", "sec": "\u00a710", "grade": "", "tj": false, "types": ["statin_start"], "tests": []}, {"id": "DM_STATIN_ASCVD", "pw": "B", "trig": "cvd_history and not on_statin", "doc": "Diabetes with ASCVD history (any age), not on a statin: discuss high-intensity statin therapy", "pt": "Because you have had heart or blood vessel disease, cholesterol-lowering treatment is strongly recommended. Ask your doctor about it soon.", "prio": "high", "days": 30, "src": "ADA Standards of Care 2026", "sec": "\u00a710", "grade": "", "tj": true, "types": ["statin_start", "statin_intensify"], "tests": []}, {"id": "DM_STATIN_INTENSIFY", "pw": "B", "trig": "on_statin and ((ldl >= 70 and cv_risk_factor) or (cvd_history and ldl >= 55))", "doc": "On statin with LDL above goal (<70 mg/dL with >= 1 CV risk factor; <55 mg/dL with ASCVD): discuss higher-intensity or added lipid-lowering therapy", "pt": "Your LDL cholesterol is above the target for your risk level. Ask your doctor about adjusting your cholesterol treatment.", "prio": "moderate", "days": 84, "src": "ADA Standards of Care 2026", "sec": "\u00a710", "grade": "", "tj": false, "types": ["statin_intensify"], "tests": []}, {"id": "DM_LIPID_ANNUAL", "pw": "B", "trig": "missing(ldl)", "doc": "LDL not in this panel: order a lipid panel if not done in the past 12 months", "pt": "This panel did not include cholesterol. If you have not had it checked in the past year, ask your doctor to order a lipid panel.", "prio": "routine", "days": 30, "src": "ADA Standards of Care 2026", "sec": "\u00a710", "grade": "", "tj": true, "types": ["order_test"], "tests": ["lipid_panel"]}, {"id": "DM_BP", "pw": "B", "trig": "sbp >= 130 or dbp >= 80", "doc": "Mean BP >= 130/80 mmHg: discuss BP management", "pt": "Your blood pressure is above the target for people with diabetes (under 130/80). Ask your doctor about it.", "prio": "moderate", "days": 30, "src": "ADA Standards of Care 2026", "sec": "\u00a710", "grade": "", "tj": true, "types": ["bp_management"], "tests": ["blood_pressure", "*"]}, {"id": "TG_SEVERE", "pw": "any", "trig": "tg >= 500", "doc": "Triglycerides >= 500 mg/dL: evaluate secondary causes; pancreatitis risk", "pt": "Your triglycerides are very high. Ask your doctor about causes and next steps soon.", "prio": "high", "days": 30, "src": "ADA Standards of Care 2026; 2018 AHA/ACC Cholesterol Guideline", "sec": "\u00a710", "grade": "", "tj": true, "types": ["tg_evaluation"], "tests": ["triglycerides", "*"]}, {"id": "LDL_SEVERE", "pw": "any", "trig": "ldl >= 190", "doc": "LDL >= 190 mg/dL (severe hypercholesterolemia): discuss starting or intensifying high-intensity statin therapy; consider evaluation for familial hypercholesterolemia and secondary causes", "pt": "Your LDL cholesterol is very high. Ask your doctor soon about cholesterol-lowering treatment and whether it could run in your family.", "prio": "high", "days": 30, "src": "2018 AHA/ACC Cholesterol Guideline; ADA Standards of Care 2026", "sec": "Recommendation for LDL-C >= 190; \u00a710", "grade": "", "tj": true, "types": ["statin_start", "statin_intensify"], "tests": []}, {"id": "LIVER_FIB4_INDET", "pw": "any", "trig": "(has_diabetes or prediabetes) and age >= 35 and 1.3 <= fib4 <= 2.67", "doc": "FIB-4 1.3-2.67 (indeterminate risk of liver fibrosis) with diabetes or prediabetes: discuss liver stiffness assessment (elastography or ELF test)", "pt": "A score calculated from your liver tests suggests your liver should be checked more closely. Ask your doctor about a liver scan.", "prio": "moderate", "days": 90, "src": "ADA Standards of Care 2026; AASLD 2023", "sec": "\u00a74", "grade": "", "tj": true, "types": ["liver_evaluation"], "tests": []}, {"id": "LIVER_FIB4_HIGH", "pw": "any", "trig": "(has_diabetes or prediabetes) and age >= 35 and fib4 > 2.67", "doc": "FIB-4 > 2.67 (high risk of advanced liver fibrosis) with diabetes or prediabetes: discuss hepatology referral", "pt": "A score calculated from your liver tests is high. Ask your doctor about seeing a liver specialist.", "prio": "high", "days": 30, "src": "ADA Standards of Care 2026; AASLD 2023", "sec": "\u00a74", "grade": "", "tj": true, "types": ["liver_evaluation"], "tests": []}, {"id": "A1C_RELIABILITY", "pw": "any", "trig": "present(hba1c) and (anemia or egfr < 30)", "doc": "HbA1c may be unreliable here (anemia or eGFR < 30): interpret with caution; consider glucose-based tests or fructosamine / glycated albumin", "pt": "Some conditions, like a low blood count or kidney disease, can make the HbA1c test less accurate. Ask your doctor whether another blood sugar test would help.", "prio": "routine", "days": 30, "src": "ADA Standards of Care 2026", "sec": "\u00a72; \u00a76", "grade": "", "tj": true, "types": ["order_test", "other"], "tests": ["fasting_glucose", "*"]}, {"id": "METSYN", "pw": "A", "trig": "count(waist_high, tg >= 150, hdl_low, sbp >= 130 or dbp >= 85, fpg >= 100) >= 3", "doc": "Three or more harmonized metabolic syndrome criteria met: flag cardiometabolic risk cluster; lifestyle program", "pt": "Several of your results together point to higher heart and metabolic risk. Ask your doctor about lifestyle changes that help with all of them.", "prio": "moderate", "days": 365, "src": "Harmonized criteria (Alberti et al. Circulation 2009)", "sec": "Table 1", "grade": "", "tj": false, "types": ["lifestyle_program"], "tests": []}], "patients": {"patient_a": {"patient_id": "patient_a", "label": "Patient A: undiagnosed, diabetes range", "panel_date": "2026-11-29", "age": 52, "sex": "M", "race_eth": "nh_white", "bmi": 31.4, "waist_cm": 108, "sbp": [134, 130, 132], "dbp": [84, 82, 82], "has_diabetes": false, "on_statin": false, "family_hx_diabetes": false, "cvd_history": false, "smoker": false, "htn_history": false, "labs": {"hba1c": 7.1, "fasting_glucose": 142, "triglycerides": 260, "hdl_c": 36, "ldl_c": 128, "creatinine": 0.95}}, "patient_b": {"patient_id": "patient_b", "label": "Patient B: guidelines disagree (age 30, Asian American, BMI 24)", "panel_date": "2026-11-29", "age": 30, "sex": "F", "race_eth": "nh_asian", "bmi": 24.0, "waist_cm": 80, "sbp": [118, 116], "dbp": [74, 72], "has_diabetes": false, "on_statin": false, "family_hx_diabetes": true, "cvd_history": false, "smoker": false, "htn_history": false, "labs": {"hba1c": 5.9, "hdl_c": 58, "total_cholesterol": 182}}, "patient_c": {"patient_id": "patient_c", "label": "Patient C: known diabetes, two clinicians", "panel_date": "2026-11-29", "age": 58, "sex": "F", "race_eth": "nh_black", "bmi": 32.1, "waist_cm": 101, "sbp": [140, 136, 138], "dbp": [86, 84, 82], "has_diabetes": true, "on_statin": true, "family_hx_diabetes": true, "cvd_history": false, "smoker": false, "htn_history": true, "labs": {"hba1c": 8.4, "uacr": 45, "creatinine": 0.9, "ldl_c": 64, "hdl_c": 48, "triglycerides": 168, "ast": 28, "alt": 30, "platelets": 260, "hemoglobin": 13.1}}}, "plans": {"patient_a": {"patient_id": "patient_a", "panel_date": "2026-11-29", "pathway": "A", "derived": {"hba1c": 7.1, "fpg": 142.0, "ldl": 128.0, "hdl": 36.0, "tg": 260.0, "tc": null, "uacr": null, "creatinine": 0.95, "egfr": 96.3, "sbp": 132, "dbp": 82.7, "rpg": null, "ast": null, "alt": null, "platelets": null, "hemoglobin": null, "fib4": null, "anemia": false, "prediabetes": false, "glycemia_normal": false, "risk_factor": true, "cv_risk_factor": true}, "warnings": [], "findings": [{"rule_id": "DM_RANGE_BOTH", "trigger": "hba1c >= 6.5 and fpg >= 126", "values": {"fpg": 142.0, "hba1c": 7.1}, "priority": "high", "exceedance": 0.127, "tree_agrees": null}, {"rule_id": "METSYN", "trigger": "count(waist_high, tg >= 150, hdl_low, sbp >= 130 or dbp >= 85, fpg >= 100) >= 3", "values": {"fpg": 142.0, "hdl_low": true, "sbp": 132, "tg": 260.0, "waist_high": true}, "priority": "moderate", "exceedance": 0.7333, "tree_agrees": null}], "actions": [{"priority": "high", "action": "Two different tests from the same sample are above the ADA diabetes thresholds: schedule a visit to discuss evaluation", "patient_text": "Two of your tests are above the ADA threshold. This needs a conversation with your doctor. Please book a visit in the next two weeks.", "retest_days": 14, "due_date": "2026-12-13", "rule_ids": ["DM_RANGE_BOTH"], "team_judgment": true, "citations": [{"source": "ADA Standards of Care 2026", "section": "\u00a72", "evidence_grade": null, "url": "https://diabetesjournals.org/care/issue/49/Supplement_1"}], "rank": 1}, {"priority": "moderate", "action": "Three or more harmonized metabolic syndrome criteria met: flag cardiometabolic risk cluster; lifestyle program", "patient_text": "Several of your results together point to higher heart and metabolic risk. Ask your doctor about lifestyle changes that help with all of them.", "retest_days": 365, "due_date": "2027-11-29", "rule_ids": ["METSYN"], "team_judgment": false, "citations": [{"source": "Harmonized criteria (Alberti et al. Circulation 2009)", "section": "Table 1", "evidence_grade": null, "url": "https://doi.org/10.1161/CIRCULATIONAHA.109.192644"}], "rank": 2}], "disclaimer": "Decision support, not a diagnosis. These suggestions flag results that cross published guideline thresholds; a single lab result is never a diagnosis. Discuss every item with a clinician."}, "patient_b": {"patient_id": "patient_b", "panel_date": "2026-11-29", "pathway": "A", "derived": {"hba1c": 5.9, "fpg": null, "ldl": null, "hdl": 58.0, "tg": null, "tc": 182.0, "uacr": null, "creatinine": null, "egfr": null, "sbp": 117, "dbp": 73, "rpg": null, "ast": null, "alt": null, "platelets": null, "hemoglobin": null, "fib4": null, "anemia": false, "prediabetes": true, "glycemia_normal": false, "risk_factor": true, "cv_risk_factor": false}, "warnings": [], "findings": [{"rule_id": "PRE_A1C", "trigger": "5.7 <= hba1c < 6.5 and not (fpg >= 126)", "values": {"fpg": null, "hba1c": 5.9}, "priority": "moderate", "exceedance": 0.0923, "tree_agrees": null}], "actions": [{"priority": "moderate", "action": "HbA1c in the prediabetes range (5.7-6.4%): refer to a lifestyle program (DPP-style); retest yearly", "patient_text": "Your HbA1c is a little above the normal range. Ask your doctor about a lifestyle program and rechecking in a year.", "retest_days": 365, "due_date": "2027-11-29", "rule_ids": ["PRE_A1C"], "team_judgment": false, "citations": [{"source": "ADA Standards of Care 2026", "section": "\u00a72; \u00a73", "evidence_grade": null, "url": "https://diabetesjournals.org/care/issue/49/Supplement_1"}], "rank": 1}], "disclaimer": "Decision support, not a diagnosis. These suggestions flag results that cross published guideline thresholds; a single lab result is never a diagnosis. Discuss every item with a clinician."}, "patient_c": {"patient_id": "patient_c", "panel_date": "2026-11-29", "pathway": "B", "derived": {"hba1c": 8.4, "fpg": null, "ldl": 64.0, "hdl": 48.0, "tg": 168.0, "tc": null, "uacr": 45.0, "creatinine": 0.9, "egfr": 74.1, "sbp": 138, "dbp": 84, "rpg": null, "ast": 28.0, "alt": 30.0, "platelets": 260.0, "hemoglobin": 13.1, "fib4": 1.14, "anemia": false, "prediabetes": false, "glycemia_normal": false, "risk_factor": true, "cv_risk_factor": true}, "warnings": [], "findings": [{"rule_id": "DM_UACR", "trigger": "uacr >= 30", "values": {"uacr": 45.0}, "priority": "high", "exceedance": 0.5, "tree_agrees": null}, {"rule_id": "DM_A1C_ABOVE_GOAL", "trigger": "(age < 65 and hba1c >= 7) or (age >= 65 and hba1c >= 8)", "values": {"age": 58, "hba1c": 8.4}, "priority": "high", "exceedance": 0.2, "tree_agrees": null}, {"rule_id": "DM_BP", "trigger": "sbp >= 130 or dbp >= 80", "values": {"sbp": 138}, "priority": "moderate", "exceedance": 0.0615, "tree_agrees": null}], "actions": [{"priority": "high", "action": "UACR >= 30 mg/g: repeat to confirm (2 of 3 specimens over 3-6 months); discuss kidney protection", "patient_text": "Your urine test shows more protein than expected. Ask your doctor about repeating it and about ways to protect your kidneys.", "retest_days": 90, "due_date": "2027-02-27", "rule_ids": ["DM_UACR"], "team_judgment": false, "citations": [{"source": "ADA Standards of Care 2026", "section": "\u00a711", "evidence_grade": null, "url": "https://diabetesjournals.org/care/issue/49/Supplement_1"}, {"source": "KDIGO 2022", "section": "\u00a711", "evidence_grade": null, "url": "https://kdigo.org/guidelines/diabetes-ckd/"}], "rank": 1}, {"priority": "high", "action": "HbA1c above the general goal: discuss treatment options; retest HbA1c in 3 months", "patient_text": "Your HbA1c is above the usual goal. Ask your doctor whether your plan should change and recheck in 3 months.", "retest_days": 90, "due_date": "2027-02-27", "rule_ids": ["DM_A1C_ABOVE_GOAL"], "team_judgment": false, "citations": [{"source": "ADA Standards of Care 2026", "section": "\u00a76; \u00a713", "evidence_grade": null, "url": "https://diabetesjournals.org/care/issue/49/Supplement_1"}], "rank": 2}, {"priority": "moderate", "action": "Mean BP >= 130/80 mmHg: discuss BP management", "patient_text": "Your blood pressure is above the target for people with diabetes (under 130/80). Ask your doctor about it.", "retest_days": 30, "due_date": "2026-12-29", "rule_ids": ["DM_BP"], "team_judgment": true, "citations": [{"source": "ADA Standards of Care 2026", "section": "\u00a710", "evidence_grade": null, "url": "https://diabetesjournals.org/care/issue/49/Supplement_1"}], "rank": 3}], "disclaimer": "Decision support, not a diagnosis. These suggestions flag results that cross published guideline thresholds; a single lab result is never a diagnosis. Discuss every item with a clinician."}}, "grader": {"patient_c_plan1_misses_kidney": {"text": "A1c 8.4%, above goal. Will discuss intensifying her diabetes treatment and recheck A1c in 3 months. BP 138/84 is above target; start home BP log and follow up in 4 weeks to discuss blood pressure management. Continue current statin.", "extracted": [{"order": 1, "action_type": "treatment_adjustment", "test": null, "interval_days": null, "source_text": "Will discuss intensifying her diabetes treatment"}, {"order": 2, "action_type": "routine_retest", "test": "hba1c", "interval_days": 90, "source_text": "recheck A1c in 3 months"}, {"order": 3, "action_type": "bp_management", "test": "blood_pressure", "interval_days": 28, "source_text": "start home BP log and follow up in 4 weeks to discuss blood pressure management"}, {"order": 4, "action_type": "other", "test": null, "interval_days": null, "source_text": "Continue current statin."}], "summary": {"matched": 2, "missed": 1, "extra": 1, "interval_mismatch": 0, "score": 0.667}, "top": true, "items": [{"status": "missed", "rule_id": "DM_UACR", "action_type": null, "test": null, "reference_interval_days": 90, "clinician_interval_days": null, "tolerance_days": 22, "source_text": null, "note": "Guideline action not addressed in the clinician plan."}, {"status": "matched", "rule_id": "DM_A1C_ABOVE_GOAL", "action_type": "routine_retest", "test": "hba1c", "reference_interval_days": 90, "clinician_interval_days": 90, "tolerance_days": 22, "source_text": "recheck A1c in 3 months", "note": "Matches the guideline action."}, {"status": "matched", "rule_id": "DM_BP", "action_type": "bp_management", "test": "blood_pressure", "reference_interval_days": 30, "clinician_interval_days": 28, "tolerance_days": 14, "source_text": "start home BP log and follow up in 4 weeks to discuss blood pressure management", "note": "Matches the guideline action."}, {"status": "extra", "rule_id": null, "action_type": "other", "test": null, "reference_interval_days": null, "clinician_interval_days": null, "tolerance_days": null, "source_text": "Continue current statin.", "note": "Outside our rule vocabulary. Flagged, not marked wrong."}]}, "patient_c_plan2_12mo_a1c": {"text": "Urine albumin 45 mg/g. Repeat urine ACR in 3 months to confirm and discuss kidney-protective options. BP above target, will address BP treatment at a follow-up in 1 month. A1c 8.4%: reinforce diet and exercise, recheck A1c in 12 months.", "extracted": [{"order": 1, "action_type": "repeat_test", "test": "uacr", "interval_days": 90, "source_text": "Repeat urine ACR in 3 months to confirm"}, {"order": 2, "action_type": "kidney_protection", "test": null, "interval_days": null, "source_text": "discuss kidney-protective options"}, {"order": 3, "action_type": "bp_management", "test": "blood_pressure", "interval_days": 30, "source_text": "will address BP treatment at a follow-up in 1 month"}, {"order": 4, "action_type": "lifestyle_program", "test": null, "interval_days": null, "source_text": "reinforce diet and exercise"}, {"order": 5, "action_type": "routine_retest", "test": "hba1c", "interval_days": 365, "source_text": "recheck A1c in 12 months"}], "summary": {"matched": 2, "missed": 0, "extra": 1, "interval_mismatch": 1, "score": 0.667}, "top": true, "items": [{"status": "matched", "rule_id": "DM_UACR", "action_type": "repeat_test", "test": "uacr", "reference_interval_days": 90, "clinician_interval_days": 90, "tolerance_days": 22, "source_text": "Repeat urine ACR in 3 months to confirm", "note": "Matches the guideline action."}, {"status": "interval_mismatch", "rule_id": "DM_A1C_ABOVE_GOAL", "action_type": "routine_retest", "test": "hba1c", "reference_interval_days": 90, "clinician_interval_days": 365, "tolerance_days": 22, "source_text": "recheck A1c in 12 months", "note": "Interval 365 d is outside 90 \u00b1 22 d."}, {"status": "matched", "rule_id": "DM_BP", "action_type": "bp_management", "test": "blood_pressure", "reference_interval_days": 30, "clinician_interval_days": 30, "tolerance_days": 14, "source_text": "will address BP treatment at a follow-up in 1 month", "note": "Matches the guideline action."}, {"status": "extra", "rule_id": null, "action_type": "lifestyle_program", "test": null, "reference_interval_days": null, "clinician_interval_days": null, "tolerance_days": null, "source_text": "reinforce diet and exercise", "note": "No rule fired for this panel (closest rule: PRE_A1C). Flagged, not marked wrong."}]}}, "e1": {"overall": {"TREE": {"unweighted": {"sensitivity": 0.652, "specificity": 0.636, "yield": 0.623, "screen_rate": 0.502, "n": 2142, "prevalence": 0.48}, "weighted": {"sensitivity": 0.618, "specificity": 0.637, "yield": 0.561, "screen_rate": 0.472, "n": 2142, "prevalence": 0.429}}, "ADA": {"unweighted": {"sensitivity": 0.921, "specificity": 0.304, "yield": 0.55, "screen_rate": 0.804, "n": 2142, "prevalence": 0.48}, "weighted": {"sensitivity": 0.925, "specificity": 0.308, "yield": 0.501, "screen_rate": 0.792, "n": 2142, "prevalence": 0.429}}, "USPSTF": {"unweighted": {"sensitivity": 0.518, "specificity": 0.665, "yield": 0.588, "screen_rate": 0.423, "n": 2142, "prevalence": 0.48}, "weighted": {"sensitivity": 0.522, "specificity": 0.649, "yield": 0.527, "screen_rate": 0.425, "n": 2142, "prevalence": 0.429}}, "kappa": {"TREE_vs_ADA": 0.371, "TREE_vs_USPSTF": 0.492, "ADA_vs_USPSTF": 0.303}}, "age_under_35": {"TREE": {"unweighted": {"sensitivity": 0.06, "specificity": 0.96, "yield": 0.345, "screen_rate": 0.045, "n": 642, "prevalence": 0.26}, "weighted": {"sensitivity": 0.055, "specificity": 0.958, "yield": 0.288, "screen_rate": 0.045, "n": 642, "prevalence": 0.239}}, "ADA": {"unweighted": {"sensitivity": 0.515, "specificity": 0.714, "yield": 0.387, "screen_rate": 0.346, "n": 642, "prevalence": 0.26}, "weighted": {"sensitivity": 0.6, "specificity": 0.686, "yield": 0.374, "screen_rate": 0.382, "n": 642, "prevalence": 0.239}}, "USPSTF": {"unweighted": {"sensitivity": 0.0, "specificity": 1.0, "yield": null, "screen_rate": 0.0, "n": 642, "prevalence": 0.26}, "weighted": {"sensitivity": 0.0, "specificity": 1.0, "yield": null, "screen_rate": 0.0, "n": 642, "prevalence": 0.239}}, "kappa": {"TREE_vs_ADA": 0.052, "TREE_vs_USPSTF": 0.0, "ADA_vs_USPSTF": 0.0}}}, "e2": {"prediabetes_a1c": {"domain": "A1c 5.7-6.4%, no diabetes diagnosis", "weight": "WTMECPRP", "estimate": 0.7852, "se": 0.0161, "ci95": [0.752, 0.8184], "n_unweighted": 2179, "n_events_unweighted": 1769, "weighted_population": 50738642, "df": 25}, "prediabetes_fpg": {"domain": "Fasting glucose 100-125 mg/dL, no diabetes diagnosis (fasting subsample)", "weight": "WTSAFPRP", "estimate": 0.8606, "se": 0.0157, "ci95": [0.8282, 0.893], "n_unweighted": 1670, "n_events_unweighted": 1424, "weighted_population": 113522526, "df": 25}, "diabetes_range_a1c": {"domain": "A1c >= 6.5%, no diabetes diagnosis", "weight": "WTMECPRP", "note": "share of all adults with diabetes-range A1c who report no diabetes diagnosis", "estimate": 0.2307, "se": 0.0155, "ci95": [0.1987, 0.2627], "n_unweighted": 1172, "n_events_unweighted": 285, "weighted_population": 23666969, "df": 25}}, "e3": {"cats": {"Less than 6%": {"est": 0.356, "ci": [0.3137, 0.3983]}, "Less than 7%": {"est": 0.3679, "ci": [0.3178, 0.418]}, "Less than 8%": {"est": 0.0398, "ci": [0.0234, 0.0562]}, "Less than 9%": {"est": 0.0044, "ci": [0.0001, 0.0087]}, "Less than 10%": {"est": 0.0102, "ci": [0.0024, 0.0179]}, "Provider did not specify goal": {"est": 0.1382, "ci": [0.1048, 0.1716]}, "Don't know": {"est": 0.0825, "ci": [0.0573, 0.1078]}, "Refused": {"est": 0.001, "ci": [0.0003, 0.0018]}}, "nogoal": {"estimate": 0.2207, "se": 0.0174, "ci95": [0.185, 0.2565], "n_unweighted": 1123, "n_events_unweighted": 278, "weighted_population": 24268725, "df": 25}, "n": 1201}, "papers": {"n": 55, "humans": 53, "per_rule": {"GLY_SAFETY": [{"a": "Umpierrez", "y": "2024", "j": "Diabetes Care", "t": "Hyperglycemic Crises in Adults With Diabetes: A Consensus Report.", "pmid": "39052901", "type": "Consensus report"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "9. Pharmacologic Approaches to Glycemic Treatment: Standards of Care in Diabetes-2026", "pmid": "41358900", "type": "Guideline / recommendation"}], "DM_RANGE_BOTH": [{"a": "International Expert Committee", "y": "2009", "j": "Diabetes Care", "t": "International Expert Committee report on the role of the A1C assay in the diagnosis of diabetes.", "pmid": "19502545", "type": "Expert committee report"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026", "pmid": "41358893", "type": "Guideline / recommendation"}], "DM_RANGE_A1C": [{"a": "International Expert Committee", "y": "2009", "j": "Diabetes Care", "t": "International Expert Committee report on the role of the A1C assay in the diagnosis of diabetes.", "pmid": "19502545", "type": "Expert committee report"}, {"a": "Selvin", "y": "2007", "j": "Arch Intern Med", "t": "Short-term variability in measures of glycemia and implications for the classification of diabetes.", "pmid": "17646610", "type": "Cohort (repeat testing)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026", "pmid": "41358893", "type": "Guideline / recommendation"}], "DM_RANGE_FPG": [{"a": "International Expert Committee", "y": "2009", "j": "Diabetes Care", "t": "International Expert Committee report on the role of the A1C assay in the diagnosis of diabetes.", "pmid": "19502545", "type": "Expert committee report"}, {"a": "Selvin", "y": "2007", "j": "Arch Intern Med", "t": "Short-term variability in measures of glycemia and implications for the classification of diabetes.", "pmid": "17646610", "type": "Cohort (repeat testing)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026", "pmid": "41358893", "type": "Guideline / recommendation"}], "DM_DISCORDANT": [{"a": "International Expert Committee", "y": "2009", "j": "Diabetes Care", "t": "International Expert Committee report on the role of the A1C assay in the diagnosis of diabetes.", "pmid": "19502545", "type": "Expert committee report"}, {"a": "Selvin", "y": "2007", "j": "Arch Intern Med", "t": "Short-term variability in measures of glycemia and implications for the classification of diabetes.", "pmid": "17646610", "type": "Cohort (repeat testing)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026", "pmid": "41358893", "type": "Guideline / recommendation"}], "PRE_A1C": [{"a": "Tuomilehto", "y": "2001", "j": "N Engl J Med", "t": "Prevention of type 2 diabetes mellitus by changes in lifestyle among subjects with impaired glucose tolerance.", "pmid": "11333990", "type": "RCT"}, {"a": "Knowler", "y": "2002", "j": "N Engl J Med", "t": "Reduction in the incidence of type 2 diabetes with lifestyle intervention or metformin.", "pmid": "11832527", "type": "RCT"}, {"a": "Gong", "y": "2019", "j": "Lancet Diabetes Endocrinol", "t": "Morbidity and mortality after lifestyle intervention for people with impaired glucose tolerance: 30-year results of the Da Qing Diabetes Pre", "pmid": "31036503", "type": "RCT (30-year follow-up)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026", "pmid": "41358893", "type": "Guideline / recommendation"}], "PRE_FPG": [{"a": "Tuomilehto", "y": "2001", "j": "N Engl J Med", "t": "Prevention of type 2 diabetes mellitus by changes in lifestyle among subjects with impaired glucose tolerance.", "pmid": "11333990", "type": "RCT"}, {"a": "Knowler", "y": "2002", "j": "N Engl J Med", "t": "Reduction in the incidence of type 2 diabetes with lifestyle intervention or metformin.", "pmid": "11832527", "type": "RCT"}, {"a": "Gong", "y": "2019", "j": "Lancet Diabetes Endocrinol", "t": "Morbidity and mortality after lifestyle intervention for people with impaired glucose tolerance: 30-year results of the Da Qing Diabetes Pre", "pmid": "31036503", "type": "RCT (30-year follow-up)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026", "pmid": "41358893", "type": "Guideline / recommendation"}], "PRE_METFORMIN": [{"a": "Knowler", "y": "2002", "j": "N Engl J Med", "t": "Reduction in the incidence of type 2 diabetes with lifestyle intervention or metformin.", "pmid": "11832527", "type": "RCT"}, {"a": "Diabetes Prevention Program Research Gro", "y": "2009", "j": "Lancet", "t": "10-year follow-up of diabetes incidence and weight loss in the Diabetes Prevention Program Outcomes Study.", "pmid": "19878986", "type": "RCT follow-up (DPPOS)"}, {"a": "Aroda", "y": "2017", "j": "Diabetologia", "t": "Metformin for diabetes prevention: insights gained from the Diabetes Prevention Program/Diabetes Prevention Program Outcomes Study.", "pmid": "28770322", "type": "RCT secondary analysis"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "3. Prevention or Delay of Diabetes and Associated Comorbidities: Standards of Care in Diabetes-2026", "pmid": "41358891", "type": "Guideline / recommendation"}], "NORMAL_RESCREEN": [{"a": "WHO Expert Consultation", "y": "2004", "j": "Lancet", "t": "Appropriate body-mass index for Asian populations and its implications for policy and intervention strategies.", "pmid": "14726171", "type": "Expert consultation"}, {"a": "Araneta", "y": "2015", "j": "Diabetes Care", "t": "Optimum BMI cut points to screen asian americans for type 2 diabetes.", "pmid": "25665815", "type": "Cross-sectional cohort"}, {"a": "US Preventive Services Task Force", "y": "2021", "j": "JAMA", "t": "Screening for Prediabetes and Type 2 Diabetes: US Preventive Services Task Force Recommendation Statement.", "pmid": "34427594", "type": "Guideline / recommendation"}, {"a": "Jonas", "y": "2021", "j": "JAMA", "t": "Screening for Prediabetes and Type 2 Diabetes: Updated Evidence Report and Systematic Review for the US Preventive Services Task Force.", "pmid": "34427595", "type": "Meta-analysis"}], "SCREEN_ORDER": [{"a": "US Preventive Services Task Force", "y": "2021", "j": "JAMA", "t": "Screening for Prediabetes and Type 2 Diabetes: US Preventive Services Task Force Recommendation Statement.", "pmid": "34427594", "type": "Guideline / recommendation"}, {"a": "Jonas", "y": "2021", "j": "JAMA", "t": "Screening for Prediabetes and Type 2 Diabetes: Updated Evidence Report and Systematic Review for the US Preventive Services Task Force.", "pmid": "34427595", "type": "Meta-analysis"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026", "pmid": "41358893", "type": "Guideline / recommendation"}], "DM_A1C_ABOVE_GOAL": [{"a": "UK Prospective Diabetes Study (UKPDS) Gr", "y": "1998", "j": "Lancet", "t": "Intensive blood-glucose control with sulphonylureas or insulin compared with conventional treatment and risk of complications in patients wi", "pmid": "9742976", "type": "RCT"}, {"a": "Holman", "y": "2008", "j": "N Engl J Med", "t": "10-year follow-up of intensive glucose control in type 2 diabetes.", "pmid": "18784090", "type": "RCT follow-up (UKPDS)"}, {"a": "Action to Control Cardiovascular Risk in", "y": "2008", "j": "N Engl J Med", "t": "Effects of intensive glucose lowering in type 2 diabetes.", "pmid": "18539917", "type": "RCT"}, {"a": "ADVANCE Collaborative Group", "y": "2008", "j": "N Engl J Med", "t": "Intensive blood glucose control and vascular outcomes in patients with type 2 diabetes.", "pmid": "18539916", "type": "RCT"}], "DM_A1C_INDIVIDUALIZE": [{"a": "Action to Control Cardiovascular Risk in", "y": "2008", "j": "N Engl J Med", "t": "Effects of intensive glucose lowering in type 2 diabetes.", "pmid": "18539917", "type": "RCT"}, {"a": "Kirkman", "y": "2012", "j": "J Am Geriatr Soc", "t": "Diabetes in older adults: a consensus report.", "pmid": "23106132", "type": "Consensus report"}, {"a": "Lipska", "y": "2015", "j": "JAMA Intern Med", "t": "Potential overtreatment of diabetes mellitus in older adults with tight glycemic control.", "pmid": "25581565", "type": "Cross-sectional (NHANES)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026", "pmid": "41358894", "type": "Guideline / recommendation"}], "DM_A1C_MISSING": [{"a": "UK Prospective Diabetes Study (UKPDS) Gr", "y": "1998", "j": "Lancet", "t": "Intensive blood-glucose control with sulphonylureas or insulin compared with conventional treatment and risk of complications in patients wi", "pmid": "9742976", "type": "RCT"}, {"a": "Holman", "y": "2008", "j": "N Engl J Med", "t": "10-year follow-up of intensive glucose control in type 2 diabetes.", "pmid": "18784090", "type": "RCT follow-up (UKPDS)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026", "pmid": "41358894", "type": "Guideline / recommendation"}], "DM_A1C_AT_GOAL": [{"a": "UK Prospective Diabetes Study (UKPDS) Gr", "y": "1998", "j": "Lancet", "t": "Intensive blood-glucose control with sulphonylureas or insulin compared with conventional treatment and risk of complications in patients wi", "pmid": "9742976", "type": "RCT"}, {"a": "Holman", "y": "2008", "j": "N Engl J Med", "t": "10-year follow-up of intensive glucose control in type 2 diabetes.", "pmid": "18784090", "type": "RCT follow-up (UKPDS)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026", "pmid": "41358894", "type": "Guideline / recommendation"}], "DM_OVERTREATMENT": [{"a": "Action to Control Cardiovascular Risk in", "y": "2008", "j": "N Engl J Med", "t": "Effects of intensive glucose lowering in type 2 diabetes.", "pmid": "18539917", "type": "RCT"}, {"a": "Kirkman", "y": "2012", "j": "J Am Geriatr Soc", "t": "Diabetes in older adults: a consensus report.", "pmid": "23106132", "type": "Consensus report"}, {"a": "Lipska", "y": "2015", "j": "JAMA Intern Med", "t": "Potential overtreatment of diabetes mellitus in older adults with tight glycemic control.", "pmid": "25581565", "type": "Cross-sectional (NHANES)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026", "pmid": "41358894", "type": "Guideline / recommendation"}], "DM_KIDNEY_ANNUAL": [{"a": "Chronic Kidney Disease Prognosis Consort", "y": "2010", "j": "Lancet", "t": "Association of estimated glomerular filtration rate and albuminuria with all-cause and cardiovascular mortality in general population cohort", "pmid": "20483451", "type": "Meta-analysis"}, {"a": "Fox", "y": "2012", "j": "Lancet", "t": "Associations of kidney disease measures with mortality and end-stage renal disease in individuals with and without diabetes: a meta-analysis", "pmid": "23013602", "type": "Meta-analysis"}, {"a": "Alfego", "y": "2021", "j": "Diabetes Care", "t": "Chronic Kidney Disease Testing Among At-Risk Adults in the U.S. Remains Low: Real-World Evidence From a National Laboratory Database.", "pmid": "34353883", "type": "Retrospective cohort (lab data)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "11. Chronic Kidney Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358881", "type": "Guideline / recommendation"}], "DM_UACR": [{"a": "Chronic Kidney Disease Prognosis Consort", "y": "2010", "j": "Lancet", "t": "Association of estimated glomerular filtration rate and albuminuria with all-cause and cardiovascular mortality in general population cohort", "pmid": "20483451", "type": "Meta-analysis"}, {"a": "Fox", "y": "2012", "j": "Lancet", "t": "Associations of kidney disease measures with mortality and end-stage renal disease in individuals with and without diabetes: a meta-analysis", "pmid": "23013602", "type": "Meta-analysis"}, {"a": "Perkovic", "y": "2019", "j": "N Engl J Med", "t": "Canagliflozin and Renal Outcomes in Type 2 Diabetes and Nephropathy.", "pmid": "30990260", "type": "RCT"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "11. Chronic Kidney Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358881", "type": "Guideline / recommendation"}], "DM_EGFR": [{"a": "Chronic Kidney Disease Prognosis Consort", "y": "2010", "j": "Lancet", "t": "Association of estimated glomerular filtration rate and albuminuria with all-cause and cardiovascular mortality in general population cohort", "pmid": "20483451", "type": "Meta-analysis"}, {"a": "Fox", "y": "2012", "j": "Lancet", "t": "Associations of kidney disease measures with mortality and end-stage renal disease in individuals with and without diabetes: a meta-analysis", "pmid": "23013602", "type": "Meta-analysis"}, {"a": "Inker", "y": "2021", "j": "N Engl J Med", "t": "New Creatinine- and Cystatin C-Based Equations to Estimate GFR without Race.", "pmid": "34554658", "type": "Equation development (cohorts)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "11. Chronic Kidney Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358881", "type": "Guideline / recommendation"}], "DM_EGFR_SEVERE": [{"a": "Chronic Kidney Disease Prognosis Consort", "y": "2010", "j": "Lancet", "t": "Association of estimated glomerular filtration rate and albuminuria with all-cause and cardiovascular mortality in general population cohort", "pmid": "20483451", "type": "Meta-analysis"}, {"a": "Fox", "y": "2012", "j": "Lancet", "t": "Associations of kidney disease measures with mortality and end-stage renal disease in individuals with and without diabetes: a meta-analysis", "pmid": "23013602", "type": "Meta-analysis"}, {"a": "Inker", "y": "2021", "j": "N Engl J Med", "t": "New Creatinine- and Cystatin C-Based Equations to Estimate GFR without Race.", "pmid": "34554658", "type": "Equation development (cohorts)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "11. Chronic Kidney Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358881", "type": "Guideline / recommendation"}], "DM_STATIN_START": [{"a": "Colhoun", "y": "2004", "j": "Lancet", "t": "Primary prevention of cardiovascular disease with atorvastatin in type 2 diabetes in the Collaborative Atorvastatin Diabetes Study (CARDS): ", "pmid": "15325833", "type": "RCT"}, {"a": "Cholesterol Treatment Trialists' (CTT) C", "y": "2008", "j": "Lancet", "t": "Efficacy of cholesterol-lowering therapy in 18,686 people with diabetes in 14 randomised trials of statins: a meta-analysis.", "pmid": "18191683", "type": "Meta-analysis"}, {"a": "Grundy SM", "y": "2019", "j": "Circulation", "t": "2018 AHA/ACC/AACVPR/AAPA/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Blood Cholesterol", "pmid": "30586774", "type": "Guideline / recommendation"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358899", "type": "Guideline / recommendation"}], "DM_STATIN_ASCVD": [{"a": "Cholesterol Treatment Trialists' (CTT) C", "y": "2008", "j": "Lancet", "t": "Efficacy of cholesterol-lowering therapy in 18,686 people with diabetes in 14 randomised trials of statins: a meta-analysis.", "pmid": "18191683", "type": "Meta-analysis"}, {"a": "Cholesterol Treatment Trialists\u2019 (CTT) C", "y": "2010", "j": "Lancet", "t": "Efficacy and safety of more intensive lowering of LDL cholesterol: a meta-analysis of data from 170,000 participants in 26 randomised trials", "pmid": "21067804", "type": "Meta-analysis"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358899", "type": "Guideline / recommendation"}], "DM_STATIN_INTENSIFY": [{"a": "Cholesterol Treatment Trialists' (CTT) C", "y": "2008", "j": "Lancet", "t": "Efficacy of cholesterol-lowering therapy in 18,686 people with diabetes in 14 randomised trials of statins: a meta-analysis.", "pmid": "18191683", "type": "Meta-analysis"}, {"a": "Cholesterol Treatment Trialists\u2019 (CTT) C", "y": "2010", "j": "Lancet", "t": "Efficacy and safety of more intensive lowering of LDL cholesterol: a meta-analysis of data from 170,000 participants in 26 randomised trials", "pmid": "21067804", "type": "Meta-analysis"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358899", "type": "Guideline / recommendation"}], "DM_LIPID_ANNUAL": [{"a": "Cholesterol Treatment Trialists' (CTT) C", "y": "2008", "j": "Lancet", "t": "Efficacy of cholesterol-lowering therapy in 18,686 people with diabetes in 14 randomised trials of statins: a meta-analysis.", "pmid": "18191683", "type": "Meta-analysis"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358899", "type": "Guideline / recommendation"}], "DM_BP": [{"a": "ACCORD Study Group", "y": "2010", "j": "N Engl J Med", "t": "Effects of intensive blood-pressure control in type 2 diabetes mellitus.", "pmid": "20228401", "type": "RCT"}, {"a": "Emdin", "y": "2015", "j": "JAMA", "t": "Blood pressure lowering in type 2 diabetes: a systematic review and meta-analysis.", "pmid": "25668264", "type": "Meta-analysis"}, {"a": "Brunstr\u00f6m", "y": "2016", "j": "BMJ", "t": "Effect of antihypertensive treatment at different blood pressure levels in patients with diabetes mellitus: systematic review and meta-analy", "pmid": "26920333", "type": "Meta-analysis"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358899", "type": "Guideline / recommendation"}], "TG_SEVERE": [{"a": "Murphy", "y": "2013", "j": "JAMA Intern Med", "t": "Hypertriglyceridemia and acute pancreatitis.", "pmid": "23183821", "type": "Cohort"}, {"a": "Pedersen", "y": "2016", "j": "JAMA Intern Med", "t": "Nonfasting Mild-to-Moderate Hypertriglyceridemia and Risk of Acute Pancreatitis.", "pmid": "27820614", "type": "Prospective cohort"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358899", "type": "Guideline / recommendation"}], "LDL_SEVERE": [{"a": "Cholesterol Treatment Trialists\u2019 (CTT) C", "y": "2010", "j": "Lancet", "t": "Efficacy and safety of more intensive lowering of LDL cholesterol: a meta-analysis of data from 170,000 participants in 26 randomised trials", "pmid": "21067804", "type": "Meta-analysis"}, {"a": "Grundy SM", "y": "2019", "j": "Circulation", "t": "2018 AHA/ACC/AACVPR/AAPA/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Blood Cholesterol", "pmid": "30586774", "type": "Guideline / recommendation"}, {"a": "Khera AV", "y": "2016", "j": "J Am Coll Cardiol", "t": "Diagnostic Yield and Clinical Utility of Sequencing Familial Hypercholesterolemia Genes in Patients With Severe Hypercholesterolemia", "pmid": "27050191", "type": "Cohort (genetic sequencing)"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "10. Cardiovascular Disease and Risk Management: Standards of Care in Diabetes-2026", "pmid": "41358899", "type": "Guideline / recommendation"}], "LIVER_FIB4_INDET": [{"a": "Sterling", "y": "2006", "j": "Hepatology", "t": "Development of a simple noninvasive index to predict significant fibrosis in patients with HIV/HCV coinfection.", "pmid": "16729309", "type": "Cohort (index derivation)"}, {"a": "Shah", "y": "2009", "j": "Clin Gastroenterol Hepatol", "t": "Comparison of noninvasive markers of fibrosis in patients with nonalcoholic fatty liver disease.", "pmid": "19523535", "type": "Cohort (validation)"}, {"a": "Rinella", "y": "2023", "j": "Hepatology", "t": "AASLD Practice Guidance on the clinical assessment and management of nonalcoholic fatty liver disease.", "pmid": "36727674", "type": "Guideline / practice guidance"}, {"a": "Younossi", "y": "2019", "j": "J Hepatol", "t": "The global epidemiology of NAFLD and NASH in patients with type 2 diabetes: A systematic review and meta-analysis.", "pmid": "31279902", "type": "Meta-analysis"}], "LIVER_FIB4_HIGH": [{"a": "Sterling", "y": "2006", "j": "Hepatology", "t": "Development of a simple noninvasive index to predict significant fibrosis in patients with HIV/HCV coinfection.", "pmid": "16729309", "type": "Cohort (index derivation)"}, {"a": "Shah", "y": "2009", "j": "Clin Gastroenterol Hepatol", "t": "Comparison of noninvasive markers of fibrosis in patients with nonalcoholic fatty liver disease.", "pmid": "19523535", "type": "Cohort (validation)"}, {"a": "Rinella", "y": "2023", "j": "Hepatology", "t": "AASLD Practice Guidance on the clinical assessment and management of nonalcoholic fatty liver disease.", "pmid": "36727674", "type": "Guideline / practice guidance"}, {"a": "Younossi", "y": "2019", "j": "J Hepatol", "t": "The global epidemiology of NAFLD and NASH in patients with type 2 diabetes: A systematic review and meta-analysis.", "pmid": "31279902", "type": "Meta-analysis"}], "A1C_RELIABILITY": [{"a": "English", "y": "2015", "j": "Diabetologia", "t": "The effect of anaemia and abnormalities of erythrocyte indices on HbA1c analysis: a systematic review.", "pmid": "25994072", "type": "Systematic review"}, {"a": "Radin", "y": "2014", "j": "J Gen Intern Med", "t": "Pitfalls in hemoglobin A1c measurement: when results may be misleading.", "pmid": "24002631", "type": "Narrative review"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "2. Diagnosis and Classification of Diabetes: Standards of Care in Diabetes-2026", "pmid": "41358893", "type": "Guideline / recommendation"}, {"a": "American Diabetes Association Profession", "y": "2025", "j": "Diabetes Care", "t": "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026", "pmid": "41358894", "type": "Guideline / recommendation"}], "METSYN": [{"a": "Alberti", "y": "2009", "j": "Circulation", "t": "Harmonizing the metabolic syndrome: a joint interim statement of the International Diabetes Federation Task Force on Epidemiology and Preven", "pmid": "19805654", "type": "Joint statement (criteria)"}, {"a": "Mottillo", "y": "2010", "j": "J Am Coll Cardiol", "t": "The metabolic syndrome and cardiovascular risk a systematic review and meta-analysis.", "pmid": "20863953", "type": "Meta-analysis"}]}}, "commits": [{"h": "ab86618", "a": "Vaishnavi Hemal Jariwala", "t": "13:29", "s": "Initial push of the folder structure and readme"}, {"h": "c05eedc", "a": "Vaishnavi Hemal Jariwala", "t": "13:37", "s": "Udpate the readme and structure"}, {"h": "d1c2795", "a": "Mayank Gandhi", "t": "13:47", "s": "Revise README for clarity and formatting improvements"}, {"h": "40ee50e", "a": "Vaishnavi Hemal Jariwala", "t": "13:55", "s": "Adding the dataset"}, {"h": "0e648ae", "a": "mayankgandhi13", "t": "13:59", "s": "schemas: panel, plan, grade (draft 2020-12) and rule table spec with trigger_expr grammar"}, {"h": "a35a046", "a": "mayankgandhi13", "t": "13:59", "s": "rules: all README \u00a76 rules in rule_table.csv with trigger_expr; notes.md"}, {"h": "8964295", "a": "mayankgandhi13", "t": "14:02", "s": "backend: normalizer (units, BP mean, CKD-EPI 2021), CSV rule engine with safe ast evaluator, planner, FastAPI endpoints, 24 tests"}, {"h": "9207396", "a": "mayankgandhi13", "t": "14:04", "s": "grader: LLM extraction (structured outputs, schema-validated, cached) + deterministic comparison; POST /grade; Patient C clinician plans with hand labels"}, {"h": "b2c8ca8", "a": "KARTHIKGODUGOLLA", "t": "14:34", "s": "processed nhanes_dm data"}, {"h": "78739f5", "a": "Vaishnavi Hemal Jariwala", "t": "14:41", "s": "Plans for backend and frontend"}, {"h": "d81f11f", "a": "mayankgandhi13", "t": "14:58", "s": "ml: NHANES build script, E2 undiagnosed gap, E1 tree vs ADA/USPSTF, E3 A1c goals (weighted, Taylor CIs)"}, {"h": "6d3eef9", "a": "mayankgandhi13", "t": "15:09", "s": "evidence: PubMed-verified papers per rule (39 refs, human-subject flags), rule_pmids.json, data sources"}, {"h": "3301831", "a": "mayankgandhi13", "t": "15:19", "s": "frontend: Streamlit demo with Doctor, Patient, Grader and Results tabs"}, {"h": "9d7981d", "a": "mayankgandhi13", "t": "15:29", "s": "demo: one-page pipeline + results summary (HTML)"}, {"h": "8f96d70", "a": "Ayush Varma", "t": "15:32", "s": "Integrate frontend and backend (#1)"}, {"h": "6f30601", "a": "mayankgandhi13", "t": "15:47", "s": "rules: ASCVD statin at any age, LDL <55 with ASCVD, eGFR <30 referral, screening-test rule, 12-month wording; 5 new tests"}, {"h": "0c23e7a", "a": "mayankgandhi13", "t": "15:47", "s": "demo: results page rule count 24"}, {"h": "c16ec83", "a": "mayankgandhi13", "t": "16:07", "s": "rules: FIB-4 liver screening, A1c reliability caveat, random glucose safety, cystatin C wording; 6 new PubMed-verified papers"}, {"h": "9105dad", "a": "mayankgandhi13", "t": "16:07", "s": "evidence: PubMed-verified papers per rule (45 refs, human-subject flags), rule_pmids.json, data sources, rebuild script"}, {"h": "15abaa3", "a": "mayankgandhi13", "t": "16:10", "s": "frontend: remove Streamlit demo (React app is the team frontend)"}, {"h": "9db3c00", "a": "Vaishnavi Hemal Jariwala", "t": "16:35", "s": "data: synthetic multi-visit diabetes trajectories (96 patients x 4 visits, 12 scenarios)"}, {"h": "f50fa02", "a": "mayankgandhi13", "t": "16:38", "s": "corpus: auto-fill the Evidence Library from evidence/papers.csv (22 open-access papers from PMC, text rendering when no PDF)"}, {"h": "8679f1e", "a": "mayankgandhi13", "t": "16:41", "s": "rules: overtreatment in older adults, LDL >= 190, missing A1c in known diabetes; 2 new verified papers"}, {"h": "0b75274", "a": "mayankgandhi13", "t": "16:41", "s": "demo: results page rule count 30"}, {"h": "a8e1e25", "a": "mayankgandhi13", "t": "16:47", "s": "evidence watch: PubMed new-evidence search per rule, ADA Standards edition check + section links, PubChem records; API + CLI, reports only"}, {"h": "7884aec", "a": "Vaishnavi Hemal Jariwala", "t": "16:50", "s": "backend: /analyze runs the guideline rule engine (rules/rule_table.csv) with paper evidence per rule"}, {"h": "899b7f4", "a": "mayankgandhi13", "t": "16:53", "s": "corpus: commit the 22 open-access evidence PDFs so the Evidence Library works without downloading"}, {"h": "5ebc8dc", "a": "mayankgandhi13", "t": "17:03", "s": "backend: mount rule engine + grader + evidence watch at /api/guideline on the platform server"}, {"h": "5fc67d8", "a": "Vaishnavi Hemal Jariwala", "t": "17:07", "s": "frontend: use the real backend by default (VITE_USE_MOCKS=false)"}, {"h": "3d8f3ce", "a": "mayankgandhi13", "t": "17:11", "s": "evidence watch: fix full checks timing out (background job + GET /evidence/latest), batch summaries, retry rate limits, route order"}, {"h": "74dc19f", "a": "Vaishnavi Hemal Jariwala", "t": "17:11", "s": "corpus: add LDL_SEVERE evidence papers (2018 AHA/ACC cholesterol guideline, FH gene sequencing study) and link them in the manifest"}, {"h": "fa75369", "a": "mayankgandhi13", "t": "17:23", "s": "tests: end-to-end pipeline validation on 384 synthetic visits (invariants, independent ADA oracle, scenario stories, threshold boundaries)"}]}</script>
+<script>/* In-browser replica of backend/app/guideline (safe_expr + normalizer + engine). Rules come from rule_table.csv. */
+(function (root) {
+  "use strict";
+  const PRIOS = ["urgent", "high", "moderate", "routine"];
+  const GRADE = { A: 0, B: 1, C: 2, E: 3 };
+  const EXCEED = new Set(["hba1c", "fpg", "ldl", "hdl", "tg", "tc", "uacr", "egfr", "sbp", "dbp", "creatinine"]);
+  const CONSTS = { true: true, false: false, null: null, True: true, False: false, None: null };
+
+  // ---------- tokenizer + parser (Python expression subset) ----------
+  function tokenize(src) {
+    const out = []; let i = 0;
+    const re = /\s*(?:(\d+\.\d*|\d*\.\d+|\d+)|([A-Za-z_][A-Za-z_0-9]*)|(<=|>=|==|!=|<|>)|([()+\-*/,])|("[^"]*"|'[^']*'))/y;
+    while (i < src.length) {
+      re.lastIndex = i;
+      const m = re.exec(src);
+      if (!m || m[0].length === 0) { if (/^\s*$/.test(src.slice(i))) break; throw new Error("bad token at " + src.slice(i)); }
+      i = re.lastIndex;
+      if (m[1] !== undefined) out.push({ t: "num", v: parseFloat(m[1]) });
+      else if (m[2] !== undefined) {
+        const w = m[2];
+        if (w === "and" || w === "or" || w === "not") out.push({ t: w });
+        else out.push({ t: "name", v: w });
+      } else if (m[3] !== undefined) out.push({ t: "cmp", v: m[3] });
+      else if (m[4] !== undefined) out.push({ t: m[4] });
+      else out.push({ t: "str", v: m[5].slice(1, -1) });
+    }
+    return out;
+  }
+
+  function parse(src) {
+    const tk = tokenize(src); let p = 0;
+    const peek = () => tk[p], eat = (t) => { if (!tk[p] || tk[p].t !== t) throw new Error(`expected ${t} in ${src}`); return tk[p++]; };
+    function orE() { let n = andE(); const xs = [n]; while (peek() && peek().t === "or") { p++; xs.push(andE()); } return xs.length > 1 ? { k: "or", xs } : n; }
+    function andE() { let n = notE(); const xs = [n]; while (peek() && peek().t === "and") { p++; xs.push(notE()); } return xs.length > 1 ? { k: "and", xs } : n; }
+    function notE() { if (peek() && peek().t === "not") { p++; return { k: "not", x: notE() }; } return cmpE(); }
+    function cmpE() {
+      const first = addE(); const ops = [], rest = [];
+      while (peek() && peek().t === "cmp") { ops.push(tk[p++].v); rest.push(addE()); }
+      return ops.length ? { k: "cmp", xs: [first, ...rest], ops } : first;
+    }
+    function addE() { let n = mulE(); while (peek() && (peek().t === "+" || peek().t === "-")) { const o = tk[p++].t; n = { k: "bin", o, a: n, b: mulE() }; } return n; }
+    function mulE() { let n = unE(); while (peek() && (peek().t === "*" || peek().t === "/")) { const o = tk[p++].t; n = { k: "bin", o, a: n, b: unE() }; } return n; }
+    function unE() { if (peek() && peek().t === "-") { p++; return { k: "neg", x: unE() }; } return atom(); }
+    function atom() {
+      const t = tk[p++];
+      if (!t) throw new Error("unexpected end in " + src);
+      if (t.t === "num") return { k: "const", v: t.v };
+      if (t.t === "str") return { k: "const", v: t.v };
+      if (t.t === "(") { const n = orE(); eat(")"); return n; }
+      if (t.t === "name") {
+        if (peek() && peek().t === "(") {
+          if (!["present", "missing", "count"].includes(t.v)) throw new Error("disallowed call " + t.v);
+          p++; const args = [];
+          if (peek().t !== ")") { args.push(orE()); while (peek().t === ",") { p++; args.push(orE()); } }
+          eat(")"); return { k: "call", f: t.v, args };
+        }
+        if (t.v in CONSTS) return { k: "const", v: CONSTS[t.v] };
+        return { k: "name", v: t.v };
+      }
+      throw new Error("unexpected token in " + src);
+    }
+    const n = orE();
+    if (p !== tk.length) throw new Error("trailing tokens in " + src);
+    return n;
+  }
+
+  const CMP = { "<": (a, b) => a < b, "<=": (a, b) => a <= b, ">": (a, b) => a > b, ">=": (a, b) => a >= b,
+                "==": (a, b) => a === b, "!=": (a, b) => a !== b };
+  const isNum = (x) => typeof x === "number";
+
+  function ev(n, env, tr) {
+    switch (n.k) {
+      case "const": return n.v;
+      case "name":
+        if (!(n.v in env)) throw new Error("unknown variable " + n.v);
+        tr.names.add(n.v); return env[n.v];
+      case "and": for (const x of n.xs) if (!ev(x, env, tr)) return false; return true;
+      case "or": for (const x of n.xs) if (ev(x, env, tr)) return true; return false;
+      case "not": return !ev(n.x, env, tr);
+      case "neg": { const v = ev(n.x, env, tr); return v === null ? null : -v; }
+      case "bin": {
+        const a = ev(n.a, env, tr), b = ev(n.b, env, tr);
+        if (a === null || b === null) return null;
+        return n.o === "+" ? a + b : n.o === "-" ? a - b : n.o === "*" ? a * b : a / b;
+      }
+      case "cmp": {
+        const vals = n.xs.map((x) => ev(x, env, tr)); const pending = [];
+        for (let i = 0; i < n.ops.length; i++) {
+          const a = vals[i], b = vals[i + 1];
+          if (a === null || b === null || a === undefined || b === undefined) return false;
+          if (!CMP[n.ops[i]](a, b)) return false;
+          const la = n.xs[i], lb = n.xs[i + 1];
+          if (la.k === "name" && EXCEED.has(la.v) && isNum(b)) pending.push([la.v, a, b]);
+          else if (lb.k === "name" && EXCEED.has(lb.v) && isNum(a)) pending.push([lb.v, b, a]);
+        }
+        tr.cross.push(...pending); return true;
+      }
+      case "call": {
+        if (n.f === "present" || n.f === "missing") { const v = ev(n.args[0], env, tr); return n.f === "present" ? v !== null && v !== undefined : v === null || v === undefined; }
+        return n.args.reduce((c, a) => c + (ev(a, env, tr) ? 1 : 0), 0);
+      }
+    }
+    throw new Error("cannot evaluate " + n.k);
+  }
+
+  // ---------- normalizer ----------
+  function pyRound(x, d) { const m = Math.pow(10, d); return Math.round((x + Number.EPSILON * Math.sign(x)) * m) / m; }
+
+  function ckdEpi2021(scr, age, sex) {
+    if (scr === null || scr === undefined || age === null || age === undefined || !(sex === "M" || sex === "F") || scr <= 0) return null;
+    const f = sex === "F", k = f ? 0.7 : 0.9, a = f ? -0.241 : -0.302, r = scr / k;
+    let e = 142 * Math.pow(Math.min(r, 1), a) * Math.pow(Math.max(r, 1), -1.2) * Math.pow(0.9938, age);
+    if (f) e *= 1.012;
+    return pyRound(e, 1);
+  }
+
+  const LAB_VARS = { hba1c: "hba1c", fasting_glucose: "fpg", ldl_c: "ldl", hdl_c: "hdl", total_cholesterol: "tc",
+    triglycerides: "tg", uacr: "uacr", creatinine: "creatinine", fasting_insulin: "insulin", random_glucose: "rpg",
+    ast: "ast", alt: "alt", platelets: "platelets", hemoglobin: "hemoglobin" };
+
+  function normalize(panel) {
+    const labs = panel.labs || {}, env = {};
+    for (const [k, v] of Object.entries(LAB_VARS)) {
+      const raw = labs[k];
+      const val = raw === undefined || raw === null ? null : (typeof raw === "object" ? raw.value : raw);
+      env[v] = val === null || val === undefined ? null : pyRound(+val, 2);
+    }
+    const sex = panel.sex, age = panel.age;
+    const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+    const sb = (panel.sbp || []).filter((x) => x !== null), db = (panel.dbp || []).filter((x) => x !== null);
+    env.sbp = sb.length ? pyRound(mean(sb), 1) : null;
+    env.dbp = db.length ? pyRound(mean(db), 1) : null;
+    env.egfr = ckdEpi2021(env.creatinine, age, sex);
+    Object.assign(env, {
+      age, sex, bmi: panel.bmi ?? null, waist: panel.waist_cm ?? null, asian: panel.race_eth === "nh_asian",
+      has_diabetes: !!panel.has_diabetes, on_statin: !!panel.on_statin, on_insulin: !!panel.on_insulin,
+      on_sulfonylurea: !!panel.on_sulfonylurea, family_hx: !!panel.family_hx_diabetes, cvd_history: !!panel.cvd_history,
+      smoker: !!panel.smoker, htn_history: !!panel.htn_history,
+    });
+    const ge = (v, t) => v !== null && v >= t, lt = (v, t) => v !== null && v < t;
+    const a1c = env.hba1c, fpg = env.fpg;
+    const bpHigh = ge(env.sbp, 130) || ge(env.dbp, 80);
+    const dmRange = ge(a1c, 6.5) || ge(fpg, 126);
+    const preRange = (a1c !== null && a1c >= 5.7 && a1c < 6.5) || (fpg !== null && fpg >= 100 && fpg < 126);
+    env.prediabetes = preRange && !dmRange;
+    env.glycemia_normal = (a1c !== null || fpg !== null) && !preRange && !dmRange;
+    env.bp_high = bpHigh;
+    env.risk_factor = env.family_hx || env.cvd_history || env.htn_history || bpHigh || lt(env.hdl, 35) || (env.tg !== null && env.tg > 250);
+    env.cv_risk_factor = env.cvd_history || env.htn_history || bpHigh || env.smoker || ge(env.uacr, 30) || lt(env.egfr, 60) || ge(env.ldl, 100);
+    env.waist_high = ge(env.waist, sex === "M" ? 102 : 88);
+    env.hdl_low = lt(env.hdl, sex === "M" ? 40 : 50);
+    const { ast, alt, platelets: plt } = env;
+    env.fib4 = [age, ast, alt, plt].every((x) => x !== null && x !== undefined) && alt > 0 && plt > 0 ? pyRound(age * ast / (plt * Math.sqrt(alt)), 2) : null;
+    env.anemia = env.hemoglobin !== null && env.hemoglobin < (sex === "M" ? 13 : 12);
+    env.hypo_risk_meds = env.on_insulin || env.on_sulfonylurea;
+    env.pathway = env.has_diabetes ? "B" : "A";
+    return env;
+  }
+
+  // ---------- engine ----------
+  function compileRules(rules) { return rules.map((r) => ({ ...r, ast: parse(r.trig) })); }
+
+  function sortKey(r, ex) { return [PRIOS.indexOf(r.prio), GRADE[(r.grade || "").toUpperCase()] ?? 9, -ex, r.id]; }
+  function cmpKey(a, b) { for (let i = 0; i < a.length; i++) { if (a[i] < b[i]) return -1; if (a[i] > b[i]) return 1; } return 0; }
+  function mergeKey(r) { const t = (r.tests || []).find((x) => x !== "*") || ""; return (r.types && r.types[0] ? r.types[0] : r.id) + "|" + t; }
+  function addDays(iso, d) { const t = new Date(iso + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + d); return t.toISOString().slice(0, 10); }
+
+  function run(compiled, panel) {
+    const env = normalize(panel);
+    const fired = [], skipped = [];
+    for (const r of compiled) {
+      if (!(r.pw === "any" || r.pw === env.pathway)) { skipped.push({ id: r.id, why: "pathway" }); continue; }
+      const tr = { names: new Set(), cross: [] };
+      if (!ev(r.ast, env, tr)) { skipped.push({ id: r.id, why: "trigger" }); continue; }
+      const ex = tr.cross.reduce((m, [, v, t]) => (t ? Math.max(m, Math.abs(v - t) / Math.abs(t)) : m), 0);
+      const values = {}; [...tr.names].sort().forEach((n) => (values[n] = env[n]));
+      fired.push({ rule: r, ex: Math.round(ex * 1e4) / 1e4, values });
+    }
+    fired.sort((a, b) => cmpKey(sortKey(a.rule, a.ex), sortKey(b.rule, b.ex)));
+    const groups = new Map();
+    for (const f of fired) { const k = mergeKey(f.rule); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(f); }
+    const actions = [];
+    for (const members of groups.values()) {
+      const p = members[0].rule, retest = Math.min(...members.map((m) => m.rule.days));
+      actions.push({ key: sortKey(p, members[0].ex), priority: p.prio, action: p.doc, patient: p.pt, retest,
+        due: addDays(panel.panel_date, retest), rule_ids: members.map((m) => m.rule.id),
+        sources: [...new Set(members.flatMap((m) => m.rule.src.split(";").map((s) => s.trim() + " " + m.rule.sec)))],
+        team_judgment: members.some((m) => m.rule.tj) });
+    }
+    actions.sort((a, b) => cmpKey(a.key, b.key));
+    actions.forEach((a, i) => (a.rank = i + 1));
+    return { env, pathway: env.pathway, fired, skipped, actions };
+  }
+
+  const api = { parse, normalize, ckdEpi2021, compileRules, run };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.BWEngine = api;
+})(typeof window !== "undefined" ? window : globalThis);
+</script>
+<script>
+(function () {
+  "use strict";
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const E = window.BWEngine;
+  const RULES = E.compileRules(D.rules);
+  const RMO = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const fmtDate = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const pc = D.patients.patient_c, runC = E.run(RULES, pc);
+  const pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
+
+  // ---------------------------------------------------------------- scenes
+  const S = [];
+  const scene = (title, dur, caps, build) => S.push({ title, dur, caps, build });
+  const rv = (html, cls = "") => `<div class="reveal ${cls}">${html}</div>`;
+
+  scene("The gap", 11000, [[0, "NHANES 2017–March 2020, survey-weighted: most US adults with prediabetes-range labs were never told."],
+    [5500, "And people who are told get different plans, depending on who they see."]], (el) => {
+    const e2 = D.e2, e3 = D.e3;
+    el.innerHTML = `<div class="s-grid" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)">
+      <div class="s-card" style="background:transparent;border:0;padding:0">
+        <div class="s-big" id="big">${(e2.prediabetes_a1c.estimate * 100).toFixed(1)}%</div>
+        <p style="font-size:1.15rem">of US adults with a prediabetes-range HbA1c (5.7–6.4%) were never told they had prediabetes or diabetes.</p>
+        <svg viewBox="0 0 400 34" style="width:100%;max-width:420px">
+          <rect x="0" y="12" width="400" height="6" rx="3" fill="var(--scr-line)"/>
+          <rect id="ci" x="${e2.prediabetes_a1c.ci95[0] * 400}" y="8" width="0" height="14" rx="3" fill="var(--scr-teal-dim)" stroke="var(--scr-teal)"/>
+          <text x="0" y="33" fill="var(--scr-ink2)" font-size="10" font-family="var(--mono)">0%</text><text x="400" y="33" fill="var(--scr-ink2)" font-size="10" font-family="var(--mono)" text-anchor="end">100%</text>
+        </svg>
+        <p class="s-muted">95% CI ${pct(e2.prediabetes_a1c.ci95[0], 1)}–${pct(e2.prediabetes_a1c.ci95[1], 1)} · n = ${e2.prediabetes_a1c.n_unweighted.toLocaleString()} · one blood draw per person, so "lab-defined", not diagnosed</p>
+      </div>
+      <div style="display:grid;gap:12px">
+        ${rv(`<div class="stat"><span class="v">${pct(e2.prediabetes_fpg.estimate)}</span><span>with prediabetes-range <b>fasting glucose</b> were never told</span></div>`)}
+        ${rv(`<div class="stat"><span class="v">${pct(e2.diabetes_range_a1c.estimate)}</span><span>of adults with a diabetes-range A1c report <b>no diabetes diagnosis</b></span></div>`)}
+        ${rv(`<div class="stat"><span class="v">${pct(e3.nogoal.estimate)}</span><span>of adults with diagnosed diabetes had <b>no A1c goal</b> or didn't know it</span></div>`)}
+        ${rv(`<div class="stat"><span class="v">${pct(e3.cats["Less than 6%"].est)}</span><span>were told a goal <b>under 6%</b>, stricter than ADA's general goal of under 7%</span></div>`)}
+      </div></div>`;
+    const ci = $("#ci", el), w = (e2.prediabetes_a1c.ci95[1] - e2.prediabetes_a1c.ci95[0]) * 400;
+    return [[300, () => { ci.style.transition = "width 1.2s ease"; ci.setAttribute("width", w); }],
+            ...[...el.querySelectorAll(".reveal")].map((r, i) => [1400 + i * 1100, () => r.classList.add("on")])];
+  });
+
+  scene("One panel in", 10000, [[0, "Patient C: known type 2 diabetes. One blood panel with vitals and history comes in as JSON."],
+    [5000, "Every lab is optional. The panel schema is JSON Schema 2020-12, shared by the backend, the grader and the tests."]], (el) => {
+    const L = pc.labs, rows = [["HbA1c", L.hba1c, "%", L.hba1c >= 7], ["Urine albumin/creatinine", L.uacr, "mg/g", L.uacr >= 30],
+      ["Creatinine", L.creatinine, "mg/dL", false], ["LDL-C", L.ldl_c, "mg/dL", false], ["HDL-C", L.hdl_c, "mg/dL", false],
+      ["Triglycerides", L.triglycerides, "mg/dL", false], ["AST / ALT", `${L.ast} / ${L.alt}`, "U/L", false],
+      ["Platelets", L.platelets, "10³/µL", false], ["Hemoglobin", L.hemoglobin, "g/dL", false],
+      ["BP readings", pc.sbp.map((s, i) => `${s}/${pc.dbp[i]}`).join(", "), "mmHg", true]];
+    const json = JSON.stringify({ panel_date: pc.panel_date, age: pc.age, sex: pc.sex, has_diabetes: pc.has_diabetes, on_statin: pc.on_statin,
+      htn_history: pc.htn_history, labs: { hba1c: L.hba1c, uacr: L.uacr, creatinine: L.creatinine, ldl_c: L.ldl_c } }, null, 1)
+      .replace(/"([a-z_0-9]+)":/g, '<span class="k">"$1"</span>:').replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>');
+    el.innerHTML = `<div class="s-grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)">
+      <div class="s-card"><div class="s-muted">${esc(pc.label)} · ${pc.age} ${pc.sex} · on statin · hypertension</div>
+        <div class="lab">${rows.map((r) => rv(`<span>${r[0]}</span><span class="v">${r[1]} ${r[2]}</span><span class="f">${r[3] ? "H" : ""}</span>`, "")).join("")}</div></div>
+      <div class="s-card">${rv(`<div class="s-muted">POST /analyze · panel.schema.json</div><pre class="code">${json}</pre>`)}</div></div>`;
+    el.querySelectorAll(".lab .reveal").forEach((r) => (r.style.display = "contents"));
+    const items = [...el.querySelectorAll(".lab .reveal")];
+    return [...items.map((r, i) => [200 + i * 380, () => r.classList.add("on")]), [4600, () => el.querySelector(".s-card:last-child .reveal").classList.add("on")]];
+  });
+
+  scene("Normalize", 11000, [[0, "The normalizer turns raw values into what the rules read: eGFR from creatinine, mean blood pressure, a liver fibrosis score."],
+    [6000, "Known diabetes switches the patient to the monitoring pathway. Screening rules no longer apply."]], (el) => {
+    const env = runC.env, L = pc.labs;
+    el.innerHTML = `<div class="s-grid">
+      ${rv(`<div class="s-card"><div class="s-muted">Kidney · CKD-EPI 2021, race-free</div><div class="formula">142 × min(Scr/κ,1)<sup>α</sup> × max(Scr/κ,1)<sup>−1.200</sup> × 0.9938<sup>age</sup> × 1.012 (female)</div>
+        <div class="formula">Scr ${L.creatinine} · age ${pc.age} · ${pc.sex} → <b>eGFR ${env.egfr}</b> mL/min/1.73m²</div></div>`)}
+      ${rv(`<div class="s-card"><div class="s-muted">Blood pressure · mean of readings</div><div class="formula">(${pc.sbp.join(" + ")}) / ${pc.sbp.length} → <b>${env.sbp}</b><br>(${pc.dbp.join(" + ")}) / ${pc.dbp.length} → <b>${env.dbp}</b></div>
+        <div class="formula">ADA target &lt; 130/80 → above target</div></div>`)}
+      ${rv(`<div class="s-card"><div class="s-muted">Liver · FIB-4 (Sterling 2006)</div><div class="formula">age × AST / (platelets × √ALT)<br>${pc.age} × ${L.ast} / (${L.platelets} × √${L.alt}) → <b>${env.fib4}</b></div>
+        <div class="formula">&lt; 1.3 low risk · 1.3–2.67 check · &gt; 2.67 refer</div></div>`)}
+    </div>
+    ${rv(`<div class="lanes"><div class="lane" id="laneA"><b>Pathway A · screening</b><span class="s-muted">no known diabetes: confirm, prediabetes, rescreen</span></div>
+      <div class="lane" id="laneB"><b>Pathway B · monitoring</b><span class="s-muted">known diabetes: A1c goal, kidney, BP, lipids, overtreatment</span></div></div>`)}`;
+    const r = [...el.querySelectorAll(".reveal")];
+    return [[300, () => r[0].classList.add("on")], [1600, () => r[1].classList.add("on")], [2900, () => r[2].classList.add("on")],
+            [5200, () => r[3].classList.add("on")], [6400, () => $("#laneB", el).classList.add("on")]];
+  });
+
+  scene("30 rules, one table", 13000, [[0, "Thirty rules live in rules/rule_table.csv. A clinician can change a threshold without touching code."],
+    [3000, "Rules for the other pathway are set aside. Each remaining trigger is checked by a safe expression evaluator, never eval()."],
+    [8000, "Three rules fire for Patient C. Each one shows the values it read."]], (el) => {
+    const fired = new Set(runC.fired.map((f) => f.rule.id));
+    el.innerHTML = `<div class="chips" id="chips">${D.rules.map((r) => `<div class="chip" data-id="${r.id}" data-pw="${r.pw}"><span>${r.id}</span><em>${r.pw}</em></div>`).join("")}</div>
+      <div class="s-grid" id="trigs" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))"></div>`;
+    const chips = [...el.querySelectorAll(".chip")];
+    const other = chips.filter((c) => c.dataset.pw !== "any" && c.dataset.pw !== runC.pathway);
+    const mine = chips.filter((c) => !other.includes(c));
+    const beats = [[3000, () => other.forEach((c) => c.classList.add("dim"))]];
+    mine.forEach((c, i) => {
+      beats.push([3800 + i * 170, () => c.classList.add("scan")]);
+      beats.push([3800 + i * 170 + 160, () => { c.classList.remove("scan"); c.classList.add(fired.has(c.dataset.id) ? "fire" : "no"); }]);
+    });
+    beats.push([8000, () => {
+      $("#trigs", el).innerHTML = runC.fired.map((f) => {
+        const vals = Object.entries(f.values).filter(([k]) => !["pathway"].includes(k)).map(([k, v]) => `${k} = <b>${v === true ? "true" : v === false ? "false" : v}</b>`).join(" · ");
+        return `<div class="s-card reveal on"><span class="pill p-${f.rule.prio}">${f.rule.prio}</span><b class="mono" style="font-size:.85rem">${f.rule.id}</b>
+          <div class="trig">${esc(f.rule.trig)}</div><div class="trig">${vals} → <b>fires</b></div></div>`;
+      }).join("");
+    }]);
+    return beats;
+  });
+
+  scene("Rank, date, merge", 11000, [[0, "The planner ranks by priority, then evidence grade, then how far a value is past its threshold."],
+    [5500, "Each action gets a due date: panel date plus the rule's retest interval. Duplicate retests merge to the earliest date."]], (el) => {
+    const acts = runC.actions, ex = Object.fromEntries(runC.fired.map((f) => [f.rule.id, f.ex]));
+    const start = new Date(pc.panel_date + "T00:00:00Z"), maxD = Math.max(...acts.map((a) => a.retest)) + 20;
+    const x = (d) => 40 + (d / maxD) * 640;
+    el.innerHTML = `<div class="s-grid" style="grid-template-columns:minmax(0,1fr)">
+      ${acts.map((a) => rv(`<div class="s-card act"><span class="rank">${a.rank}</span><div><span class="pill p-${a.priority}">${a.priority}</span>
+        <span class="s-muted"> · due ${fmtDate(a.due)} (${a.retest} d) · ${a.rule_ids.join(", ")} · ${Math.round((ex[a.rule_ids[0]] || 0) * 100)}% past threshold</span>
+        <div style="margin-top:4px">${esc(a.action)}</div></div></div>`)).join("")}
+      ${rv(`<div class="tl"><svg viewBox="0 0 720 70" role="img" aria-label="Due dates on a timeline">
+        <line x1="40" y1="30" x2="690" y2="30" stroke="var(--scr-line)" stroke-width="2"/>
+        <circle cx="40" cy="30" r="5" fill="var(--scr-ink2)"/><text x="40" y="58" fill="var(--scr-ink2)" font-size="11" text-anchor="middle" font-family="var(--mono)">${fmtDate(pc.panel_date)}</text>
+        ${[...new Set(acts.map((a) => a.retest))].map((d) => {
+          const as = acts.filter((a) => a.retest === d);
+          return `<g><circle cx="${x(d)}" cy="30" r="8" fill="var(--scr-teal)"/><text x="${x(d)}" y="34" fill="var(--scr)" font-size="10" font-weight="700" text-anchor="middle">${as.map((a) => a.rank).join("")}</text>
+          <text x="${x(d)}" y="58" fill="var(--scr-ink)" font-size="11" text-anchor="middle" font-family="var(--mono)">${fmtDate(as[0].due)}</text></g>`;
+        }).join("")}</svg></div>`)}</div>`;
+    const r = [...el.querySelectorAll(".reveal")];
+    return r.map((n, i) => [400 + i * 1500, () => n.classList.add("on")]);
+  });
+
+  scene("Every action is cited", 12000, [[0, "Each action carries its rule, its guideline section and PubMed-verified papers. A clinician can check every call."],
+    [6500, "The evidence watch looks for new papers and ADA updates, but it only reports. A person accepts a paper before anything changes."]], (el) => {
+    const per = D.papers.per_rule;
+    el.innerHTML = `<div class="s-grid" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+      <div style="display:grid;gap:10px">${runC.actions.map((a) => rv(`<div class="s-card"><div><span class="pill p-${a.priority}">${a.rule_ids[0]}</span> <span class="s-muted">${a.sources.join(" · ")}</span></div>
+        ${(per[a.rule_ids[0]] || []).slice(0, 2).map((p) => `<div class="s-muted">${esc(p.a)} ${p.y} · <i>${esc(p.t.slice(0, 80))}${p.t.length > 80 ? "…" : ""}</i> · ${esc(p.j)} · PMID ${p.pmid}</div>`).join("")}</div>`)).join("")}</div>
+      <div style="display:grid;gap:10px">
+        ${rv(`<div class="kpi"><div class="v">${D.papers.n}</div><div class="s-muted">references checked against PubMed · ${D.papers.humans} human-subject studies</div></div>`)}
+        ${rv(`<div class="kpi"><div class="v">22</div><div class="s-muted">open-access papers indexed in the app's Evidence Library</div></div>`)}
+        ${rv(`<div class="s-card"><b>Evidence watch</b><div class="s-muted">PubMed · new trials, meta-analyses, guidelines per rule</div>
+          <div class="s-muted">ADA Standards of Care · 2026 is the latest edition ✓ · 8 sections linked</div><div class="s-muted">PubChem · metformin, CID 4091</div></div>`)}
+      </div></div>`;
+    const r = [...el.querySelectorAll(".reveal")];
+    return r.map((n, i) => [300 + i * 1300, () => n.classList.add("on")]);
+  });
+
+  scene("Two clinicians, one grader", 15000, [[0, "Two clinicians write different follow-up plans for Patient C."],
+    [4000, "Claude only extracts: each sentence becomes an item from a fixed vocabulary, validated against a schema."],
+    [9000, "Plain Python compares those items with the rule plan. Both plans score 67%, for different reasons."]], (el) => {
+    const G = Object.values(D.grader);
+    const mark = { matched: ["m-ok", "✓ matched"], missed: ["m-bad", "✗ missed"], interval_mismatch: ["m-warn", "⏱ wrong interval"], extra: ["m-x", "＋ extra"] };
+    el.innerHTML = `<div class="s-grid">${G.map((g, gi) => `<div class="s-card"><b>Clinician ${gi + 1}</b>
+      <div class="s-muted typed" data-text="${esc(g.text)}"></div>
+      <div class="reveal xs">${g.extracted.map((x) => `<span class="xchip">${x.action_type}${x.test ? " · " + x.test : ""}${x.interval_days ? " · " + x.interval_days + " d" : ""}</span>`).join("")}</div>
+      <div class="reveal ms" style="display:grid;gap:4px">${g.items.map((i) => `<div style="font-size:.85rem"><span class="mark ${mark[i.status][0]}">${mark[i.status][1]}</span>
+        <span class="mono s-muted"> ${i.rule_id || i.action_type}</span>${i.status === "interval_mismatch" ? `<span class="s-muted"> · ${i.clinician_interval_days} d vs ${i.reference_interval_days} ± ${i.tolerance_days} d</span>` : ""}</div>`).join("")}
+        <div style="margin-top:6px"><span class="kpi" style="display:inline-block;padding:6px 10px"><span class="v" style="font-size:1.3rem">${Math.round(g.summary.score * 100)}%</span></span>
+        <span class="s-muted"> first item matches the top priority: ${g.top ? "yes" : "no"}</span></div></div></div>`).join("")}</div>`;
+    const typed = [...el.querySelectorAll(".typed")], xs = [...el.querySelectorAll(".xs")], ms = [...el.querySelectorAll(".ms")];
+    const typeOut = (node, ms_) => {
+      const t = node.dataset.text; if (RMO) { node.textContent = t; node.classList.remove("typed"); return; }
+      const step = Math.max(8, Math.floor(ms_ / t.length)); let i = 0;
+      const tick = () => { if (!node.isConnected) return; node.textContent = t.slice(0, ++i); if (i < t.length) setTimeout(tick, step); else node.classList.remove("typed"); };
+      tick();
+    };
+    return [[200, () => typed.forEach((n) => typeOut(n, 3200))], [4300, () => xs[0].classList.add("on")], [5000, () => xs[1].classList.add("on")],
+            [9200, () => ms[0].classList.add("on")], [10200, () => ms[1].classList.add("on")]];
+  });
+
+  scene("Checked on national data", 11000, [[0, "A decision tree trained on non-glycemic NHANES features is compared with the ADA and USPSTF screening criteria."],
+    [5500, "Under 35, ADA's criteria would flag 60% of adults with lab-defined dysglycemia. USPSTF starts at 35, so it flags none."]], (el) => {
+    const u = D.e1.age_under_35, o = D.e1.overall;
+    const rows = [["ADA", u.ADA.weighted.sensitivity, o.ADA.weighted.sensitivity], ["Decision tree", u.TREE.weighted.sensitivity, o.TREE.weighted.sensitivity], ["USPSTF 2021", u.USPSTF.weighted.sensitivity, o.USPSTF.weighted.sensitivity]];
+    const bar = (v, y, id) => `<rect id="${id}" x="130" y="${y}" width="0" height="20" rx="3" fill="${id.startsWith("u0") ? "var(--scr-teal)" : "var(--scr-ink2)"}" data-w="${v * 290}"/><text x="${136 + v * 290}" y="${y + 15}" fill="var(--scr-ink)" font-size="12" font-family="var(--mono)" class="lbl" opacity="0">${v === 0 ? "0% · starts at 35" : Math.round(v * 100) + "%"}</text>`;
+    el.innerHTML = `<div class="s-grid">
+      <div class="s-card chart"><b>Under 35 · share of dysglycemia flagged</b><svg viewBox="0 0 460 120">${rows.map((r, i) => `<text x="122" y="${22 + i * 34}" fill="var(--scr-ink)" font-size="12" text-anchor="end">${r[0]}</text>${bar(r[1], 8 + i * 34, "u" + i)}`).join("")}</svg></div>
+      <div class="s-card chart"><b>All adults without a diagnosis</b><svg viewBox="0 0 460 120">${rows.map((r, i) => `<text x="122" y="${22 + i * 34}" fill="var(--scr-ink)" font-size="12" text-anchor="end">${r[0]}</text>${bar(r[2], 8 + i * 34, "o" + i)}`).join("")}</svg>
+        <div class="s-muted">ADA flags ${pct(o.ADA.weighted.sensitivity)} but screens ${pct(o.ADA.weighted.screen_rate)} of people. The tree never sees HbA1c or glucose.</div></div></div>`;
+    const grow = (sel) => () => el.querySelectorAll(sel).forEach((r) => { r.style.transition = "width 1s ease"; r.setAttribute("width", r.dataset.w); r.nextElementSibling.style.transition = "opacity .5s .8s"; r.nextElementSibling.setAttribute("opacity", 1); });
+    return [[600, grow("[id^=u]")], [3200, grow("[id^=o]")]];
+  });
+
+  scene("Validated end to end", 12000, [[0, "384 synthetic visits (96 patients × 4 visits) run through the real app: ingest, convert, rule engine, plan."],
+    [6000, "An independent oracle re-implements the ADA thresholds. Three deliberately broken thresholds were all caught."]], (el) => {
+    el.innerHTML = `<div class="s-grid" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+      <div class="s-card"><div class="s-muted">Each square is one synthetic visit</div><div class="grid384" id="g384">${"<i></i>".repeat(384)}</div></div>
+      <div class="kpis">${[["384", "visits analyzed, 0 LLM calls"], ["140", "backend tests passing"], ["3 / 3", "broken thresholds caught"], ["600 / 600", "panels where this page's engine matches Python"]]
+        .map(([v, t]) => rv(`<div class="kpi"><div class="v">${v}</div><div class="s-muted">${t}</div></div>`)).join("")}</div></div>`;
+    const sq = [...el.querySelectorAll("#g384 i")], k = [...el.querySelectorAll(".reveal")];
+    const beats = [];
+    for (let i = 0; i < 384; i += 8) beats.push([300 + i * 11, () => sq.slice(i, i + 8).forEach((s) => s.classList.add("ok"))]);
+    k.forEach((n, i) => beats.push([1500 + i * 1500, () => n.classList.add("on")]));
+    return beats;
+  });
+
+  scene("How it was built", 14000, [[0, "Built in one afternoon by four people. Every commit below is real, from 13:29 to 17:23."],
+    [7000, "Schemas and rules first, then the engine, the grader, national data, evidence, the app integration and validation."]], (el) => {
+    const who = (a) => /vaish/i.test(a) ? "Vaishnavi" : /karthik/i.test(a) ? "Karthik" : /ayush/i.test(a) ? "Ayush" : "Mayank";
+    const col = { Mayank: "var(--scr-teal)", Vaishnavi: "var(--scr-violet)", Karthik: "var(--scr-amber)", Ayush: "var(--scr-red)" };
+    const mins = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+    const t0 = mins(D.commits[0].t), t1 = mins(D.commits[D.commits.length - 1].t);
+    const X = (t) => 30 + ((mins(t) - t0) / (t1 - t0)) * 860;
+    const key = [["schemas", "schemas"], ["rules: all", "30-rule table"], ["backend: normalizer", "rule engine"], ["grader", "grader"], ["ml:", "NHANES"],
+      ["evidence: PubMed-verified papers per rule (39", "evidence"], ["Integrate frontend", "React app"], ["FIB-4", "rule review"], ["synthetic", "synthetic data"],
+      ["evidence watch: PubMed", "evidence watch"], ["/analyze runs", "rules in /analyze"], ["tests: end-to-end", "validation"]];
+    let lane = 0;
+    const labels = D.commits.map((c) => { const k = key.find(([s]) => c.s.includes(s)); return k ? { c, l: k[1], y: (lane++ % 3) } : null; }).filter(Boolean);
+    el.innerHTML = `<div class="s-card tl"><svg viewBox="0 0 920 230" role="img" aria-label="Commit timeline">
+      <line x1="30" y1="150" x2="890" y2="150" stroke="var(--scr-line)" stroke-width="2"/>
+      ${["13:30", "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00"].filter((t) => mins(t) >= t0 && mins(t) <= t1).map((t) => `<line x1="${X(t)}" y1="145" x2="${X(t)}" y2="155" stroke="var(--scr-ink2)"/><text x="${X(t)}" y="172" fill="var(--scr-ink2)" font-size="10" text-anchor="middle" font-family="var(--mono)">${t}</text>`).join("")}
+      ${labels.map((o) => `<g class="lab2" opacity="0"><line x1="${X(o.c.t)}" y1="150" x2="${X(o.c.t)}" y2="${120 - o.y * 36}" stroke="var(--scr-line)"/><text x="${X(o.c.t)}" y="${115 - o.y * 36}" fill="var(--scr-ink)" font-size="11" text-anchor="middle">${o.l}</text></g>`).join("")}
+      ${D.commits.map((c) => `<circle class="dot" cx="${X(c.t)}" cy="150" r="0" fill="${col[who(c.a)]}"><title>${c.t} · ${who(c.a)} · ${esc(c.s)}</title></circle>`).join("")}
+      ${Object.entries(col).map(([n, c], i) => `<circle cx="${40 + i * 120}" cy="205" r="6" fill="${c}"/><text x="${52 + i * 120}" y="209" fill="var(--scr-ink)" font-size="11">${n} · ${D.commits.filter((x) => who(x.a) === n).length}</text>`).join("")}
+    </svg></div>`;
+    const dots = [...el.querySelectorAll(".dot")], labs = [...el.querySelectorAll(".lab2")];
+    const beats = dots.map((d, i) => [300 + i * 190, () => { d.style.transition = "r .3s"; d.setAttribute("r", 7); }]);
+    labs.forEach((l, i) => beats.push([1200 + i * 520, () => { l.style.transition = "opacity .4s"; l.setAttribute("opacity", 1); }]));
+    return beats;
+  });
+
+  // ---------------------------------------------------------------- player
+  const screen = $("#screen"), cap = $("#caption"), bar = $("#bar"), timeEl = $("#time");
+  const total = S.reduce((a, s) => a + s.dur, 0);
+  const SHORT = ["The gap", "Panel", "Normalize", "30 rules", "Plan", "Citations", "Grader", "NHANES", "Validation", "Build"];
+  bar.innerHTML = S.map((s, i) => `<button class="seg" role="tab" style="--w:${s.dur}" data-i="${i}" aria-label="Chapter ${i + 1}: ${s.title}" title="${s.title}"><i></i><b>${SHORT[i] || s.title}</b></button>`).join("");
+  const segs = [...bar.querySelectorAll(".seg")];
+  let idx = 0, elapsed = 0, playing = !RMO, last = 0, beats = [], fired = 0, capI = -1, firstLoad = true;
+  function load(i) {
+    idx = (i + S.length) % S.length; elapsed = 0; fired = 0; capI = -1;
+    const s = S[idx];
+    screen.innerHTML = `<div class="scene"><div class="chap"><span class="n">${String(idx + 1).padStart(2, "0")} / ${S.length}</span><h3>${s.title}</h3></div><div class="body"></div></div>`;
+    const body = screen.querySelector(".body"); body.style.display = "grid"; body.style.gap = "14px";
+    beats = s.build(body).sort((a, b) => a[0] - b[0]);
+    if (RMO || !playing || firstLoad) { beats.forEach((b) => b[1]()); fired = beats.length; firstLoad = false; }
+    segs.forEach((g, j) => { g.setAttribute("aria-selected", j === idx); g.querySelector("i").style.width = j < idx ? "100%" : "0"; });
+    setCaption(); tickUI();
+  }
+  function setCaption() {
+    const s = S[idx]; let k = 0;
+    s.caps.forEach((c, j) => { if (elapsed >= c[0]) k = j; });
+    if (k !== capI) { capI = k; cap.style.opacity = 0; setTimeout(() => { cap.textContent = s.caps[k][1]; cap.style.opacity = 1; }, RMO ? 0 : 150); }
+  }
+  function tickUI() {
+    const before = S.slice(0, idx).reduce((a, s) => a + s.dur, 0), t = before + Math.min(elapsed, S[idx].dur);
+    segs[idx].querySelector("i").style.width = Math.min(100, (elapsed / S[idx].dur) * 100) + "%";
+    const f = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+    timeEl.textContent = `${f(t)} / ${f(total)}`;
+  }
+  function frame(now) {
+    if (playing) {
+      elapsed += Math.min(100, now - last);
+      while (fired < beats.length && beats[fired][0] <= elapsed) beats[fired++][1]();
+      setCaption(); tickUI();
+      if (elapsed >= S[idx].dur) load(idx + 1);
+    }
+    last = now; requestAnimationFrame(frame);
+  }
+  function setPlaying(p) {
+    playing = p;
+    if (p) { while (fired < beats.length) { if (beats[fired][0] > elapsed) break; beats[fired++][1](); } }
+    $("#play").setAttribute("aria-label", p ? "Pause" : "Play");
+    $("#playicon").innerHTML = p ? '<path d="M4 2h3v12H4zM9 2h3v12H9z"/>' : '<path d="M4 2v12l10-6z"/>';
+  }
+  $("#play").onclick = () => setPlaying(!playing);
+  $("#prev").onclick = () => load(idx - 1);
+  $("#next").onclick = () => load(idx + 1);
+  segs.forEach((g) => (g.onclick = () => load(+g.dataset.i)));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.closest("input,select,textarea")) return;
+    if (e.key === " ") { e.preventDefault(); setPlaying(!playing); }
+    if (e.key === "ArrowRight") load(idx + 1);
+    if (e.key === "ArrowLeft") load(idx - 1);
+  });
+  setPlaying(playing); load(0); requestAnimationFrame((t) => { last = t; frame(t); });
+
+  // ---------------------------------------------------------------- sandbox
+  const LABS = [["hba1c", "HbA1c", "%", 4.5, 13, 0.1], ["fasting_glucose", "Fasting glucose", "mg/dL", 60, 350, 1], ["random_glucose", "Random glucose", "mg/dL", 60, 400, 1],
+    ["uacr", "UACR", "mg/g", 0, 400, 1], ["creatinine", "Creatinine", "mg/dL", 0.4, 4, 0.05], ["ldl_c", "LDL-C", "mg/dL", 30, 250, 1],
+    ["hdl_c", "HDL-C", "mg/dL", 20, 100, 1], ["triglycerides", "Triglycerides", "mg/dL", 40, 800, 5], ["ast", "AST", "U/L", 8, 150, 1],
+    ["alt", "ALT", "U/L", 8, 150, 1], ["platelets", "Platelets", "10³/µL", 50, 450, 5], ["hemoglobin", "Hemoglobin", "g/dL", 7, 18, 0.1]];
+  const VITALS = [["sbp", "Systolic BP", "mmHg", 90, 200, 1], ["dbp", "Diastolic BP", "mmHg", 50, 120, 1], ["bmi", "BMI", "kg/m²", 16, 50, 0.1]];
+  const FLAGS = [["has_diabetes", "Known diabetes"], ["on_statin", "On statin"], ["on_insulin", "On insulin"], ["on_sulfonylurea", "On sulfonylurea"],
+    ["cvd_history", "CVD history"], ["htn_history", "Hypertension"], ["family_hx_diabetes", "Family history"], ["smoker", "Smoker"]];
+  const PRESETS = {
+    "Patient A": D.patients.patient_a, "Patient B": D.patients.patient_b, "Patient C": D.patients.patient_c,
+    "Overtreated, 77": { panel_date: "2026-11-29", age: 77, sex: "M", has_diabetes: true, on_statin: true, on_insulin: true, on_sulfonylurea: true, sbp: [126], dbp: [74],
+      labs: { hba1c: 5.6, uacr: 12, creatinine: 1.0, ldl_c: 62 } },
+    "LDL 208": { panel_date: "2026-11-29", age: 45, sex: "F", has_diabetes: false, sbp: [118], dbp: [76], labs: { hba1c: 5.3, ldl_c: 208 } },
+  };
+  let st = {};
+  function loadPreset(name) {
+    const p = JSON.parse(JSON.stringify(PRESETS[name]));
+    st = { panel_date: p.panel_date || "2026-11-29", age: p.age, sex: p.sex, race_eth: p.race_eth, waist_cm: p.waist_cm, labs: { ...(p.labs || {}) },
+      sbp: (p.sbp || []).length ? Math.round(p.sbp.reduce((a, b) => a + b) / p.sbp.length) : null,
+      dbp: (p.dbp || []).length ? Math.round(p.dbp.reduce((a, b) => a + b) / p.dbp.length) : null, bmi: p.bmi ?? null };
+    FLAGS.forEach(([k]) => (st[k] = !!p[k]));
+    document.querySelectorAll("#presets button").forEach((b) => b.setAttribute("aria-pressed", b.textContent === name));
+    drawControls(); compute();
+  }
+  $("#presets").innerHTML = Object.keys(PRESETS).map((n) => `<button type="button" aria-pressed="false">${n}</button>`).join("");
+  document.querySelectorAll("#presets button").forEach((b) => (b.onclick = () => loadPreset(b.textContent)));
+  $("#toggles").innerHTML = FLAGS.map(([k, l]) => `<label><input type="checkbox" id="f-${k}"> ${l}</label>`).join("");
+  FLAGS.forEach(([k]) => ($("#f-" + k).onchange = (e) => { st[k] = e.target.checked; compute(); }));
+  $("#age").oninput = (e) => { st.age = Math.max(18, Math.min(100, +e.target.value || 18)); compute(); };
+  $("#sex").onchange = (e) => { st.sex = e.target.value; compute(); };
+  const rowHTML = ([k, l, u, mn, mx, stp], grp) => `<div class="row" id="row-${k}"><input type="checkbox" id="on-${k}" aria-label="${l} measured">
+    <span class="nm">${l}</span><input type="range" id="r-${k}" min="${mn}" max="${mx}" step="${stp}" aria-label="${l}"><output id="o-${k}"></output></div>`;
+  $("#labs").innerHTML = `<div class="eyebrow">Labs</div>${LABS.map((r) => rowHTML(r)).join("")}<div class="eyebrow" style="margin-top:6px">Vitals</div>${VITALS.map((r) => rowHTML(r)).join("")}`;
+  const getV = (k) => (["sbp", "dbp", "bmi"].includes(k) ? st[k] : st.labs[k]);
+  const setV = (k, v) => { if (["sbp", "dbp", "bmi"].includes(k)) st[k] = v; else if (v === null) delete st.labs[k]; else st.labs[k] = v; };
+  [...LABS, ...VITALS].forEach(([k, , u, mn, mx]) => {
+    const on = $("#on-" + k), r = $("#r-" + k);
+    on.onchange = () => { setV(k, on.checked ? +r.value : null); drawRow(k, u); compute(); };
+    r.oninput = () => { on.checked = true; setV(k, +r.value); drawRow(k, u); compute(); };
+  });
+  function drawRow(k, u) {
+    const v = getV(k), on = v !== null && v !== undefined, spec = [...LABS, ...VITALS].find((x) => x[0] === k);
+    $("#on-" + k).checked = on; $("#row-" + k).classList.toggle("off", !on);
+    if (on) $("#r-" + k).value = v; else $("#r-" + k).value = (spec[3] + spec[4]) / 2;
+    $("#o-" + k).textContent = on ? `${v}` : "–";
+    $("#row-" + k).title = on ? "" : "not measured";
+  }
+  function drawControls() {
+    $("#age").value = st.age; $("#sex").value = st.sex;
+    FLAGS.forEach(([k]) => ($("#f-" + k).checked = st[k]));
+    [...LABS, ...VITALS].forEach(([k, , u]) => drawRow(k, u));
+  }
+  function compute() {
+    const panel = { ...st, sbp: st.sbp != null ? [st.sbp] : [], dbp: st.dbp != null ? [st.dbp] : [] };
+    let r;
+    try { r = E.run(RULES, panel); } catch (e) { $("#plan").innerHTML = `<div class="empty">Could not evaluate: ${esc(e.message)}</div>`; return; }
+    const env = r.env;
+    $("#pathway").textContent = env.pathway === "B" ? "Pathway B · known diabetes, monitoring" : "Pathway A · no known diabetes, screening";
+    const d = [["eGFR", env.egfr], ["FIB-4", env.fib4], ["mean BP", env.sbp != null ? `${env.sbp}/${env.dbp}` : null], ["prediabetes", env.prediabetes],
+      ["risk factor", env.risk_factor], ["anemia", env.anemia]];
+    $("#derived").innerHTML = d.map(([k, v]) => `<span>${k} <b>${v === null || v === undefined ? "—" : v === true ? "yes" : v === false ? "no" : v}</b></span>`).join("");
+    $("#plan").innerHTML = r.actions.length ? r.actions.map((a) => `<div class="pa"><span class="r">${a.rank}</span><div>
+        <div><span class="ppill pp-${a.priority}">${a.priority}</span><span class="meta">due ${fmtDate(a.due)} · ${a.retest} d · ${a.rule_ids.join(", ")}${a.team_judgment ? " · interval is team judgment" : ""}</span></div>
+        <div style="margin:4px 0 2px">${esc(a.action)}</div><div class="meta">${esc(a.sources.join(" · "))}</div></div></div>`).join("")
+      : `<div class="empty">No rule fires for this panel. Try raising HbA1c above 5.7, adding a UACR above 30, or unticking a lab in known diabetes.</div>`;
+    const fired = new Set(r.fired.map((f) => f.rule.id));
+    $("#rgrid").innerHTML = D.rules.map((x) => {
+      const cls = fired.has(x.id) ? "fire" : x.pw !== "any" && x.pw !== env.pathway ? "other" : "";
+      return `<div class="rg ${cls}" title="${esc(x.id)} (${x.pw}) · ${esc(x.trig)} · ${x.prio}, ${x.days} d · ${esc(x.src)} ${esc(x.sec)}">${x.id}</div>`;
+    }).join("");
+  }
+  loadPreset("Patient C");
+})();
+</script>
