@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "rm -rf public/papers && cp -r ../backend/corpus/papers public/papers && VITE_USE_MOCKS=true npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/corpus/documents/:id/pdf", "destination": "/papers/:id.pdf" },
+    { "source": "/((?!papers/|assets/).*)", "destination": "/index.html" }
+  ]
+}
