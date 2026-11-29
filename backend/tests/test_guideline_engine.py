@@ -286,3 +286,34 @@ def test_cystatin_wording():
     from app.guideline.rules import get_rule
     assert "cystatin C" in get_rule("DM_EGFR").action_text_doctor
     assert "cystatin C" in get_rule("DM_EGFR_SEVERE").action_text_doctor
+
+
+# ---------- reported gaps (2026-11-29) ----------
+
+def test_gap_controlled_diabetes_gets_6_month_retest():
+    r = plan(dm(on_statin=True, labs={"hba1c": 6.6}))
+    a = next(a for a in r["actions"] if "DM_A1C_AT_GOAL" in a["rule_ids"])
+    assert a["retest_days"] == 180
+
+
+def test_gap_overtreatment_flagged_not_at_goal():
+    ids = rule_ids(dm(age=77, on_insulin=True, on_sulfonylurea=True, on_statin=True, labs={"hba1c": 5.6}))
+    assert "DM_OVERTREATMENT" in ids and "DM_A1C_AT_GOAL" not in ids
+    a = next(a for a in plan(dm(age=77, on_sulfonylurea=True, on_statin=True, labs={"hba1c": 5.6}))["actions"]
+             if "DM_OVERTREATMENT" in a["rule_ids"])
+    assert a["priority"] == "high"
+    # no hypoglycemia-risk meds, or younger: plain at-goal
+    assert "DM_OVERTREATMENT" not in rule_ids(dm(age=77, on_statin=True, labs={"hba1c": 5.6}))
+    assert "DM_OVERTREATMENT" not in rule_ids(dm(age=55, on_insulin=True, on_statin=True, labs={"hba1c": 5.6}))
+
+
+def test_gap_ldl_190_any_pathway():
+    assert "LDL_SEVERE" in rule_ids(base(age=45, labs={"hba1c": 5.3, "ldl_c": 208}))
+    assert "LDL_SEVERE" in rule_ids(dm(age=35, labs={"ldl_c": 208}))
+    assert "LDL_SEVERE" not in rule_ids(base(age=45, labs={"hba1c": 5.3, "ldl_c": 150}))
+
+
+def test_gap_fasting_glucose_alone():
+    assert rule_ids(base(labs={"fasting_glucose": 160})) == {"DM_RANGE_FPG"}
+    ids = rule_ids(base(has_diabetes=True, on_statin=True, labs={"fasting_glucose": 160, "uacr": 10, "creatinine": 1.0, "ldl_c": 60}))
+    assert "DM_A1C_MISSING" in ids

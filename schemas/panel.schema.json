@@ -76,6 +76,14 @@
       "type": "boolean",
       "default": false
     },
+    "on_insulin": {
+      "type": "boolean",
+      "default": false
+    },
+    "on_sulfonylurea": {
+      "type": "boolean",
+      "default": false
+    },
     "family_hx_diabetes": {
       "type": "boolean",
       "default": false

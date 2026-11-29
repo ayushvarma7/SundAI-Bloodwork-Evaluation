@@ -94,6 +94,8 @@ def normalize(panel: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
         asian=panel.get("race_eth") == "nh_asian",
         has_diabetes=bool(panel.get("has_diabetes")),
         on_statin=bool(panel.get("on_statin", False)),
+        on_insulin=bool(panel.get("on_insulin", False)),
+        on_sulfonylurea=bool(panel.get("on_sulfonylurea", False)),
         family_hx=bool(panel.get("family_hx_diabetes", False)),
         cvd_history=bool(panel.get("cvd_history", False)),
         smoker=bool(panel.get("smoker", False)),
@@ -130,5 +132,6 @@ def normalize(panel: dict[str, Any]) -> tuple[dict[str, Any], list[str]]:
     env["fib4"] = round(age * ast / (plt * alt ** 0.5), 2) if None not in (age, ast, alt, plt) and alt > 0 and plt > 0 else None
     hb = env["hemoglobin"]
     env["anemia"] = hb is not None and hb < (13.0 if sex == "M" else 12.0)  # WHO cut-offs
+    env["hypo_risk_meds"] = env["on_insulin"] or env["on_sulfonylurea"]
     env["pathway"] = "B" if env["has_diabetes"] else "A"
     return env, warnings

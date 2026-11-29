@@ -1,6 +1,6 @@
 # Papers behind each rule
 
-45 references; every PMID checked against PubMed (NCBI E-utilities): title, journal, year and DOI come from the PubMed record, and `human_subjects` from the MeSH tag **Humans** (43 human-subject studies). Machine-readable: [`papers.csv`](papers.csv) and [`rule_pmids.json`](rule_pmids.json) (rule_id → PMIDs). Data sources: [`data_sources.md`](data_sources.md). Rebuild this file with `python evidence/build_papers_md.py`.
+47 references; every PMID checked against PubMed (NCBI E-utilities): title, journal, year and DOI come from the PubMed record, and `human_subjects` from the MeSH tag **Humans** (45 human-subject studies). Machine-readable: [`papers.csv`](papers.csv) and [`rule_pmids.json`](rule_pmids.json) (rule_id → PMIDs). Data sources: [`data_sources.md`](data_sources.md). Rebuild this file with `python evidence/build_papers_md.py`.
 
 Papers support the *rationale* for a rule; thresholds come from the guideline cited in `rules/rule_table.csv` (ADA Standards of Care 2026, USPSTF 2021, KDIGO 2022, AASLD 2023).
 
@@ -78,6 +78,7 @@ Papers support the *rationale* for a rule; thresholds come from the guideline ci
 |---|---|---|---|---|
 | Colhoun (2004). *Primary prevention of cardiovascular disease with atorvastatin in type 2 diabetes in the Collaborative Atorvastatin Diabetes Study (CARDS): multicentre randomised placebo-controlled trial*. Lancet | RCT | yes | CARDS RCT: statin in diabetes without high LDL cut events 37% | [PMID 15325833](https://pubmed.ncbi.nlm.nih.gov/15325833/) · [DOI](https://doi.org/10.1016/S0140-6736(04)16895-5) |
 | Cholesterol Treatment Trialists' (CTT) Collaborators (2008). *Efficacy of cholesterol-lowering therapy in 18,686 people with diabetes in 14 randomised trials of statins: a meta-analysis*. Lancet | Meta-analysis | yes | CTT meta-analysis: 21% fewer major vascular events per mmol/L LDL in diabetes | [PMID 18191683](https://pubmed.ncbi.nlm.nih.gov/18191683/) · [DOI](https://doi.org/10.1016/S0140-6736(08)60104-X) |
+| Grundy SM (2019). *2018 AHA/ACC/AACVPR/AAPA/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Blood Cholesterol*. Circulation | Guideline / recommendation | yes | LDL-C >= 190 mg/dL: high-intensity statin without risk calculation; diabetes 40-75: statin regardless of LDL | [PMID 30586774](https://pubmed.ncbi.nlm.nih.gov/30586774/) · [DOI](https://doi.org/10.1161/CIR.0000000000000625) |
 
 ## Blood pressure (DM_BP)
 
@@ -93,6 +94,13 @@ Papers support the *rationale* for a rule; thresholds come from the guideline ci
 |---|---|---|---|---|
 | Murphy (2013). *Hypertriglyceridemia and acute pancreatitis*. JAMA Intern Med | Cohort | yes | Cohort: pancreatitis risk rises with TG level | [PMID 23183821](https://pubmed.ncbi.nlm.nih.gov/23183821/) · [DOI](https://doi.org/10.1001/2013.jamainternmed.477) |
 | Pedersen (2016). *Nonfasting Mild-to-Moderate Hypertriglyceridemia and Risk of Acute Pancreatitis*. JAMA Intern Med | Prospective cohort | yes | Copenhagen cohort: graded pancreatitis risk with TG | [PMID 27820614](https://pubmed.ncbi.nlm.nih.gov/27820614/) · [DOI](https://doi.org/10.1001/jamainternmed.2016.6875) |
+
+## Very high LDL (LDL_SEVERE)
+
+| Paper | Type | Humans | Key finding | Links |
+|---|---|---|---|---|
+| Cholesterol Treatment Trialists’ (CTT) Collaboration (2010). *Efficacy and safety of more intensive lowering of LDL cholesterol: a meta-analysis of data from 170,000 participants in 26 randomised trials*. Lancet | Meta-analysis | yes | CTT: more intensive LDL lowering gives further event reduction | [PMID 21067804](https://pubmed.ncbi.nlm.nih.gov/21067804/) · [DOI](https://doi.org/10.1016/S0140-6736(10)61350-5) |
+| Khera AV (2016). *Diagnostic Yield and Clinical Utility of Sequencing Familial Hypercholesterolemia Genes in Patients With Severe Hypercholesterolemia*. J Am Coll Cardiol | Cohort (genetic sequencing) | yes | ~2% of people with LDL >= 190 carry an FH mutation, and carriers have markedly higher coronary risk at the same LDL | [PMID 27050191](https://pubmed.ncbi.nlm.nih.gov/27050191/) · [DOI](https://doi.org/10.1016/j.jacc.2016.03.520) |
 
 ## Liver fibrosis screening with FIB-4 (LIVER_FIB4_INDET, LIVER_FIB4_HIGH)
 

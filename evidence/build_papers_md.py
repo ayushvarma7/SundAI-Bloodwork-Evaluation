@@ -22,6 +22,8 @@ GROUPS = [
     ("DM_STATIN_START", "Lipids: statins (DM_STATIN_START, DM_STATIN_ASCVD, DM_STATIN_INTENSIFY, DM_LIPID_ANNUAL)"),
     ("DM_BP", "Blood pressure (DM_BP)"),
     ("TG_SEVERE", "Severe triglycerides (TG_SEVERE)"),
+    ("LDL_SEVERE", "Very high LDL (LDL_SEVERE)"),
+    ("DM_OVERTREATMENT", "Overtreatment in older adults (DM_OVERTREATMENT)"),
     ("LIVER_FIB4_INDET", "Liver fibrosis screening with FIB-4 (LIVER_FIB4_INDET, LIVER_FIB4_HIGH)"),
     ("METSYN", "Metabolic syndrome (METSYN)"),
     ("GRADER", "Why a deterministic engine + grader (design rationale)"),

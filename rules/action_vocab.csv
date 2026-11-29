@@ -26,3 +26,6 @@ DM_STATIN_ASCVD,statin_start|statin_intensify,
 LIVER_FIB4_INDET,liver_evaluation,
 LIVER_FIB4_HIGH,liver_evaluation,
 A1C_RELIABILITY,order_test|other,fasting_glucose|*
+DM_OVERTREATMENT,treatment_adjustment|ask_a1c_goal,hba1c|*
+DM_A1C_MISSING,order_test|routine_retest,hba1c
+LDL_SEVERE,statin_start|statin_intensify,

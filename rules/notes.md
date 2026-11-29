@@ -64,3 +64,15 @@ Rows with `team_judgment = true` in `rule_table.csv` rely on a choice we made, n
 | Cystatin C to confirm eGFR | `DM_EGFR`, `DM_EGFR_SEVERE` wording | KDIGO: cystatin C when creatinine may mislead |
 
 FIB-4 is restricted to age ≥ 35 (poorly validated in younger adults); some guidance uses 2.0 instead of 1.3 above age 65, which we do not model. Intervals for the new rules are team judgment. The panel schema gained 5 optional labs (schema was frozen at 11:30; additive, nothing removed).
+
+## Gaps reported against the 5-rule draft (2026-11-29)
+
+Tested on this 27-rule table: "at goal" (`DM_A1C_AT_GOAL`) and "fasting glucose alone" without diabetes (`DM_RANGE_FPG`) were already covered. Fixed:
+
+| Gap | Fix |
+|---|---|
+| Age 77, A1c 5.6 on insulin + sulfonylurea was told "at goal, continue" | new `DM_OVERTREATMENT` (high, 30 d); `DM_A1C_AT_GOAL` excludes it; panel fields `on_insulin`, `on_sulfonylurea`. ADA §6/§13, Lipska 2015, ACCORD |
+| LDL 208 not flagged (with or without diabetes) | new `LDL_SEVERE` (LDL ≥ 190, any pathway, high, 30 d). 2018 AHA/ACC; Khera 2016 |
+| Known diabetes, glucose 160, no A1c: nothing | new `DM_A1C_MISSING` (moderate, 30 d) |
+
+Thresholds: A1c < 6.5 at age ≥ 65 follows Lipska 2015's "tight control" definition; ADA individualizes goals, so the action asks to discuss, not to stop medicines. Intervals are team judgment.

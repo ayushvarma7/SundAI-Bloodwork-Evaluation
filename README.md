@@ -176,7 +176,9 @@ python scripts/build_nhanes_2017_2020.py --out ../SundAI-Bloodwork-Evaluation/da
 | `SCREEN_ORDER` | A | No A1c **and** no FPG in the panel **and** screening criteria met | Order A1c or FPG (if none in 3 years) | moderate | 30 d | ADA §2; USPSTF 2021 |
 | `DM_A1C_ABOVE_GOAL` | B | A1c ≥ 7 (age < 65) or A1c ≥ 8 (age ≥ 65) | Discuss treatment adjustment | high | 90 d | ADA §6, §13 |
 | `DM_A1C_INDIVIDUALIZE` | B | Age ≥ 65 **and** A1c 7.0–7.9 | Ask what your individual A1c goal is | moderate | 90 d | ADA §6, §13 |
-| `DM_A1C_AT_GOAL` | B | Below the goal above | Continue; retest | routine | 180 d | ADA §6 |
+| `DM_A1C_AT_GOAL` | B | Below the goal above (not when `DM_OVERTREATMENT` fires) | Continue; retest | routine | 180 d | ADA §6 |
+| `DM_OVERTREATMENT` | B | Age ≥ 65 **and** A1c < 6.5 **and** on insulin or sulfonylurea | Assess hypoglycemia; discuss deintensifying | high | 30 d | ADA §6, §13 |
+| `DM_A1C_MISSING` | B | No A1c in the panel | Order A1c (if none in 3–6 months) | moderate | 30 d | ADA §6 |
 | `DM_KIDNEY_ANNUAL` | B | UACR or eGFR missing | Order UACR and eGFR (if not done in 12 months) | moderate | 30 d | ADA §11 |
 | `DM_UACR` | B | UACR ≥ 30 mg/g | Repeat to confirm (2 of 3 over 3–6 mo); discuss kidney protection | high | 90 d | ADA §11; KDIGO 2022 |
 | `DM_EGFR` | B | eGFR 30–59 | Repeat to confirm; discuss kidney evaluation; review medication doses | high | 90 d | ADA §11 |
@@ -186,6 +188,7 @@ python scripts/build_nhanes_2017_2020.py --out ../SundAI-Bloodwork-Evaluation/da
 | `DM_STATIN_INTENSIFY` | B | On statin **and** (LDL ≥ 70 **and** ≥ 1 CV risk factor, **or** ASCVD **and** LDL ≥ 55) | Discuss higher-intensity therapy | moderate | 84 d | ADA §10 |
 | `DM_LIPID_ANNUAL` | B | LDL missing | Order a lipid panel (if not done in 12 months) | routine | 30 d | ADA §10 |
 | `DM_BP` | B | Mean BP ≥ 130/80 | Discuss BP management | moderate | 30 d | ADA §10 |
+| `LDL_SEVERE` | any | LDL ≥ 190 | Discuss high-intensity statin; consider familial hypercholesterolemia evaluation | high | 30 d | 2018 AHA/ACC; ADA §10 |
 | `TG_SEVERE` | any | TG ≥ 500 | Evaluate secondary causes; pancreatitis risk | high | 30 d | ADA §10; 2018 AHA/ACC |
 | `LIVER_FIB4_INDET` | any | Diabetes or prediabetes, age ≥ 35, FIB-4 1.3–2.67 | Discuss liver stiffness assessment (elastography / ELF) | moderate | 90 d | ADA §4; AASLD 2023 |
 | `LIVER_FIB4_HIGH` | any | Diabetes or prediabetes, age ≥ 35, FIB-4 > 2.67 | Discuss hepatology referral | high | 30 d | ADA §4; AASLD 2023 |

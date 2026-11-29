@@ -19,7 +19,7 @@ from .engine import DISCLAIMER, plan
 from .rules import REPO, load_rules
 
 MODEL = "claude-sonnet-5-5"
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 CACHE_PATH = Path(os.environ.get("GRADER_CACHE", REPO / "backend" / ".cache" / "extractions.json"))
 _lock = threading.Lock()
 
@@ -41,7 +41,7 @@ VOCAB_HELP = {
     "lifestyle_program": "diet/exercise/weight-loss counselling or a diabetes prevention (DPP) program",
     "metformin_prevention": "consider metformin to prevent diabetes in someone without diabetes",
     "rescreen": "rescreen for diabetes later after a normal result (e.g. in 3 years)",
-    "treatment_adjustment": "intensify, change, or discuss diabetes treatment",
+    "treatment_adjustment": "intensify, reduce (deintensify), change, or discuss diabetes treatment",
     "ask_a1c_goal": "set, confirm, or individualize the patient's HbA1c goal",
     "routine_retest": "routine monitoring recheck of a lab in known diabetes (e.g. A1c in 3 or 6 months; set test)",
     "order_test": "order a test that was not done (set test)",
