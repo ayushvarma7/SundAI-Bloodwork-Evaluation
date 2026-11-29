@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Panel",
+  "type": "object",
+  "required": ["patient", "panel_date", "results"],
+  "properties": {
+    "patient": {
+      "type": "object",
+      "required": ["age", "sex"],
+      "properties": {
+        "age": { "type": "integer", "minimum": 18, "maximum": 120 },
+        "sex": { "enum": ["M", "F"] },
+        "on_lipid_meds": { "type": "boolean" },
+        "has_diabetes": { "type": "boolean" }
+      }
+    },
+    "panel_date": { "type": "string", "format": "date" },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["biomarker", "value", "unit"],
+        "properties": {
+          "biomarker": {
+            "enum": ["ldl_c", "hdl_c", "triglycerides", "total_cholesterol", "apob", "lpa", "hs_crp", "hba1c", "fasting_glucose"]
+          },
+          "value": { "type": "number" },
+          "unit": { "type": "string" }
+        }
+      }
+    }
+  }
+}

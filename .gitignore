@@ -1,0 +1,21 @@
+# data
+data/raw/*
+data/processed/*
+!data/**/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.joblib
+.ipynb_checkpoints/
+
+# node
+node_modules/
+dist/
+
+# env / os
+.env
+.DS_Store
+.idea/

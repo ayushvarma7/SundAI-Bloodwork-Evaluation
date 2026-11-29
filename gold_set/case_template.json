@@ -1,0 +1,20 @@
+{
+  "case_id": "GS-001",
+  "panel": {
+    "patient": { "age": 52, "sex": "M", "on_lipid_meds": false },
+    "panel_date": "2026-11-29",
+    "results": [
+      { "biomarker": "ldl_c", "value": 195, "unit": "mg/dL" },
+      { "biomarker": "hdl_c", "value": 38, "unit": "mg/dL" },
+      { "biomarker": "triglycerides", "value": 160, "unit": "mg/dL" },
+      { "biomarker": "hba1c", "value": 5.4, "unit": "%" }
+    ]
+  },
+  "expected": {
+    "rule_ids": ["LDL_190", "HDL_LOW_M"],
+    "top_priority": "high",
+    "retest_days": 84
+  },
+  "labeler": "",
+  "notes": ""
+}

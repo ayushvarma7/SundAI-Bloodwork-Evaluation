@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Plan",
+  "type": "object",
+  "required": ["findings", "actions", "disclaimer"],
+  "properties": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule_id", "biomarker", "value", "unit", "threshold", "finding", "priority"],
+        "properties": {
+          "rule_id": { "type": "string" },
+          "biomarker": { "type": "string" },
+          "value": { "type": "number" },
+          "unit": { "type": "string" },
+          "threshold": { "type": "string", "description": "Human-readable, e.g. \">= 190 mg/dL\"" },
+          "finding": { "type": "string" },
+          "priority": { "enum": ["urgent", "high", "moderate", "routine"] },
+          "tree_agrees": { "type": ["boolean", "null"], "description": "null when the tree cannot evaluate this biomarker (e.g. Lp(a))" }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rank", "priority", "action", "patient_text", "due_date", "rule_ids", "citations"],
+        "properties": {
+          "rank": { "type": "integer", "minimum": 1 },
+          "priority": { "enum": ["urgent", "high", "moderate", "routine"] },
+          "action": { "type": "string" },
+          "patient_text": { "type": "string" },
+          "due_date": { "type": "string", "format": "date" },
+          "rule_ids": { "type": "array", "items": { "type": "string" } },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["guideline", "url"],
+              "properties": {
+                "guideline": { "type": "string" },
+                "section": { "type": "string" },
+                "cor": { "type": "string" },
+                "loe": { "type": "string" },
+                "url": { "type": "string" },
+                "pmids": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "disclaimer": { "type": "string" }
+  }
+}
