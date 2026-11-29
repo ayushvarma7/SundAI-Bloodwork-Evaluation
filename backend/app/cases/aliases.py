@@ -29,6 +29,7 @@ LAB_ALIASES: dict[str, tuple[str, str | None]] = {
     **_labs("alt", "U/L", "alt_u_l", "lbxsatsi"),
     **_labs("ast", "U/L", "ast_u_l", "lbxsassi"),
     **_labs("hemoglobin", "g/dL", "hgb", "hemoglobin_g_dl", "lbxhgb"),
+    **_labs("platelets", "10^3/uL", "plt", "platelets_k_ul", "lbxpltsi"),
 }
 
 

@@ -1,12 +1,18 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCases, useDoctors, useEvaluations, useStartEvaluation } from "../api/hooks";
 import { Card } from "../components/Card";
+import { CaseFilterBar } from "../components/CaseFilterBar";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorBox } from "../components/ErrorBox";
 import { RunStatusBadge } from "../components/RunStatusBadge";
 import { Spinner } from "../components/Spinner";
+import { filterCases, type Dataset } from "../lib/caseFilter";
 import { fmtDate } from "../lib/format";
+
+// Each case costs ~8 LLM calls; the backend rejects runs above MAX_CASES_PER_RUN (default 25)
+const MAX_CASES = 25;
+const MAX_LIST = 200;
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -28,6 +34,9 @@ export default function EvaluatePage() {
   const [docIds, setDocIds] = useState<string[]>([]);
   const [judge, setJudge] = useState(true);
   const [consensus, setConsensus] = useState(true);
+  const [query, setQuery] = useState("");
+  const [dataset, setDataset] = useState<Dataset>("all");
+  const shown = useMemo(() => filterCases(cases.data ?? [], query, dataset).slice(0, MAX_LIST), [cases.data, query, dataset]);
 
   useEffect(() => {
     if (doctors.data && docIds.length === 0) setDocIds(doctors.data.map((d) => d.doctor_id));
@@ -36,7 +45,6 @@ export default function EvaluatePage() {
 
   const toggle = (list: string[], set: (v: string[]) => void, id: string) =>
     set(list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
-  const allCases = !!cases.data?.length && caseIds.length === cases.data.length;
   const n = caseIds.length;
 
   return (
@@ -67,13 +75,22 @@ export default function EvaluatePage() {
             <div>
               <div className="mb-1 flex items-center justify-between">
                 <p className="text-sm font-medium">Cases</p>
-                <Toggle label="Select all" checked={allCases} onChange={(v) => setCaseIds(v ? cases.data!.map((c) => c.case_id) : [])} />
+                <span className="text-xs text-slate-500">
+                  {caseIds.length}/{MAX_CASES} selected
+                  {caseIds.length > 0 && (
+                    <button type="button" className="ml-2 underline" onClick={() => setCaseIds([])}>clear</button>
+                  )}
+                </span>
               </div>
+              {!!cases.data?.length && (
+                <CaseFilterBar cases={cases.data} query={query} onQuery={setQuery} dataset={dataset} onDataset={setDataset} />
+              )}
               {cases.isLoading && <Spinner />}
               {cases.data?.length === 0 && <p className="text-sm text-slate-500">No cases yet. Upload some on the Cases page.</p>}
               <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-slate-200 p-2">
-                {cases.data?.map((c) => (
-                  <Toggle key={c.case_id} label={c.label} checked={caseIds.includes(c.case_id)} onChange={() => toggle(caseIds, setCaseIds, c.case_id)} />
+                {shown.map((c) => (
+                  <Toggle key={c.case_id} label={c.label} checked={caseIds.includes(c.case_id)}
+                    onChange={() => (caseIds.includes(c.case_id) || caseIds.length < MAX_CASES) && toggle(caseIds, setCaseIds, c.case_id)} />
                 ))}
               </div>
             </div>

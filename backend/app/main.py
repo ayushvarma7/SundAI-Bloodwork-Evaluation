@@ -45,6 +45,9 @@ async def lifespan(app: FastAPI):
         demo = json.loads((Path(__file__).parent / "demo_cases.json").read_text())
         await ingest_any(demo)
         log.info("seeded demo cases")
+    if settings.auto_import_data:
+        from .data.datasets import import_datasets
+        await import_datasets()
     load_runs()
     log.info("ready (mock_llm=%s, model=%s)", settings.mock_llm, settings.model)
     yield

@@ -48,6 +48,10 @@ def start_run(req: EvaluationRequest) -> EvaluationRun:
     unknown = [c for c in case_ids if not case_exists(c)]
     if not case_ids or unknown:
         raise HTTPException(400, f"Unknown or no cases: {unknown or 'no cases stored'}")
+    if len(case_ids) > settings.max_cases_per_run:
+        raise HTTPException(400, f"Too many cases for one doctor-panel run ({len(case_ids)}); select at most "
+                                 f"{settings.max_cases_per_run} (each case costs ~8 LLM calls). "
+                                 "Set MAX_CASES_PER_RUN to raise the limit.")
     doctor_ids = req.doctor_ids or [d.doctor_id for d in DOCTORS]
     bad = [d for d in doctor_ids if d not in DOCTOR_BY_ID]
     if bad:

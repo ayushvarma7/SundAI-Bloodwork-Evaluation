@@ -27,6 +27,12 @@ class Settings:
     auto_fetch_corpus: bool = _bool("AUTO_FETCH_CORPUS", True)
     # "rules" = deterministic guideline engine (rules/rule_table.csv); "llm" = Claude reference analyst
     analysis_mode: str = os.getenv("ANALYSIS_MODE", "rules").strip().lower()
+    # Datasets imported into the case store on startup (once; re-imported when the file changes)
+    auto_import_data: bool = _bool("AUTO_IMPORT_DATA", True)
+    nhanes_file: Path = REPO_DIR / "data" / "processed" / "nhanes_dm.parquet"
+    synthetic_file: Path = REPO_DIR / "data" / "synthetic" / "patients.json"
+    # Guard against accidentally sending thousands of cases to the LLM doctor panel
+    max_cases_per_run: int = int(os.getenv("MAX_CASES_PER_RUN", "25"))
     storage_dir: Path = Path(os.getenv("STORAGE_DIR", str(BACKEND_DIR / "storage")))
     prompts_dir: Path = BACKEND_DIR / "prompts"
     papers_dir: Path = Path(os.getenv("PAPERS_DIR", str(BACKEND_DIR / "corpus" / "papers")))

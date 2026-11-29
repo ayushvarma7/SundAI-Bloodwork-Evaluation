@@ -1,12 +1,14 @@
 # One-time:  cp .env.example .env   (paste your ANTHROPIC_API_KEY)
 # Then:      make setup && make dev   → open http://localhost:5173
 
-.PHONY: help setup dev backend frontend corpus test contract check-env
+.PHONY: help setup dev backend frontend corpus data rules-report test contract check-env
 
 help:
 	@echo "make setup     install backend (uv) + frontend (npm) dependencies"
 	@echo "make dev       run backend :8000 and frontend :5173 together"
 	@echo "make corpus    rebuild the search index from backend/corpus/papers/*.pdf"
+	@echo "make data      (re)import NHANES + synthetic datasets into the case store (also automatic on first start)"
+	@echo "make rules-report  run all guideline rules over every stored case; summary + storage/reports/rules_report.json"
 	@echo "make test      backend tests (mock LLM, free) + frontend build"
 	@echo "make contract  validate contracts/examples against contracts/openapi.yaml"
 
@@ -31,6 +33,12 @@ frontend:
 
 corpus:
 	cd backend && uv run python -m app.corpus.build_index
+
+data:
+	cd backend && uv run python -m app.data.datasets --force
+
+rules-report:
+	cd backend && uv run python -m app.data.rules_report
 
 test:
 	cd backend && MOCK_LLM=true uv run pytest -q

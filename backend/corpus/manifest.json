@@ -274,6 +274,31 @@
     "DM_EGFR",
     "DM_KIDNEY_ANNUAL"
    ]
+  },
+  {
+   "file": "PMC7403606.pdf",
+   "doc_id": "PMC7403606",
+   "pmcid": "PMC7403606",
+   "pmid": "30586774",
+   "year": 2019,
+   "journal": "Circulation",
+   "title": "2018 AHA/ACC/AACVPR/AAPA/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Blood Cholesterol: Executive Summary",
+   "rule_ids": [
+    "LDL_SEVERE",
+    "DM_STATIN_START"
+   ]
+  },
+  {
+   "file": "PMC5405769.pdf",
+   "doc_id": "PMC5405769",
+   "pmcid": "PMC5405769",
+   "pmid": "27050191",
+   "year": 2016,
+   "journal": "J Am Coll Cardiol",
+   "title": "Diagnostic Yield and Clinical Utility of Sequencing Familial Hypercholesterolemia Genes in Patients With Severe Hypercholesterolemia",
+   "rule_ids": [
+    "LDL_SEVERE"
+   ]
   }
  ]
 }
