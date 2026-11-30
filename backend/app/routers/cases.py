@@ -1,10 +1,12 @@
 import json
 
-from fastapi import APIRouter, HTTPException, Request
+from typing import Literal
+
+from fastapi import APIRouter, HTTPException, Query, Request
 
 from ..cases.ingest import all_cases, ingest_any, load_case
 from ..llm import LLMError
-from ..models import Analysis, CaseSummary, IngestResponse, PatientCase
+from ..models import Analysis, CasePage, CaseSummary, IngestResponse, PatientCase
 from ..rag.generate import analyses_dir, analyze_case, latest_analysis
 
 router = APIRouter(tags=["cases"])
@@ -16,6 +18,44 @@ def list_cases() -> list[CaseSummary]:
                         has_analysis=analyses_dir(c.case_id).exists() and any(analyses_dir(c.case_id).glob("*.json")),
                         created_at=c.created_at)
             for c in all_cases()]
+
+
+FEATURED_PREFIX = "syn-normal_pre_dm-"  # the starred fit -> prediabetic -> diabetic journey
+
+
+def _summary(c: PatientCase) -> CaseSummary:
+    d = analyses_dir(c.case_id)
+    return CaseSummary(case_id=c.case_id, label=c.label, source=c.source, n_labs=len(c.labs),
+                       has_analysis=d.exists() and any(d.glob("*.json")), created_at=c.created_at)
+
+
+def _dataset(c: PatientCase) -> str:
+    if c.case_id.startswith("syn-"):
+        return "synthetic"
+    if c.source.startswith("nhanes"):
+        return "nhanes"
+    return "other"
+
+
+@router.get("/cases/page", response_model=CasePage)
+def page_cases(offset: int = Query(0, ge=0), limit: int = Query(20, ge=1, le=100), q: str = "",
+               dataset: Literal["all", "featured", "nhanes", "synthetic", "other"] = "all") -> CasePage:
+    """One page of case summaries, searched and filtered on the server (featured journey first)."""
+    needle = q.strip().lower()
+    hits = [c for c in all_cases() if not needle or needle in c.label.lower() or needle in c.case_id.lower()]
+    counts = {"all": len(hits), "featured": 0, "nhanes": 0, "synthetic": 0, "other": 0}
+    for c in hits:
+        counts[_dataset(c)] += 1
+        counts["featured"] += c.case_id.startswith(FEATURED_PREFIX)
+    if dataset == "featured":
+        rows = [c for c in hits if c.case_id.startswith(FEATURED_PREFIX)]
+    elif dataset != "all":
+        rows = [c for c in hits if _dataset(c) == dataset]
+    else:
+        rows = hits
+    rows = sorted(rows, key=lambda c: not c.case_id.startswith(FEATURED_PREFIX))  # stable: keeps newest-first within groups
+    return CasePage(items=[_summary(c) for c in rows[offset:offset + limit]], total=len(rows),
+                    offset=offset, limit=limit, counts=counts)
 
 
 @router.post("/cases", response_model=IngestResponse, status_code=201)

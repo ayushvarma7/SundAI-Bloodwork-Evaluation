@@ -6,6 +6,7 @@ import type { EvaluationRun } from "../api/types";
 import { useBookmarks } from "../lib/bookmarks";
 import { fmtDate } from "../lib/format";
 import { BookmarkStar } from "./BookmarkStar";
+import { Pager, usePager } from "./Pager";
 import { EmptyState } from "./EmptyState";
 import { RowsSkeleton } from "./Skeleton";
 
@@ -16,8 +17,9 @@ export function PatientPlansList() {
   const runs = useEvaluations();
   const marks = useBookmarks();
   const list = [...(runs.data ?? [])].sort((a, b) => Number(marks.includes(b.run_id)) - Number(marks.includes(a.run_id)));
+  const pg = usePager(list, 10);
   const details = useQueries({
-    queries: list.slice(0, 30).map((r) => ({
+    queries: pg.rows.map((r) => ({
       queryKey: ["evaluation", r.run_id],
       queryFn: () => api<EvaluationRun>(`/api/evaluations/${encodeURIComponent(r.run_id)}`),
       staleTime: 60_000,
@@ -36,7 +38,7 @@ export function PatientPlansList() {
       {runs.isLoading && <RowsSkeleton rows={4} />}
       {runs.data?.length === 0 && <EmptyState title="No care plans yet" text="Open one of your lab results and ask for a review." />}
       <ul className="grid gap-3 md:grid-cols-2">
-        {list.slice(0, 30).map((r, i) => {
+        {pg.rows.map((r, i) => {
           const d = details[i]?.data;
           const label = d?.cases[0]?.case_label ?? "Lab review";
           const steps = d?.cases[0]?.consensus?.actions.length ?? d?.cases[0]?.reference?.plan.actions.length;
@@ -60,6 +62,7 @@ export function PatientPlansList() {
           );
         })}
       </ul>
+      <Pager pager={pg} label="care plans" />
     </div>
   );
 }

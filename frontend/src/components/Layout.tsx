@@ -4,7 +4,6 @@ import { USE_MOCKS } from "../api/client";
 import { DisclaimerBanner } from "./DisclaimerBanner";
 import { ModeToggle } from "./ModeToggle";
 import { useViewMode } from "../lib/viewMode";
-import { HealthPill } from "./HealthPill";
 
 const NAV = [
   { to: "/", label: "Home", patient: "Home", end: true },
@@ -47,7 +46,6 @@ export function Layout() {
                 MOCK DATA
               </span>
             )}
-            <HealthPill />
           </div>
         </div>
         <DisclaimerBanner />

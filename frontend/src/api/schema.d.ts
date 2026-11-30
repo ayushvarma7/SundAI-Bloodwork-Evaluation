@@ -86,6 +86,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cases/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description One page of case summaries, searched and filtered on the server. Featured journey cases come first. */
+        get: operations["pageCases"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/cases": {
         parameters: {
             query?: never;
@@ -206,6 +223,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/evaluations/{run_id}/clinician": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every saved clinician review in this run (one per case at most). */
+        get: operations["listClinicianReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/evaluations/{run_id}/cases/{case_id}/clinician": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                case_id: components["parameters"]["CaseId"];
+            };
+            cookie?: never;
+        };
+        get: operations["getClinicianReview"];
+        /** @description A human clinician's own plan and 1-5 ratings of the AI plans. Replaces any earlier review. */
+        put: operations["saveClinicianReview"];
+        post?: never;
+        delete: operations["deleteClinicianReview"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -318,6 +372,21 @@ export interface components {
             cases: components["schemas"]["PatientCase"][];
             warnings: string[];
         };
+        CasePage: {
+            items: components["schemas"]["CaseSummary"][];
+            /** @description Rows matching q and dataset */
+            total: number;
+            offset: number;
+            limit: number;
+            /** @description Matches per dataset for the current search */
+            counts: {
+                all: number;
+                featured: number;
+                nhanes: number;
+                synthetic: number;
+                other: number;
+            };
+        };
         CaseSummary: {
             case_id: string;
             label: string;
@@ -422,6 +491,35 @@ export interface components {
             validation: components["schemas"]["Validation"] | null;
             usage: components["schemas"]["Usage"];
             error: string | null;
+        };
+        ClinicianAction: {
+            action_type: components["schemas"]["ActionType"];
+            target: components["schemas"]["Target"];
+            timeframe_days: number | null;
+            priority: components["schemas"]["Priority"];
+            note: string;
+        };
+        ClinicianRating: {
+            /** @description A doctor_id, or 'consensus' */
+            plan_id: string;
+            score: number;
+            comment: string;
+        };
+        ClinicianReviewIn: {
+            reviewer: string;
+            actions?: components["schemas"]["ClinicianAction"][];
+            ratings?: components["schemas"]["ClinicianRating"][];
+            notes?: string;
+        };
+        ClinicianReview: {
+            run_id: string;
+            case_id: string;
+            reviewer: string;
+            actions: components["schemas"]["ClinicianAction"][];
+            ratings: components["schemas"]["ClinicianRating"][];
+            notes: string;
+            /** Format: date-time */
+            updated_at: string;
         };
         JudgeScore: {
             doctor_id: string;
@@ -698,6 +796,31 @@ export interface operations {
             };
         };
     };
+    pageCases: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+                q?: string;
+                dataset?: "all" | "featured" | "nhanes" | "synthetic" | "other";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CasePage"];
+                };
+            };
+        };
+    };
     listCases: {
         parameters: {
             query?: never;
@@ -897,6 +1020,104 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["EvaluationRun"];
                 };
+            };
+            404: components["responses"]["Error"];
+        };
+    };
+    listClinicianReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicianReview"][];
+                };
+            };
+            404: components["responses"]["Error"];
+        };
+    };
+    getClinicianReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                case_id: components["parameters"]["CaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicianReview"];
+                };
+            };
+            404: components["responses"]["Error"];
+        };
+    };
+    saveClinicianReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                case_id: components["parameters"]["CaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClinicianReviewIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClinicianReview"];
+                };
+            };
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
+    deleteClinicianReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                case_id: components["parameters"]["CaseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             404: components["responses"]["Error"];
         };

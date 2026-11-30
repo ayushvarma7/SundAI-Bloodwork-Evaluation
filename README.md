@@ -12,7 +12,7 @@
 **Run it** (from the repo root):
 
 ```bash
-cp .env.example .env     # optional: add ANTHROPIC_API_KEY (only the 5-doctor panel needs it)
+cp .env.example .env     # optional: add ONE key (Anthropic, Gemini or Groq); only the doctor panel needs it
 make setup               # first time: backend (uv) + frontend (npm) dependencies
 make dev                 # backend http://localhost:8000 (API docs /docs) + frontend http://localhost:5173
 ```

@@ -1,11 +1,12 @@
 import clsx from "clsx";
 import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useDoctors, useEvaluation } from "../api/hooks";
+import { useClinicianReview, useDoctors, useEvaluation } from "../api/hooks";
 import type { CaseResult, Doctor } from "../api/types";
 import { AgreementHeatmap, kappaLabel } from "../components/AgreementHeatmap";
 import { BookmarkStar } from "../components/BookmarkStar";
 import { Card } from "../components/Card";
+import { CLINICIAN_COLOR, ClinicianReviewCard, reviewToPlan } from "../components/ClinicianReview";
 import { ShareButton } from "../components/ShareButton";
 import { CompositeChart } from "../components/CompositeChart";
 import { ContestedList } from "../components/ContestedList";
@@ -45,7 +46,8 @@ function Metric({ label, value, tip }: { label: string; value: string; tip: stri
   );
 }
 
-function CaseComparison({ c, doctors }: { c: CaseResult; doctors: Doctor[] }) {
+function CaseComparison({ c, doctors, runId }: { c: CaseResult; doctors: Doctor[]; runId: string }) {
+  const clin = useClinicianReview(runId, c.case_id).data ?? null;
   if (c.status === "pending" || c.status === "running")
     return <Spinner label="Doctors are writing plans…" />;
   if (c.status === "error") return <ErrorBox error={c.error ?? "Case failed"} />;
@@ -83,11 +85,15 @@ function CaseComparison({ c, doctors }: { c: CaseResult; doctors: Doctor[] }) {
               );
             })}
             {c.consensus && <PlanColumn title="Consensus" headerColor="#181917" plan={c.consensus} />}
+            {clin && <PlanColumn title={`Clinician · ${clin.reviewer}`} headerColor={CLINICIAN_COLOR} plan={reviewToPlan(clin)} />}
           </div>
         </div>
         <Card title="Where the doctors disagree">
           <DisagreementTable rows={c.disagreements} doctors={docOrder} />
           <DisagreementExplainer c={c} doctors={docOrder} />
+        </Card>
+        <Card title="Human clinician review">
+          <ClinicianReviewCard runId={runId} c={c} doctors={docOrder} />
         </Card>
         <Card title="Safety guardrails">
           <SafetyPanel c={c} doctors={docOrder} />
@@ -158,16 +164,35 @@ export default function RunDetailPage() {
             <Card title="Leaderboard" className="xl:col-span-2">
               <Leaderboard rows={r.report.leaderboard} doctors={docs} />
             </Card>
-            <Card title="Composite score">
+            <Card
+              title={
+                <InfoTip tip="One number per doctor from 0 to 1: the average of the judge's score (scaled to 0–1), overlap with the evidence-based reference plan, the share of valid citations, and a penalty for diagnostic language. Higher is better." align="left">
+                  Composite score
+                </InfoTip>
+              }
+            >
               <CompositeChart rows={r.report.leaderboard} doctors={docs} />
             </Card>
           </div>
           <div className="grid gap-6 lg:grid-cols-3">
-            <Card title="Agreement between doctors" className="lg:col-span-2">
+            <Card
+              title={
+                <InfoTip tip="Each cell compares two doctors: the share of recommended actions they have in common (Jaccard overlap), averaged over cases. 1.00 = identical plans, 0 = nothing in common." align="left">
+                  Agreement between doctors
+                </InfoTip>
+              }
+              className="lg:col-span-2"
+            >
               <AgreementHeatmap matrix={r.report.agreement_matrix} doctors={docs} />
             </Card>
             <div className="space-y-6">
-              <Card title="Mean Fleiss κ">
+              <Card
+                title={
+                  <InfoTip tip="How much the five doctors agree on which actions to take, beyond what chance would give, averaged over the cases in this run. 1 = perfect agreement, 0 = no better than chance, below 0 = they disagree more than chance. Above 0.6 is usually called substantial agreement." align="left">
+                    Mean Fleiss κ
+                  </InfoTip>
+                }
+              >
                 <p className="font-serif text-5xl tabular-nums">{num(k, 2)}</p>
                 {k != null && <p className="text-sm text-slate-600">{kappaLabel(k)} agreement</p>}
               </Card>
@@ -197,7 +222,7 @@ export default function RunDetailPage() {
             </button>
           ))}
         </div>
-        {current ? <CaseComparison c={current} doctors={docs} /> : <p className="text-sm text-slate-500">No cases in this run.</p>}
+        {current ? <CaseComparison c={current} doctors={docs} runId={r.run_id} /> : <p className="text-sm text-slate-500">No cases in this run.</p>}
       </Card>
       </>
       )}

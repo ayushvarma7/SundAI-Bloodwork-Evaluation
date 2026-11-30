@@ -15,6 +15,7 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
     try { detail = (await res.json()).detail ?? detail; } catch { /* not json */ }
     throw new ApiError(res.status, detail);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 

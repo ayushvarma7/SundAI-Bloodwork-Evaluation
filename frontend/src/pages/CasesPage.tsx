@@ -1,46 +1,51 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCases } from "../api/hooks";
+import { useCasePage } from "../api/hooks";
 import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { CaseFilterBar } from "../components/CaseFilterBar";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorBox } from "../components/ErrorBox";
 import { JsonDropzone } from "../components/JsonDropzone";
+import { Pager, useServerPager } from "../components/Pager";
 import { TrendArrow } from "../components/TrendArrow";
 import { RowsSkeleton } from "../components/Skeleton";
-import { filterCases, isFeatured, type Dataset } from "../lib/caseFilter";
+import { isFeatured, type Dataset } from "../lib/caseFilter";
+import { useDebounced } from "../lib/useDebounced";
 import { fmtDate } from "../lib/format";
 import { useViewMode } from "../lib/viewMode";
 
-const MAX_ROWS = 200;
 
 export default function CasesPage() {
-  const cases = useCases();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const patient = useViewMode() === "patient";
   const [dataset, setDataset] = useState<Dataset>("all");
-  const shown = useMemo(() => filterCases(cases.data ?? [], query, dataset), [cases.data, query, dataset]);
+  const q = useDebounced(query);
+  const pager = useServerPager();
+  // Only the visible page is fetched; search, filter and counts run on the server.
+  const cases = useCasePage({ offset: pager.offset, limit: pager.size, q, dataset });
+  const rows = cases.data?.items ?? [];
+  const empty = cases.data && cases.data.counts.all === 0 && !q;
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className={patient ? "min-w-0 lg:col-span-3" : "min-w-0 lg:col-span-2"}>
         <h1 className="mb-5 font-serif text-4xl">{patient ? "My lab results" : "Cases"}</h1>
         {cases.isLoading && <RowsSkeleton rows={10} />}
         {cases.isError && <ErrorBox error={cases.error} onRetry={() => cases.refetch()} />}
-        {cases.data?.length === 0 && <EmptyState title="No cases yet" text="Upload the data team's JSON." />}
-        {!!cases.data?.length && (
-          <CaseFilterBar cases={cases.data} query={query} onQuery={setQuery} dataset={dataset} onDataset={setDataset} simple={patient} />
+        {empty && <EmptyState title="No cases yet" text="Upload the data team's JSON." />}
+        {cases.data && !empty && (
+          <CaseFilterBar
+            counts={cases.data.counts}
+            query={query}
+            onQuery={(v) => { setQuery(v); pager.setPage(0); }}
+            dataset={dataset}
+            onDataset={(v) => { setDataset(v); pager.setPage(0); }}
+            simple={patient}
+          />
         )}
-        {!!cases.data?.length && (
-          <p className="mb-2 text-xs text-slate-500">
-            {shown.length > MAX_ROWS
-              ? `Showing the first ${MAX_ROWS} of ${shown.length.toLocaleString()} matching cases. Search to narrow down.`
-              : `${shown.length.toLocaleString()} matching case(s)`}
-          </p>
-        )}
-        {!!cases.data?.length && (
-          <Card className="overflow-x-auto p-0">
+        {cases.data && !empty && (
+          <Card className={`overflow-x-auto p-0 transition-opacity ${cases.isPlaceholderData ? "opacity-60" : ""}`}>
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
                 <tr>
@@ -52,7 +57,7 @@ export default function CasesPage() {
                 </tr>
               </thead>
               <tbody>
-                {shown.slice(0, MAX_ROWS).map((c) => (
+                {rows.map((c) => (
                   <tr
                     key={c.case_id}
                     tabIndex={0}
@@ -75,6 +80,7 @@ export default function CasesPage() {
             </table>
           </Card>
         )}
+        {cases.data && !empty && <Pager pager={pager.state(cases.data.total)} label={patient ? "results" : "cases"} />}
       </div>
       {!patient && (
         <div className="min-w-0">
