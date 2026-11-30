@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useCases, useDoctors, useEvaluations, useStartEvaluation } from "../api/hooks";
+import { BookmarkStar } from "../components/BookmarkStar";
+import { useBookmarks } from "../lib/bookmarks";
+import { useViewMode } from "../lib/viewMode";
+import { PatientPlansList } from "../components/PatientPlansList";
+import { RowsSkeleton } from "../components/Skeleton";
 import { Card } from "../components/Card";
 import { CaseFilterBar } from "../components/CaseFilterBar";
 import { EmptyState } from "../components/EmptyState";
@@ -24,9 +29,16 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 }
 
 export default function EvaluatePage() {
+  if (useViewMode() === "patient") return <PatientPlansList />;
+  return <ClinicianPanel />;
+}
+
+function ClinicianPanel() {
   const doctors = useDoctors();
   const cases = useCases();
   const runs = useEvaluations();
+  const marks = useBookmarks();
+  const [onlyMarked, setOnlyMarked] = useState(false);
   const start = useStartEvaluation();
   const navigate = useNavigate();
 
@@ -128,9 +140,23 @@ export default function EvaluatePage() {
         </Card>
 
         <Card title="Previous runs" className="overflow-x-auto">
-          {runs.isLoading && <Spinner />}
+          {runs.isLoading && <RowsSkeleton rows={4} />}
           {runs.isError && <ErrorBox error={runs.error} onRetry={() => runs.refetch()} />}
           {runs.data?.length === 0 && <EmptyState title="No runs yet" />}
+          {!!runs.data?.length && (
+            <div className="mb-3 flex gap-2">
+              {[false, true].map((v) => (
+                <button
+                  key={String(v)}
+                  type="button"
+                  onClick={() => setOnlyMarked(v)}
+                  className={`rounded-full border px-3 py-1 text-xs ${onlyMarked === v ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}
+                >
+                  {v ? `★ Bookmarked (${runs.data!.filter((r) => marks.includes(r.run_id)).length})` : `All (${runs.data!.length})`}
+                </button>
+              ))}
+            </div>
+          )}
           {!!runs.data?.length && (
             <table className="w-full text-sm">
               <thead className="text-left text-xs uppercase text-slate-500">
@@ -143,7 +169,7 @@ export default function EvaluatePage() {
                 </tr>
               </thead>
               <tbody>
-                {runs.data.map((r) => (
+                {[...runs.data].filter((r) => !onlyMarked || marks.includes(r.run_id)).sort((a, b) => Number(marks.includes(b.run_id)) - Number(marks.includes(a.run_id))).map((r) => (
                   <tr
                     key={r.run_id}
                     tabIndex={0}
@@ -151,7 +177,7 @@ export default function EvaluatePage() {
                     onKeyDown={(e) => e.key === "Enter" && navigate(`/evaluate/${r.run_id}`)}
                     className="cursor-pointer border-t border-slate-100 hover:bg-blue-50"
                   >
-                    <td className="py-2 pr-3 font-mono text-xs">{r.run_id}</td>
+                    <td className="py-2 pr-3 font-mono text-xs"><span className="flex items-center gap-1"><BookmarkStar id={r.run_id} size="sm" />{r.run_id}</span></td>
                     <td className="py-2 pr-3"><RunStatusBadge status={r.status} /></td>
                     <td className="py-2 pr-3 text-right tabular-nums">{r.n_cases}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{r.progress.done}/{r.progress.total}</td>

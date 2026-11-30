@@ -3,13 +3,14 @@ import type { CaseSummary } from "../api/types";
 import { countByDataset, DATASETS, type Dataset } from "../lib/caseFilter";
 
 export function CaseFilterBar({
-  cases, query, onQuery, dataset, onDataset,
+  cases, query, onQuery, dataset, onDataset, simple = false,
 }: {
   cases: CaseSummary[];
   query: string;
   onQuery: (v: string) => void;
   dataset: Dataset;
   onDataset: (v: Dataset) => void;
+  simple?: boolean;
 }) {
   const counts = countByDataset(cases);
   return (
@@ -18,11 +19,11 @@ export function CaseFilterBar({
         type="search"
         value={query}
         onChange={(e) => onQuery(e.target.value)}
-        placeholder="Search label or id (e.g. syn-normal_pre_dm-01, A1c 7)"
+        placeholder={simple ? "Search your results (e.g. A1c 7)" : "Search label or id (e.g. syn-normal_pre_dm-01, A1c 7)"}
         aria-label="Search cases"
-        className="min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+        className="w-full basis-full rounded-md border border-slate-300 px-3 py-1.5 text-sm"
       />
-      {DATASETS.map((d) => (
+      {DATASETS.filter((d) => !simple || d.id === "all" || d.id === "featured").map((d) => (
         <button
           key={d.id}
           type="button"

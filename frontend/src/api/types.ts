@@ -15,6 +15,7 @@ export type Citation = S["Citation"];
 export type Analysis = S["Analysis"];
 export type Doctor = S["Doctor"];
 export type DoctorPlan = S["DoctorPlan"];
+export type Validation = S["Validation"];
 export type JudgeScore = S["JudgeScore"];
 export type Disagreement = S["Disagreement"];
 export type CaseResult = S["CaseResult"];

@@ -7,6 +7,7 @@ import { EmptyState } from "../components/EmptyState";
 import { ErrorBox } from "../components/ErrorBox";
 import { EvidenceProvider, useEvidenceDrawer } from "../components/EvidenceDrawer";
 import { PdfUpload } from "../components/PdfUpload";
+import { RowsSkeleton } from "../components/Skeleton";
 import { Spinner } from "../components/Spinner";
 
 function SearchCard() {
@@ -76,7 +77,7 @@ export default function LibraryPage() {
           </div>
         </div>
         <Card title={`Documents${docs.data ? ` (${docs.data.length})` : ""}`} className="overflow-x-auto">
-          {docs.isLoading && <Spinner label="Loading documents…" />}
+          {docs.isLoading && <RowsSkeleton />}
           {docs.isError && <ErrorBox error={docs.error} onRetry={() => docs.refetch()} />}
           {docs.data?.length === 0 && (
             <EmptyState title={health.data && !health.data.index_ready ? "Building the library from open-access papers…" : "No documents yet"} />
