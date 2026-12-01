@@ -1,0 +1,14 @@
+# Cost tier (0 = free question to the person ... 3 = expensive/invasive) and typical wait in days. Ranking only.
+weights: {w_cost: 0.5, w_wait: 0.3}
+default: {cost_tier: 1, wait_days: 3}
+tests:
+  ask_patient:      {cost_tier: 0, wait_days: 0}
+  hba1c:            {cost_tier: 1, wait_days: 2}
+  fasting_glucose:  {cost_tier: 1, wait_days: 2}
+  ldl_c:            {cost_tier: 1, wait_days: 2}
+  alt:              {cost_tier: 1, wait_days: 2}
+  ferritin:         {cost_tier: 1, wait_days: 3}
+  ck:               {cost_tier: 1, wait_days: 2}
+  genetics_clinic:  {cost_tier: 3, wait_days: 60}
+  echocardiogram:   {cost_tier: 3, wait_days: 30}
+  lyme_serology:    {cost_tier: 2, wait_days: 5}

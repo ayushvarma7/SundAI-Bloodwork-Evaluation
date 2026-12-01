@@ -1,0 +1,6 @@
+# Seeded, stratified NHANES test sample (bias B4: coverage of extremes and missingness, recipe saved).
+seed: 42
+size: 200
+# For each stratum column: guarantee the min, the max and one missing row are in the sample.
+strata: [LBXGH, LBDLDL, LBXGLU, LBXSCR, LBXHSCRP, LBXTR, RIDAGEYR]
+csv: data/nhanes_2017_2020_adults.csv

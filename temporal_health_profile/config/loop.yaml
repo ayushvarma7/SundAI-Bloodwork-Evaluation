@@ -1,0 +1,8 @@
+max_passes: 3                 # no upper limit; firm stop conditions in final_loop/stop.py
+max_data_requests: 1
+backfill_timeout: 30          # seconds, passed to request_fields(wait_seconds=...)
+patch_max_passes: 2
+critic_on_quick: false
+person_text_mode: llm         # llm | template
+min_need_votes: 2             # FB6
+min_candidate_support: 3      # FB9

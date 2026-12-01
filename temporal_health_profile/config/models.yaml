@@ -1,0 +1,14 @@
+# Model IDs are configuration, never hard-coded (section 12). Minimum cacheable prefix is 512 tokens on all
+# three (ADR P2-006). Haiku 5.5 has no server-side refusal fallback.
+tiers:
+  cheap:       claude-haiku-5-5      # quick pass, critic
+  doctor:      claude-sonnet-5-5     # seated doctors, re-asks
+  adjudicator: claude-opus-5-5       # panel adjudicator, patch, final adjudicator, rule-candidate drafting
+effort:
+  cheap: low
+  doctor: medium
+  adjudicator: medium
+max_tokens: {cheap: 4000, doctor: 6000, adjudicator: 8000}
+min_cacheable_tokens: 512
+cache_mode: record                   # record | replay | off  (Part 1 record/replay cache)
+cache_dir: tests/fixtures/llm_cache/part2

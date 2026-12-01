@@ -1,0 +1,59 @@
+# Golden labels for SYN-006 (healthy tracker, ferritin drifting down within range). Human review required once
+# (designdoc2 section 10.2; Part 1 design doc 7.4). Ferritin falls 160, 128, 104, 84 ug/L: every step is within
+# the ferritin RCV (~44%, Westgard CVI 14.2 / CVA 7.1) but the cumulative fall (-47.5%) is beyond it.
+patient_id: SYN-006
+documents:
+  - {id: d1, file: notes/2024-03-05_lab_report.txt, doc_type: lab_report, authored_at: 2024-03-05, received_at: "2024-03-05T17:00:00Z"}
+  - {id: d2, file: notes/2024-09-10_lab_report.txt, doc_type: lab_report, authored_at: 2024-09-10, received_at: "2024-09-10T17:00:00Z"}
+  - {id: d3, file: notes/2025-03-12_lab_report.txt, doc_type: lab_report, authored_at: 2025-03-12, received_at: "2025-03-12T17:00:00Z"}
+  - {id: d4, file: notes/2025-09-15_lab_report.txt, doc_type: lab_report, authored_at: 2025-09-15, received_at: "2025-09-15T17:00:00Z"}
+  - {id: d5, file: notes/2025-09-01_wellness_note.txt, doc_type: clinic_note, authored_at: 2025-09-01, received_at: "2025-09-01T17:00:00Z"}
+  - {id: d6, file: notes/2025-09-14_device_export.txt, doc_type: device_export, authored_at: 2025-09-14, received_at: "2025-09-14T17:00:00Z"}
+facts:
+  - {doc: d1, concept: c.hba1c, assertion: present, value: 5.2, unit: "%", reference_range: "4.0-5.6 %",
+     evidence: "HbA1c                5.2", valid_from: 2024-03-05, valid_to: 2024-03-06, precision: day}
+  - {doc: d1, concept: c.ldl_c, assertion: present, value: 2.4, unit: mmol/L, reference_range: "<3.0 mmol/L",
+     evidence: "LDL cholesterol      2.4", valid_from: 2024-03-05, valid_to: 2024-03-06, precision: day}
+  - {doc: d1, concept: c.ferritin, assertion: present, value: 160, unit: ng/mL, reference_range: "15-200 ng/mL",
+     evidence: "Ferritin             160", valid_from: 2024-03-05, valid_to: 2024-03-06, precision: day}
+  - {doc: d1, concept: c.hemoglobin, assertion: present, value: 13.6, unit: g/dL, reference_range: "12.0-15.5 g/dL",
+     evidence: "Hemoglobin           13.6", valid_from: 2024-03-05, valid_to: 2024-03-06, precision: day}
+  - {doc: d2, concept: c.hba1c, assertion: present, value: 5.1, unit: "%", reference_range: "4.0-5.6 %",
+     evidence: "HbA1c                5.1", valid_from: 2024-09-10, valid_to: 2024-09-11, precision: day}
+  - {doc: d2, concept: c.ldl_c, assertion: present, value: 2.5, unit: mmol/L, reference_range: "<3.0 mmol/L",
+     evidence: "LDL cholesterol      2.5", valid_from: 2024-09-10, valid_to: 2024-09-11, precision: day}
+  - {doc: d2, concept: c.ferritin, assertion: present, value: 128, unit: ng/mL, reference_range: "15-200 ng/mL",
+     evidence: "Ferritin             128", valid_from: 2024-09-10, valid_to: 2024-09-11, precision: day}
+  - {doc: d2, concept: c.hemoglobin, assertion: present, value: 13.4, unit: g/dL, reference_range: "12.0-15.5 g/dL",
+     evidence: "Hemoglobin           13.4", valid_from: 2024-09-10, valid_to: 2024-09-11, precision: day}
+  - {doc: d3, concept: c.hba1c, assertion: present, value: 5.2, unit: "%", reference_range: "4.0-5.6 %",
+     evidence: "HbA1c                5.2", valid_from: 2025-03-12, valid_to: 2025-03-13, precision: day}
+  - {doc: d3, concept: c.ldl_c, assertion: present, value: 2.4, unit: mmol/L, reference_range: "<3.0 mmol/L",
+     evidence: "LDL cholesterol      2.4", valid_from: 2025-03-12, valid_to: 2025-03-13, precision: day}
+  - {doc: d3, concept: c.ferritin, assertion: present, value: 104, unit: ng/mL, reference_range: "15-200 ng/mL",
+     evidence: "Ferritin             104", valid_from: 2025-03-12, valid_to: 2025-03-13, precision: day}
+  - {doc: d3, concept: c.hemoglobin, assertion: present, value: 13.5, unit: g/dL, reference_range: "12.0-15.5 g/dL",
+     evidence: "Hemoglobin           13.5", valid_from: 2025-03-12, valid_to: 2025-03-13, precision: day}
+  - {doc: d4, concept: c.hba1c, assertion: present, value: 5.3, unit: "%", reference_range: "4.0-5.6 %",
+     evidence: "HbA1c                5.3", valid_from: 2025-09-15, valid_to: 2025-09-16, precision: day}
+  - {doc: d4, concept: c.ldl_c, assertion: present, value: 2.5, unit: mmol/L, reference_range: "<3.0 mmol/L",
+     evidence: "LDL cholesterol      2.5", valid_from: 2025-09-15, valid_to: 2025-09-16, precision: day}
+  - {doc: d4, concept: c.ferritin, assertion: present, value: 84, unit: ng/mL, reference_range: "15-200 ng/mL",
+     evidence: "Ferritin             84", valid_from: 2025-09-15, valid_to: 2025-09-16, precision: day}
+  - {doc: d4, concept: c.hemoglobin, assertion: present, value: 13.3, unit: g/dL, reference_range: "12.0-15.5 g/dL",
+     evidence: "Hemoglobin           13.3", valid_from: 2025-09-15, valid_to: 2025-09-16, precision: day}
+  - {doc: d5, concept: c.sex, assertion: present, value: female, evidence: "female", precision: day, kind: demographic}
+  - {doc: d5, concept: c.date_of_birth, assertion: present, value: "1988-04-12", evidence: "1988-04-12", precision: day,
+     kind: demographic}
+  - {doc: d5, concept: c.goal, assertion: present, value: {name: finish a half marathon, target_date: 2026-04},
+     evidence: "goal is to finish a half marathon in April 2026", valid_from: 2025-09-01, precision: day}
+  - {doc: d5, concept: c.diet_pattern, assertion: present, value: {pattern: vegetarian},
+     evidence: "vegetarian for the past five years", valid_from: 2020-09-01, precision: year}
+  - {doc: d5, concept: c.tobacco_smoking, assertion: present, value: {status: never}, evidence: "Non-smoker",
+     valid_from: 2025-09-01, precision: day}
+  - {doc: d6, concept: c.exercise, assertion: present, value: {type: running, distance_km: 10.2, duration_min: 58, intensity: moderate},
+     evidence: "2025-09-13 run: 10.2 km, 58 min, moderate intensity", valid_from: 2025-09-13, precision: day}
+  - {doc: d6, concept: c.sleep, assertion: present, value: 7.2, unit: h, evidence: "2025-09-13 sleep duration: 7.2 h",
+     valid_from: 2025-09-13, valid_to: 2025-09-14, precision: day}
+  - {doc: d6, concept: c.sleep, assertion: present, value: 7.0, unit: h, evidence: "2025-09-14 sleep duration: 7.0 h",
+     valid_from: 2025-09-14, valid_to: 2025-09-15, precision: day}

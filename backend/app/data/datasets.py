@@ -95,7 +95,7 @@ def nhanes_records(path: Path = settings.nhanes_file) -> list[dict]:
 
 
 def synthetic_records(path: Path = settings.synthetic_file) -> list[dict]:
-    return json.loads(path.read_text())["cases"]
+    return [{**r, "source": f"synthetic:{r['series_id']}"} for r in json.loads(path.read_text())["cases"]]
 
 
 DATASETS = {"nhanes": (lambda: settings.nhanes_file, nhanes_records),

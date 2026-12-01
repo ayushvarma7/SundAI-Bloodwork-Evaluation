@@ -1,0 +1,828 @@
+HUMAN BIOMARKERS: A REFERENCE CATALOG, ROUTINE TO RARE
+As of Nov 29, 2026
+
+Format of each entry:
+- Biomarker [sample] — what it tells you (tier)
+
+Tiers:
+  Routine     = ordered daily in primary care or hospital labs, usually on automated analyzers
+  Specialized = ordered by specialists, often sent out to a reference lab (Mayo Clinic Labs, ARUP, Quest/Labcorp esoterics)
+  Rare        = esoteric or disease-specific assays, often offered by a handful of labs
+
+Sample codes: S serum, P plasma, WB whole blood, U urine, CSF cerebrospinal fluid, DBS dried blood spot, T tissue, BM bone marrow
+
+
+======================================================================
+SCOPE AND HOW TO READ THIS
+======================================================================
+
+This catalog has about 590 entries covering well over 1,000 individual markers, from the annual-physical panel to assays run by one lab worldwide; a literally complete list does not exist. LOINC, the standard code system for lab observations, holds on the order of 100,000 codes, and almost any measurable protein, metabolite, variant or image feature can serve as a biomarker in some context. The last section points to the databases that hold that long tail.
+
+A biomarker, in the FDA–NIH BEST glossary, is a characteristic measured as an indicator of normal biology, disease, or response to an exposure or intervention. BEST sorts them by job: diagnostic, monitoring, prognostic, predictive, pharmacodynamic/response, safety and susceptibility/risk. Many entries below do several of these jobs.
+
+Reference ranges are left out on purpose: they shift with lab method, age, sex and pregnancy. Entries are from general clinical knowledge rather than a single sourced test menu, so treat tiers as approximate and confirm specifics against a lab's catalog.
+
+
+======================================================================
+1. HEMATOLOGY AND COAGULATION
+======================================================================
+
+The complete blood count and the PT/aPTT pair are the backbone; everything else here refines a cause once one of them is abnormal.
+
+--- Blood cells, iron and hemolysis ---
+- Hemoglobin, hematocrit, RBC count [WB] — Oxygen-carrying capacity; anemia or polycythemia (Routine)
+- MCV, MCH, MCHC, RDW (red cell indices) [WB] — Cell size, color and size spread; sorts anemia into iron/thalassemia (small cells) vs B12/folate (large cells) (Routine)
+- WBC count + differential (neutrophils, lymphocytes, monocytes, eosinophils, basophils) [WB] — Infection, inflammation, allergy, leukemia (Routine)
+- Platelet count, mean platelet volume [WB] — Bleeding or clotting risk; marrow output (Routine)
+- Immature granulocytes, nucleated RBCs [WB] — Marrow stress, sepsis, infiltration (Routine)
+- Reticulocyte count; reticulocyte hemoglobin (CHr / Ret-He) [WB] — Whether the marrow is responding; earliest sign of iron-restricted red cell production (Routine)
+- Peripheral blood smear [WB] — Morphology: blasts, schistocytes (fragmented cells), spherocytes, parasites (Routine)
+- Erythrocyte sedimentation rate (ESR) [WB] — Nonspecific inflammation (Routine)
+- Serum iron, TIBC, transferrin saturation, ferritin [S] — Iron deficiency vs overload (ferritin also rises with inflammation) (Routine)
+- Soluble transferrin receptor [S] — Iron deficiency even when inflammation inflates ferritin (Specialized)
+- Hepcidin [S] — Master iron regulator; anemia of inflammation, iron-refractory anemia (Rare)
+- LDH, haptoglobin, indirect bilirubin [S] — Red cell destruction (hemolysis) (Routine)
+- Plasma free hemoglobin [P] — Intravascular hemolysis, device-related hemolysis (Specialized)
+- Direct antiglobulin test (DAT / Coombs) [WB] — Antibody-coated red cells: autoimmune or transfusion hemolysis (Routine)
+- ABO/Rh type, antibody screen, crossmatch [WB] — Transfusion compatibility (Routine)
+- Hemoglobin electrophoresis / HPLC (HbA2, HbF, HbS, HbC, HbE) [WB] — Sickle cell disease, thalassemia traits, hemoglobin variants (Specialized)
+- Alpha- and beta-globin gene analysis (HBA1/2, HBB) [WB] — Confirms thalassemia genotype (Specialized)
+- G6PD activity [WB] — Enzyme deficiency causing drug- or fava-induced hemolysis (Specialized)
+- Pyruvate kinase and other red cell enzymes [WB] — Rare inherited hemolytic anemias (Rare)
+- Osmotic fragility, eosin-5-maleimide (EMA) binding [WB] — Hereditary spherocytosis (Specialized)
+- Unstable hemoglobin, Heinz body prep [WB] — Rare hemoglobinopathies (Rare)
+- Methemoglobin, carboxyhemoglobin (co-oximetry) [WB] — Oxidant drug toxicity; carbon monoxide exposure (Specialized)
+- Cold agglutinin titer [S] — Cold antibody hemolysis (e.g., after Mycoplasma) (Specialized)
+- Erythropoietin (EPO) [S] — Separates primary vs secondary polycythemia; anemia of kidney disease (Specialized)
+- PNH flow cytometry (CD55/CD59, FLAER) [WB] — Paroxysmal nocturnal hemoglobinuria (Specialized)
+- JAK2 V617F, CALR, MPL mutations [WB] — Myeloproliferative neoplasms (Specialized)
+- BCR::ABL1 (qualitative and quantitative) [WB/BM] — Chronic myeloid leukemia diagnosis and residual-disease tracking (Specialized)
+- Leukemia/lymphoma immunophenotyping (flow cytometry) [WB/BM] — Lineage and stage of malignant cells (Specialized)
+- Bone marrow karyotype, FISH, myeloid NGS panel [BM] — Classification and prognosis of leukemia and myelodysplasia (Specialized)
+- Serum tryptase; KIT D816V [S / WB] — Mast cell activation, systemic mastocytosis (Specialized / Rare)
+- Serum viscosity [S] — Hyperviscosity from paraproteins (Specialized)
+- T-cell receptor and IgH gene rearrangement [WB/T] — Clonality in lymphoma (Specialized)
+
+--- Coagulation and thrombosis ---
+- Prothrombin time / INR [P] — Extrinsic pathway; warfarin dosing; liver synthetic function (Routine)
+- Activated partial thromboplastin time (aPTT) [P] — Intrinsic pathway; unfractionated heparin; hemophilia screen (Routine)
+- Fibrinogen [P] — Clot substrate; low in DIC and massive bleeding (Routine)
+- D-dimer [P] — Clot breakdown product; rules out venous clots, tracks DIC (Routine)
+- Thrombin time, reptilase time [P] — Fibrinogen function; heparin or dabigatran presence (Specialized)
+- Anti-Xa activity [P] — Heparin, LMWH and rivaroxaban/apixaban levels (Specialized)
+- Mixing study [P] — Factor deficiency vs circulating inhibitor (Specialized)
+- Factors II, V, VII, VIII, IX, X, XI, XII [P] — Specific factor deficiencies (e.g., hemophilia A = VIII, B = IX) (Specialized)
+- Factor XIII [P] — Rare bleeding disorder missed by PT/aPTT (Rare)
+- Factor VIII / IX inhibitor (Bethesda assay) [P] — Antibodies against replacement factor (Specialized)
+- Von Willebrand panel: VWF antigen, activity, collagen binding, multimers [P] — Von Willebrand disease and its subtypes (Specialized)
+- Platelet function: PFA-100, light transmission aggregometry, P2Y12 reactivity [WB/P] — Platelet disorders; antiplatelet drug effect (Specialized)
+- Platelet glycoprotein flow (GPIIb/IIIa, GPIb/IX) [WB] — Glanzmann thrombasthenia, Bernard–Soulier syndrome (Rare)
+- Factor V Leiden, prothrombin G20210A [WB] — Inherited clotting risk (Specialized)
+- Protein C, protein S (free/total), antithrombin; APC resistance [P] — Natural anticoagulant deficiencies (Specialized)
+- Lupus anticoagulant (dRVVT, silica clotting time) [P] — Antiphospholipid syndrome (Specialized)
+- Anticardiolipin and anti-β2-glycoprotein I (IgG/IgM) [S] — Antiphospholipid syndrome (Specialized)
+- PF4/heparin antibody; serotonin release assay [S] — Heparin-induced thrombocytopenia (Specialized)
+- Anti-PF4 (non-heparin) [S] — Vaccine-induced or spontaneous immune thrombotic thrombocytopenia (Rare)
+- ADAMTS13 activity and inhibitor [P] — Thrombotic thrombocytopenic purpura (Specialized)
+- Viscoelastic testing (TEG, ROTEM) [WB] — Whole-clot strength in surgery and trauma (Specialized)
+- Plasminogen, α2-antiplasmin, PAI-1 [P] — Rare fibrinolysis disorders (Rare)
+- Fibrin monomers, fibrin(ogen) degradation products [P] — Disseminated intravascular coagulation (Specialized)
+
+
+======================================================================
+2. ELECTROLYTES, ACID–BASE AND KIDNEY FUNCTION
+======================================================================
+
+The basic metabolic panel (sodium, potassium, chloride, bicarbonate, urea, creatinine, glucose, calcium) is the most-ordered chemistry test; kidney filtration is then estimated from creatinine and, increasingly, cystatin C.
+
+- Sodium [S/P] — Water balance; hyponatremia is the most common electrolyte disorder (Routine)
+- Potassium [S/P] — Heart rhythm risk; kidney and adrenal function (Routine)
+- Chloride, bicarbonate (total CO2) [S/P] — Acid–base status; anion gap = Na − (Cl + HCO3) (Routine)
+- Blood urea nitrogen (BUN) [S/P] — Kidney function, hydration, protein breakdown, GI bleeding (Routine)
+- Creatinine; eGFR (CKD-EPI 2021) [S/P] — Kidney filtration rate estimated from a muscle waste product (Routine)
+- Cystatin C; eGFR-cys and combined eGFR [S] — Filtration estimate less affected by muscle mass (Specialized)
+- Measured GFR (iohexol or iothalamate clearance) [P/U] — Gold-standard filtration when estimates disagree (Rare)
+- Magnesium [S] — Arrhythmia risk, diuretic or PPI losses (Routine)
+- Phosphate [S] — Bone–kidney axis, refeeding syndrome, tumor lysis (Routine)
+- Calcium (total, ionized) [S/WB] — Parathyroid, vitamin D, malignancy; ionized is the active fraction (Routine)
+- Uric acid [S] — Gout, tumor lysis, kidney stones (Routine)
+- Serum osmolality; osmolal gap [S] — Water balance; unmeasured toxins such as methanol or ethylene glycol (Specialized)
+- Arterial/venous blood gas: pH, pCO2, pO2, base excess [WB] — Acid–base and ventilation in acute illness (Routine)
+- Lactate [P/WB] — Tissue hypoperfusion, sepsis severity (Routine)
+- Beta-hydroxybutyrate [S/WB] — Ketoacidosis (diabetic, alcoholic, starvation) (Routine)
+- Urinalysis: dipstick + microscopy (protein, blood, glucose, ketones, leukocyte esterase, nitrite, casts, crystals) [U] — Kidney injury, infection, stones, diabetes (Routine)
+- Urine albumin-to-creatinine ratio (UACR) [U] — Early kidney damage, especially in diabetes and hypertension (Routine)
+- Urine protein-to-creatinine ratio; 24-h urine protein [U] — Quantifies proteinuria, nephrotic range (Routine)
+- Urine sodium, potassium, chloride, osmolality; fractional excretion of sodium/urea [U] — Why sodium or potassium is off; prerenal vs intrinsic kidney injury (Specialized)
+- 24-h urine stone panel (calcium, oxalate, citrate, uric acid, cystine, volume, pH) [U] — Kidney stone risk factors (Specialized)
+- Stone composition analysis (infrared spectroscopy) [Stone] — Type of stone formed (Specialized)
+- Urine protein electrophoresis, light chains (Bence Jones) [U] — Paraprotein kidney damage (Specialized)
+- Beta-2 microglobulin, alpha-1 microglobulin (urine) [U] — Tubular injury (Specialized)
+- NGAL, KIM-1, TIMP-2×IGFBP7 (NephroCheck) [U/P] — Early acute kidney injury before creatinine rises (Specialized)
+- Anti-PLA2R, anti-THSD7A [S] — Membranous nephropathy (Specialized)
+- Anti-GBM antibodies [S] — Goodpasture (anti-GBM) disease (Specialized)
+- Complement C3, C4; C3 nephritic factor; factor H antibodies [S] — Glomerulonephritis, C3 glomerulopathy, atypical HUS (Specialized / Rare)
+- APOL1 risk genotyping [WB] — Inherited kidney disease risk in people of West African ancestry (Specialized)
+- Renin, aldosterone (also endocrine) [P] — Hypertension and potassium workups (Specialized)
+- Fibroblast growth factor 23 (FGF23) [P] — Phosphate-wasting disorders; CKD mineral bone disease (Rare)
+- Urine cystine; genetic kidney panels (PKD1/PKD2, COL4A, Alport, Fabry) [U/WB] — Inherited kidney diseases (Rare)
+
+
+======================================================================
+3. LIVER, PANCREAS AND GASTROINTESTINAL TRACT
+======================================================================
+
+"Liver function tests" are mostly liver injury tests; true synthetic function shows in albumin, INR and bilirubin clearance.
+
+- ALT, AST [S] — Liver cell injury (AST also from muscle and heart) (Routine)
+- Alkaline phosphatase (ALP); ALP isoenzymes [S] — Bile duct blockage or bone turnover; isoenzymes separate the two (Routine / Specialized)
+- Gamma-glutamyl transferase (GGT) [S] — Confirms liver source of high ALP; alcohol use (Routine)
+- Bilirubin (total, direct/conjugated) [S] — Jaundice; hemolysis vs liver vs bile duct cause (Routine)
+- Albumin, total protein [S] — Liver synthesis, nutrition, protein loss (Routine)
+- Ammonia [P] — Hepatic encephalopathy; urea cycle defects (Specialized)
+- 5′-nucleotidase [S] — Cholestasis (alternative to GGT) (Specialized)
+- Fibrosis scores: FIB-4, APRI (calculated); ELF test (HA, PIIINP, TIMP-1) [S] — Liver scarring without biopsy (Routine / Specialized)
+- FibroTest/FibroSure, NASH-related panels [S] — Fibrosis and fatty-liver inflammation (Specialized)
+- Alpha-1 antitrypsin level and phenotype (Pi typing, SERPINA1) [S/WB] — Inherited lung and liver disease (Specialized)
+- Ceruloplasmin, 24-h urine copper, liver copper [S/U/T] — Wilson disease (Specialized)
+- Ferritin + HFE genotyping (C282Y, H63D) [S/WB] — Hereditary hemochromatosis (Specialized)
+- Autoimmune liver: ANA, anti-smooth muscle (F-actin), anti-LKM-1, anti-SLA, AMA (M2), sp100, gp210 [S] — Autoimmune hepatitis, primary biliary cholangitis (Specialized)
+- IgG4 [S] — IgG4-related cholangitis or pancreatitis (Specialized)
+- Bile acids (serum) [S] — Intrahepatic cholestasis of pregnancy (Specialized)
+- Phosphatidylethanol (PEth), CDT [WB/S] — Recent sustained alcohol use (Specialized)
+- Lipase, amylase [S] — Acute pancreatitis (Routine)
+- Fecal elastase-1 [Stool] — Exocrine pancreatic insufficiency (Specialized)
+- Sweat chloride; CFTR genotyping [Sweat/WB] — Cystic fibrosis (Specialized)
+- Trypsinogen (immunoreactive), PRSS1/SPINK1 variants [DBS/WB] — Newborn CF screen; hereditary pancreatitis (Specialized / Rare)
+- Fecal calprotectin, fecal lactoferrin [Stool] — Intestinal inflammation (IBD vs IBS) (Routine)
+- Fecal immunochemical test (FIT); guaiac FOBT [Stool] — Hidden blood; colorectal cancer screening (Routine)
+- Multitarget stool DNA (methylated BMP3, NDRG4 + KRAS + FIT) [Stool] — Colorectal cancer screening (Routine)
+- Blood-based CRC screen (methylated SEPT9; cfDNA panels) [P] — Colorectal cancer screening for those declining stool tests (Specialized)
+- Tissue transglutaminase IgA (tTG-IgA), total IgA, deamidated gliadin peptide, endomysial IgA [S] — Celiac disease (Routine / Specialized)
+- HLA-DQ2/DQ8 typing [WB] — Rules out celiac disease when negative (Specialized)
+- Helicobacter pylori: urea breath test, stool antigen [Breath/Stool] — Active H. pylori infection (Routine)
+- Pepsinogen I/II, gastrin-17, anti-parietal cell, anti-intrinsic factor [S] — Atrophic gastritis, pernicious anemia (Specialized)
+- Gastrin (fasting) [S] — Gastrinoma (Zollinger–Ellison) (Specialized)
+- Hydrogen/methane breath tests [Breath] — Lactose or fructose malabsorption, bacterial overgrowth (Specialized)
+- Fecal fat (72-h), stool alpha-1 antitrypsin [Stool] — Fat malabsorption; protein-losing enteropathy (Specialized)
+- Anti-Saccharomyces (ASCA), pANCA, anti-OmpC, anti-CBir1 [S] — Crohn's vs ulcerative colitis support (Specialized)
+- Serotonin, chromogranin A, 5-HIAA (urine) [S/U] — Neuroendocrine/carcinoid tumors (Specialized)
+- Citrulline (plasma) [P] — Remaining small-bowel mass in short-gut syndrome (Rare)
+- Vasoactive intestinal peptide, somatostatin, glucagon, pancreatic polypeptide [P] — Rare pancreatic neuroendocrine tumors (Rare)
+- C4 (7α-hydroxy-4-cholesten-3-one), SeHCAT [S / nuclear] — Bile acid malabsorption (Rare)
+
+
+======================================================================
+4. CARDIOVASCULAR AND LIPIDS
+======================================================================
+
+High-sensitivity troponin is the decisive marker for heart attack, natriuretic peptides for heart failure, and LDL cholesterol plus apoB and Lp(a) for long-term atherosclerosis risk.
+
+- High-sensitivity troponin I or T [P/S] — Heart muscle injury; heart attack diagnosis on serial draws (Routine)
+- BNP, NT-proBNP [P] — Heart wall stretch; heart failure diagnosis and prognosis (Routine)
+- CK, CK-MB [S] — Muscle injury; largely replaced by troponin for the heart (Routine)
+- Myoglobin [S] — Early muscle injury; rhabdomyolysis (Specialized)
+- Lipid panel: total cholesterol, LDL-C, HDL-C, triglycerides, non-HDL-C [S] — Atherosclerosis risk and statin targets (Routine)
+- Apolipoprotein B (apoB) [S] — Count of atherogenic particles; better than LDL-C when triglycerides are high (Specialized)
+- Lipoprotein(a) [S] — Genetically set risk factor; measure once in a lifetime (Specialized)
+- Apolipoprotein A-I [S] — Main HDL protein (Specialized)
+- LDL particle number, size (NMR / ion mobility) [S] — Particle-level risk (Specialized)
+- Remnant cholesterol, VLDL [S] — Triglyceride-rich particle risk (Specialized)
+- hs-CRP [S] — Low-grade vascular inflammation; residual risk (Routine)
+- Homocysteine [P] — Vascular risk; B12/folate status; homocystinuria (Specialized)
+- Lp-PLA2 activity [S] — Plaque inflammation (Specialized)
+- Myeloperoxidase [P] — Plaque vulnerability (Rare)
+- Galectin-3, soluble ST2 [S/P] — Heart fibrosis and heart-failure prognosis (Specialized)
+- GDF-15 [S] — Cardiovascular and all-cause risk (Rare)
+- Copeptin [P] — Early rule-out of heart attack; vasopressin surrogate (Specialized)
+- Mid-regional pro-adrenomedullin, MR-proANP [P] — Heart failure and sepsis prognosis (Rare)
+- TMAO [P] — Gut-microbe metabolite tied to cardiovascular risk (Rare)
+- Ceramides (Cer16, Cer18, Cer24 ratios) [P] — Lipid-based cardiac event risk (Rare)
+- Coronary artery calcium score [CT] — Calcified plaque burden (Specialized)
+- Familial hypercholesterolemia genes (LDLR, APOB, PCSK9) [WB] — Inherited very high LDL (Specialized)
+- Cardiomyopathy and channelopathy panels (MYH7, MYBPC3, TTN, LMNA, SCN5A, KCNQ1, KCNH2, RYR2) [WB] — Inherited heart muscle and rhythm disease (Specialized)
+- Transthyretin (TTR) genotyping; serum free light chains [WB/S] — Cardiac amyloidosis (ATTR vs AL) (Specialized)
+- Alpha-galactosidase A activity; GLA gene [DBS/WB] — Fabry disease (can present as heart thickening) (Rare)
+- Plasma renin activity, aldosterone (ratio) [P] — Primary aldosteronism in resistant hypertension (Specialized)
+- Sitosterol, campesterol (plant sterols) [P] — Sitosterolemia (Rare)
+- LPL, APOC2, GPIHBP1 genes [WB] — Familial chylomicronemia (extreme triglycerides) (Rare)
+- Polygenic risk score for coronary disease [WB/saliva] — Inherited baseline risk from many common variants (Specialized)
+
+
+======================================================================
+5. ENDOCRINOLOGY
+======================================================================
+
+Most hormone tests are read in pairs: a gland's output alongside the pituitary signal that drives it (TSH with free T4, ACTH with cortisol, LH/FSH with sex steroids), and many need timed or stimulated samples.
+
+--- Glucose and diabetes ---
+- Fasting and random glucose [P] — Diabetes diagnosis and monitoring (Routine)
+- Hemoglobin A1c [WB] — Average glucose over ~3 months (Routine)
+- Oral glucose tolerance test (75 g; 50/100 g in pregnancy) [P] — Diabetes and gestational diabetes (Routine)
+- Fructosamine, glycated albumin, 1,5-anhydroglucitol [S] — Shorter-term glucose average when A1c is unreliable (Specialized)
+- Continuous glucose monitoring metrics (time in range, GMI) [Interstitial] — Day-to-day glucose patterns (Routine)
+- Insulin, C-peptide [S] — Own insulin production; type 1 vs type 2; hypoglycemia workup (Specialized)
+- HOMA-IR (calculated) [S] — Insulin resistance estimate (Specialized)
+- Proinsulin, beta-hydroxybutyrate, sulfonylurea screen during supervised fast [S] — Insulinoma vs drug-induced low glucose (Rare)
+- Islet autoantibodies: GAD65, IA-2, ZnT8, insulin autoantibodies [S] — Autoimmune (type 1 / LADA) diabetes; pre-symptomatic staging (Specialized)
+- MODY genes (HNF1A, HNF4A, GCK, HNF1B), neonatal diabetes genes [WB] — Monogenic diabetes, which changes treatment (Rare)
+
+--- Thyroid ---
+- TSH [S] — First-line thyroid screen (Routine)
+- Free T4, free T3; total T4/T3 [S] — Thyroid hormone output (Routine)
+- Reverse T3 [S] — Inactive T3 form; mostly research and illness states (Rare)
+- Anti-TPO, anti-thyroglobulin antibodies [S] — Hashimoto thyroiditis (Routine)
+- TSH receptor antibodies (TRAb / TSI) [S] — Graves disease; fetal risk in pregnancy (Specialized)
+- Thyroglobulin [S] — Tumor marker after differentiated thyroid cancer surgery (Specialized)
+- Calcitonin; RET gene [S/WB] — Medullary thyroid cancer, MEN2 (Specialized)
+- Thyroid nodule molecular tests (Afirma, ThyroSeq, ThyGeNEXT) [FNA] — Benign vs malignant indeterminate nodules (Specialized)
+- Thyroxine-binding globulin [S] — Binding-protein causes of odd total T4 (Rare)
+- THRβ gene, TSH-secreting adenoma workup (alpha subunit) [WB/S] — Thyroid hormone resistance vs pituitary tumor (Rare)
+
+--- Adrenal ---
+- Morning cortisol, ACTH [S/P] — Adrenal insufficiency screen (Routine)
+- ACTH (cosyntropin) stimulation test [S] — Confirms adrenal insufficiency (Specialized)
+- 24-h urine free cortisol, late-night salivary cortisol, 1-mg dexamethasone suppression [U/Saliva/S] — Cushing syndrome (Specialized)
+- Plasma or urine metanephrines and normetanephrines; 3-methoxytyramine [P/U] — Pheochromocytoma, paraganglioma (Specialized)
+- Catecholamines (epinephrine, norepinephrine, dopamine) [P/U] — Catecholamine excess (Specialized)
+- Aldosterone, renin (ratio); saline suppression; adrenal vein sampling [P] — Primary aldosteronism and its side (Specialized)
+- DHEA-S [S] — Adrenal androgens; adrenal tumors (Routine)
+- 17-hydroxyprogesterone; ACTH-stimulated steroid profile; CYP21A2 [S/WB] — Congenital adrenal hyperplasia (Specialized)
+- 11-deoxycortisol, androstenedione, 21-deoxycortisol, steroid panel by LC-MS/MS [S] — Rare adrenal enzyme defects (Rare)
+- Very long-chain fatty acids (C26:0) [P] — Adrenoleukodystrophy (Rare)
+- Anti-21-hydroxylase antibodies [S] — Autoimmune Addison disease (Specialized)
+- SDHx, VHL, RET, NF1, MAX, TMEM127 genes [WB] — Hereditary pheochromocytoma syndromes (Rare)
+
+--- Pituitary and hypothalamus ---
+- Prolactin (with macroprolactin check) [S] — Prolactinoma, drug effects, infertility (Routine)
+- IGF-1; growth hormone suppression (OGTT) [S] — Acromegaly; growth hormone excess (Specialized)
+- GH stimulation tests (glucagon, macimorelin, arginine); IGFBP-3 [S] — Growth hormone deficiency (Specialized)
+- LH, FSH [S] — Pituitary–gonadal axis (Routine)
+- Copeptin (baseline, hypertonic saline or arginine stimulated), water deprivation test [P/U] — Diabetes insipidus (arginine vasopressin deficiency) types (Specialized)
+- ADH (vasopressin) [P] — SIADH and water balance (unstable analyte) (Rare)
+- Alpha-subunit (glycoprotein hormone) [S] — Nonfunctioning or TSH-secreting adenomas (Rare)
+- AIP, MEN1, CDKN1B genes [WB] — Familial pituitary tumors (Rare)
+
+--- Sex hormones and reproductive endocrinology ---
+- Estradiol, progesterone [S] — Ovulation, cycle phase, menopause, IVF monitoring (Routine)
+- Total and free testosterone; SHBG; bioavailable testosterone [S] — Hypogonadism, PCOS, hirsutism (Routine)
+- Anti-Müllerian hormone (AMH) [S] — Ovarian reserve; PCOS support (Specialized)
+- Inhibin A, inhibin B [S] — Ovarian reserve; granulosa cell tumors; male sperm production (Specialized)
+- hCG (qualitative, quantitative beta-hCG) [S/U] — Pregnancy; ectopic pregnancy trend; germ cell and trophoblastic tumors (Routine)
+- Semen analysis (count, motility, morphology), sperm DNA fragmentation [Semen] — Male fertility (Routine / Specialized)
+- Y-chromosome microdeletions, karyotype (Klinefelter, Turner) [WB] — Genetic infertility and short stature (Specialized)
+- Dihydrotestosterone, androstenedione, estrone [S] — Androgen and estrogen pathway disorders (Specialized)
+- Kisspeptin, GnRH stimulation [S] — Precocious or delayed puberty (Rare)
+
+--- Bone and calcium regulation ---
+- Parathyroid hormone (intact PTH) [P/S] — Parathyroid disease; CKD bone disease (Routine)
+- 25-hydroxyvitamin D [S] — Vitamin D stores (Routine)
+- 1,25-dihydroxyvitamin D [S] — Active vitamin D; granulomatous disease, kidney failure (Specialized)
+- PTH-related peptide (PTHrP) [P] — Cancer-related high calcium (Specialized)
+- Bone turnover: CTX, P1NP, bone-specific ALP, osteocalcin, NTX [S/U] — Osteoporosis treatment response (Specialized)
+- 24-h urine calcium; calcium/creatinine clearance ratio [U] — Familial hypocalciuric hypercalcemia vs primary hyperparathyroidism (Specialized)
+- Bone mineral density (DXA T-score) [Imaging] — Osteoporosis (Routine)
+- CASR, PHEX, ALPL genes; FGF23 [WB/P] — Inherited calcium and phosphate disorders (XLH, hypophosphatasia) (Rare)
+
+
+======================================================================
+6. NUTRITION, VITAMINS AND TRACE ELEMENTS
+======================================================================
+
+Blood levels of most vitamins reflect recent intake rather than tissue stores, so functional markers (methylmalonic acid for B12, red cell folate) are often more telling than the vitamin itself.
+
+- Vitamin B12 (cobalamin) [S] — B12 deficiency screen (Routine)
+- Methylmalonic acid (MMA) [S/U] — Functional B12 deficiency; methylmalonic acidemia (Specialized)
+- Holotranscobalamin (active B12) [S] — Early B12 deficiency (Specialized)
+- Folate (serum, red cell) [S/WB] — Folate status; red cell folate reflects months (Routine)
+- 25-hydroxyvitamin D [S] — Vitamin D stores (Routine)
+- Vitamin A (retinol), retinol-binding protein [S] — Deficiency (night blindness) or toxicity (Specialized)
+- Vitamin E (alpha-tocopherol, lipid-adjusted) [S] — Fat malabsorption, neuropathy (Specialized)
+- Vitamin K status: PIVKA-II, PT [P] — Functional vitamin K deficiency (Specialized)
+- Thiamine (B1, whole-blood TPP) [WB] — Wernicke encephalopathy risk, refeeding (Specialized)
+- Riboflavin (B2), pyridoxal-5′-phosphate (B6), niacin metabolites, pantothenic acid, biotin [P/WB] — Specific B-vitamin deficiencies or excess (Specialized / Rare)
+- Vitamin C (ascorbic acid) [P] — Scurvy (Specialized)
+- Zinc [S/P] — Deficiency (wound healing, taste, rash) (Specialized)
+- Copper, ceruloplasmin [S] — Deficiency (anemia, myelopathy) or overload (Specialized)
+- Selenium, glutathione peroxidase [S/WB] — Deficiency in long-term parenteral nutrition (Specialized)
+- Manganese, chromium, molybdenum, iodine (urine) [WB/S/U] — Trace element status (Rare)
+- Prealbumin (transthyretin), albumin [S] — Protein status (heavily confounded by inflammation) (Routine)
+- Carnitine (free, total, acyl) [P] — Carnitine deficiency, dialysis, valproate (Specialized)
+- Essential fatty acids; triene:tetraene ratio; omega-3 index [P/RBC] — Fatty acid deficiency; omega-3 status (Specialized / Rare)
+- Coenzyme Q10 [P] — Primary CoQ10 deficiency, statin myopathy research (Rare)
+- Choline, betaine [P] — Research nutrition markers (Rare)
+
+
+======================================================================
+7. INFLAMMATION, IMMUNOLOGY, AUTOIMMUNITY AND ALLERGY
+======================================================================
+
+CRP and ESR flag inflammation; autoantibodies point to which autoimmune disease; immunoglobulin and lymphocyte counts screen for immune deficiency.
+
+--- Inflammation and immune function ---
+- C-reactive protein (CRP) [S] — Acute inflammation or infection (Routine)
+- Procalcitonin [S] — Bacterial vs viral infection; antibiotic stopping (Routine)
+- Ferritin (very high) [S] — Hemophagocytic syndrome, Still disease (Routine)
+- Interleukin-6 [S] — Cytokine release, sepsis, CAR-T toxicity (Specialized)
+- Soluble IL-2 receptor (sCD25) [S] — Hemophagocytic lymphohistiocytosis (HLH), sarcoidosis (Specialized)
+- Cytokine panels (IL-1β, IL-8, IL-10, TNF-α, IFN-γ) [S] — Cytokine storm characterization (Rare)
+- Serum amyloid A [S] — Autoinflammatory disease, amyloid risk (Specialized)
+- Immunoglobulins IgG, IgA, IgM; IgG subclasses [S] — Antibody deficiency, chronic inflammation (Routine / Specialized)
+- IgE (total) [S] — Allergy, parasites, hyper-IgE syndrome (Routine)
+- Lymphocyte subsets (CD3, CD4, CD8, CD19, CD16/56) [WB] — HIV staging, immunodeficiency (Specialized)
+- Vaccine antibody titers (tetanus, pneumococcal serotypes) [S] — Ability to make antibodies (Specialized)
+- Lymphocyte proliferation; neutrophil oxidative burst (DHR) [WB] — Cellular immunodeficiency; chronic granulomatous disease (Rare)
+- TREC / KREC [DBS] — Severe combined immunodeficiency in newborns (Routine, newborn)
+- Complement C3, C4, CH50, AH50 [S] — Complement consumption or deficiency (Specialized)
+- C1 esterase inhibitor (level, function), C1q [S] — Hereditary or acquired angioedema (Specialized)
+- Interferon signature, primary immunodeficiency and autoinflammatory gene panels (MEFV, TNFRSF1A, NLRP3) [WB] — Interferonopathies, periodic fever syndromes (Rare)
+- HLA-B27 [WB] — Ankylosing spondylitis and related arthritis (Routine)
+- HLA typing (high-resolution) [WB] — Transplant matching; drug hypersensitivity risk (Specialized)
+
+--- Autoantibodies ---
+- ANA (HEp-2 IFA with pattern and titer) [S] — Screen for systemic autoimmune disease (Routine)
+- Anti-dsDNA [S] — Lupus; tracks lupus kidney activity (Specialized)
+- ENA panel: anti-Sm, RNP, Ro/SSA (52, 60), La/SSB, Scl-70, Jo-1 [S] — Lupus, Sjögren, scleroderma, myositis subtypes (Specialized)
+- Anti-centromere, anti-RNA polymerase III, anti-PM/Scl, anti-Th/To [S] — Scleroderma subtypes and organ risk (Specialized)
+- Rheumatoid factor; anti-CCP [S] — Rheumatoid arthritis (anti-CCP more specific) (Routine)
+- ANCA: MPO, PR3 [S] — Small-vessel vasculitis (Specialized)
+- Myositis panel (Mi-2, MDA5, TIF1-γ, NXP2, SAE, HMGCR, SRP, PL-7, PL-12) [S] — Dermatomyositis and necrotizing myopathy subtypes, cancer link (Rare)
+- Anti-histone, anti-ribosomal P, anti-C1q [S] — Drug-induced lupus; neuropsychiatric lupus (Specialized)
+- Anti-mitochondrial M2, anti-smooth muscle, anti-LKM [S] — Autoimmune liver disease (Specialized)
+- Anti-tTG IgA, anti-endomysial [S] — Celiac disease (Routine)
+- Anti-acetylcholine receptor, anti-MuSK, anti-LRP4 [S] — Myasthenia gravis (Specialized)
+- Anti-desmoglein 1/3, BP180, BP230 [S] — Pemphigus and pemphigoid (Specialized)
+- Anti-phospholipase A2 receptor [S] — Membranous nephropathy (Specialized)
+- Cryoglobulins [S] — Cryoglobulinemic vasculitis (often hepatitis C) (Specialized)
+
+--- Allergy and hypersensitivity ---
+- Allergen-specific IgE (foods, pollens, dust mite, venoms, drugs) [S] — Sensitization to a specific allergen (Routine)
+- Component-resolved IgE (Ara h 2, Gal d 1, alpha-gal, Bet v 1) [S] — Real allergy risk vs cross-reactivity (Specialized)
+- Skin prick and patch tests [Skin] — Immediate (IgE) and delayed contact allergy (Routine)
+- Basophil activation test [WB] — Allergy confirmation when skin tests are unsafe or unclear (Rare)
+- Serum tryptase (baseline and acute) [S] — Anaphylaxis confirmation; hereditary alpha-tryptasemia (Specialized)
+- Eosinophil count; eosinophil cationic protein [WB/S] — Allergic and eosinophilic disease (Routine / Rare)
+- Fractional exhaled nitric oxide (FeNO) [Breath] — Type 2 (eosinophilic) airway inflammation in asthma (Specialized)
+- Precipitating IgG panels (farmer's lung, bird fancier's) [S] — Hypersensitivity pneumonitis (Specialized)
+- HLA-B*57:01, HLA-B*15:02, HLA-A*31:01, HLA-B*58:01 [WB] — Severe drug reactions to abacavir, carbamazepine, allopurinol (Specialized)
+
+
+======================================================================
+8. INFECTIOUS DISEASE
+======================================================================
+
+Infection markers come in three kinds: the organism itself (culture, antigen, nucleic acid), the body's antibody response (IgM = recent, IgG = past or immune), and host-response signatures that separate bacterial from viral illness.
+
+--- Viral ---
+- HIV-1/2 antigen/antibody (4th/5th gen); HIV-1 RNA viral load; HIV genotype resistance [S/P] — HIV diagnosis, treatment monitoring, drug resistance (Routine / Specialized)
+- Hepatitis B: HBsAg, anti-HBs, anti-HBc (total, IgM), HBeAg, anti-HBe, HBV DNA [S/P] — Infection stage, immunity, viral load (Routine)
+- Hepatitis C antibody, HCV RNA, HCV genotype [S/P] — Active vs cleared infection; treatment choice (Routine)
+- Hepatitis A IgM/IgG; hepatitis E IgM/RNA; hepatitis D antibody/RNA [S/P] — Acute viral hepatitis types (Specialized)
+- SARS-CoV-2, influenza A/B, RSV PCR or antigen [Nasal swab] — Respiratory virus diagnosis (Routine)
+- Multiplex respiratory panel (adenovirus, hMPV, rhinovirus, parainfluenza, coronaviruses) [Swab] — Broad respiratory pathogen detection (Specialized)
+- EBV serology (VCA IgM/IgG, EBNA), heterophile (Monospot); EBV DNA [S/P] — Mononucleosis; post-transplant lymphoproliferation (Routine / Specialized)
+- CMV IgM/IgG, CMV DNA [S/P] — Congenital and transplant infection (Specialized)
+- HSV-1/2 PCR, type-specific IgG [Swab/CSF/S] — Herpes lesions, encephalitis (Routine)
+- Varicella-zoster IgG, PCR [S/Swab] — Immunity; shingles or chickenpox confirmation (Routine)
+- Measles, mumps, rubella IgG/IgM [S] — Immunity and outbreaks (Routine)
+- HPV DNA/mRNA (high-risk types) [Cervical/swab] — Cervical cancer screening (Routine)
+- Parvovirus B19 IgM, DNA [S] — Fifth disease; aplastic crisis; fetal risk (Specialized)
+- HTLV-1/2 antibody [S] — T-cell leukemia/lymphoma risk, myelopathy (Specialized)
+- Enterovirus, HHV-6, BK virus, JC virus, adenovirus PCR [CSF/P/U] — Meningitis; transplant viral reactivation; PML (Specialized)
+- Dengue NS1, IgM; Zika, chikungunya PCR/IgM [S] — Tropical arboviruses (Specialized)
+- West Nile, Powassan, Eastern equine encephalitis IgM [S/CSF] — Mosquito/tick-borne encephalitis (Rare)
+- Rabies antibody/RNA; mpox PCR; Ebola, Lassa, Marburg (public-health labs) [Various] — High-consequence viral infections (Rare)
+
+--- Bacterial, fungal and parasitic ---
+- Blood, urine, sputum, wound cultures + susceptibility [Various] — Organism identity and antibiotic choice (Routine)
+- MALDI-TOF identification; rapid blood culture panels (mecA, KPC, NDM, vanA) [Isolate] — Fast species and resistance-gene detection (Routine)
+- Gram stain [Various] — First look at bacterial type (Routine)
+- Group A strep rapid antigen/PCR; ASO, anti-DNase B [Throat/S] — Strep throat; post-strep complications (Routine)
+- Chlamydia and gonorrhea NAAT; Trichomonas NAAT; Mycoplasma genitalium [U/Swab] — Sexually transmitted infections (Routine)
+- Syphilis: treponemal (TP-PA, EIA) and nontreponemal (RPR, VDRL) [S/CSF] — Syphilis stage and treatment response (Routine)
+- Clostridioides difficile toxin/GDH/PCR [Stool] — Antibiotic-associated diarrhea (Routine)
+- GI pathogen panel (Salmonella, Shigella, Campylobacter, STEC, norovirus) [Stool] — Infectious diarrhea (Routine)
+- Interferon-gamma release assay (QuantiFERON, T-SPOT); tuberculin skin test [WB/Skin] — Latent tuberculosis (Routine)
+- TB culture, Xpert MTB/RIF, AFB smear [Sputum] — Active TB and rifampin resistance (Specialized)
+- Lyme disease serology (two-tier), Anaplasma, Ehrlichia, Babesia PCR [S/WB] — Tick-borne infections (Specialized)
+- Legionella and pneumococcal urine antigens [U] — Pneumonia cause (Routine)
+- Bartonella, Brucella, Coxiella (Q fever), Leptospira, Rickettsia serology [S] — Zoonotic infections (Rare)
+- Beta-D-glucan, galactomannan [S/BAL] — Invasive fungal infection (Candida, Aspergillus) (Specialized)
+- Cryptococcal antigen [S/CSF] — Cryptococcal meningitis (Specialized)
+- Histoplasma, Blastomyces, Coccidioides antigen/antibody [U/S] — Endemic fungal infections (Specialized)
+- Malaria thick/thin smear, rapid antigen, PCR [WB] — Malaria species and parasite load (Specialized)
+- Ova and parasite exam; Giardia/Cryptosporidium antigen [Stool] — Intestinal parasites (Routine)
+- Strongyloides, Toxoplasma, Toxocara, Echinococcus, Schistosoma serology [S] — Tissue parasites (Specialized / Rare)
+- Chagas (Trypanosoma cruzi) serology; Leishmania PCR [S/T] — Tropical parasitic disease (Rare)
+- Plasma microbial cell-free DNA sequencing (e.g., Karius) [P] — Hard-to-culture pathogens in sick patients (Rare)
+- Metagenomic CSF sequencing [CSF] — Unexplained encephalitis or meningitis (Rare)
+- Host-response tests (MeMed BV: TRAIL, IP-10, CRP; gene-expression signatures) [S/WB] — Bacterial vs viral infection (Specialized)
+
+
+======================================================================
+9. ONCOLOGY
+======================================================================
+
+Serum tumor markers mostly track known cancers rather than find new ones; the markers that change treatment are tissue and tumor-DNA alterations that predict response to a targeted drug or immunotherapy.
+
+--- Serum, plasma and urine tumor markers ---
+- PSA (total, free %); PHI; 4Kscore [S] — Prostate cancer screening and risk stratification (Routine / Specialized)
+- Urine PCA3, SelectMDx, ExoDx Prostate [U] — Whether to biopsy the prostate (Specialized)
+- CEA [S] — Colorectal and other GI cancer monitoring (Routine)
+- CA 19-9 [S] — Pancreatic and biliary cancer monitoring (Routine)
+- CA-125; HE4; ROMA and OVA1 indices [S] — Ovarian mass risk and ovarian cancer monitoring (Routine / Specialized)
+- CA 15-3, CA 27.29 [S] — Metastatic breast cancer monitoring (Specialized)
+- Alpha-fetoprotein (AFP); AFP-L3; DCP/PIVKA-II; GALAD score [S] — Liver cancer surveillance; germ cell tumors (Routine / Specialized)
+- Beta-hCG, LDH (with AFP) [S] — Testicular and germ cell tumor staging (Routine)
+- Serum protein electrophoresis, immunofixation, free kappa/lambda light chains [S/U] — Myeloma, MGUS, AL amyloidosis (Routine / Specialized)
+- Beta-2 microglobulin, LDH [S] — Myeloma and lymphoma staging (Specialized)
+- Chromogranin A, 5-HIAA, Ga-68 DOTATATE PET [S/U/Imaging] — Neuroendocrine tumors (Specialized)
+- Calcitonin, thyroglobulin [S] — Thyroid cancers (Specialized)
+- NSE, ProGRP [S] — Small-cell lung cancer, neuroblastoma (Specialized)
+- CYFRA 21-1, SCC antigen [S] — Squamous lung, cervical, head and neck cancers (Specialized)
+- Urine VMA, HVA [U] — Neuroblastoma (Specialized)
+- Urine cytology; NMP22, UroVysion FISH, Cxbladder [U] — Bladder cancer detection and recurrence (Specialized)
+- EBV DNA (plasma) [P] — Nasopharyngeal carcinoma screening and monitoring (Specialized)
+- Mesothelin, fibulin-3 [S] — Mesothelioma (Rare)
+- Paraneoplastic antibodies (see Neurology) [S/CSF] — Hidden cancer behind neurologic symptoms (Specialized)
+
+--- Tissue markers that choose treatment ---
+- ER, PR, HER2 (IHC, ISH); HER2-low [T] — Breast cancer subtype; endocrine and HER2-directed therapy (Routine)
+- Ki-67 [T] — Tumor proliferation rate (Routine)
+- Oncotype DX, MammaPrint, Prosigna, EndoPredict [T] — Breast cancer recurrence risk and chemotherapy benefit (Specialized)
+- PD-L1 (22C3, SP263, 28-8, SP142; TPS, CPS) [T] — Immune checkpoint inhibitor eligibility (Routine)
+- Mismatch repair (MLH1, MSH2, MSH6, PMS2 IHC); MSI [T] — Lynch syndrome screen; immunotherapy response (Routine)
+- Tumor mutational burden (TMB) [T/P] — Immunotherapy response (Specialized)
+- EGFR (exon 19 del, L858R, T790M, exon 20 ins), ALK, ROS1, RET, MET exon 14, BRAF V600E, KRAS G12C, NTRK, HER2/ERBB2, NRG1 [T/P] — Targeted therapy in lung and other cancers (Routine for lung / Specialized)
+- KRAS/NRAS/BRAF [T] — Anti-EGFR antibody eligibility in colorectal cancer (Routine)
+- BRCA1/2 (tumor), HRD score [T] — PARP inhibitor eligibility (Specialized)
+- PIK3CA, ESR1, AKT1, PTEN [T/P] — Breast cancer targeted therapy (Specialized)
+- IDH1/IDH2, MGMT promoter methylation, 1p/19q codeletion, H3 K27M [T] — Glioma classification and prognosis (Specialized)
+- FGFR2/3 fusions and mutations [T] — Bladder and bile duct cancer therapy (Specialized)
+- KIT, PDGFRA [T] — GIST therapy (Specialized)
+- Claudin 18.2, HER2 (gastric), FOLR1, c-MET overexpression, TROP2 [T] — Newer targeted antibody and ADC eligibility (Specialized)
+- CD20, CD19, CD30, CD33, CD38, BCMA, CD22 [T/BM] — Lymphoma, leukemia, myeloma antibody and CAR-T targets (Specialized)
+- FLT3, NPM1, IDH1/2, TP53, CEBPA (AML); PML::RARA; IGHV mutation and del(17p) (CLL) [BM/WB] — Leukemia risk group and drug choice (Specialized)
+- Comprehensive genomic profiling (FoundationOne CDx, Tempus xT, MSK-IMPACT, Caris) [T] — Hundreds of genes, TMB, MSI and fusions in one test (Specialized)
+- Decipher, Prolaris, Oncotype DX Genomic Prostate Score [T] — Prostate cancer aggressiveness (Specialized)
+- DecisionDx-Melanoma, uveal melanoma class (DecisionDx-UM), GNAQ/GNA11 [T] — Melanoma metastasis risk (Rare)
+- Cancer of unknown primary gene-expression classifiers [T] — Tissue of origin (Rare)
+
+--- Liquid biopsy and residual disease ---
+- ctDNA genotyping (Guardant360, FoundationOne Liquid CDx) [P] — Targetable mutations without tissue; resistance mutations (Specialized)
+- Tumor-informed ctDNA minimal residual disease (Signatera, RaDaR) [P] — Microscopic disease left after surgery; early relapse (Specialized)
+- Multi-cancer early detection (methylation cfDNA, e.g., Galleri) [P] — Signal of cancer and likely origin in asymptomatic adults (Specialized)
+- MRD by flow cytometry or NGS (clonoSEQ) [BM/WB] — Residual leukemia, lymphoma or myeloma (Specialized)
+- Circulating tumor cells (CellSearch) [WB] — Metastatic breast, prostate, colorectal prognosis (Rare)
+- AR-V7 in circulating tumor cells [WB] — Resistance to androgen receptor drugs in prostate cancer (Rare)
+
+--- Hereditary cancer risk ---
+- BRCA1, BRCA2, PALB2, CHEK2, ATM [WB/Saliva] — Breast, ovarian, pancreatic, prostate cancer risk (Specialized)
+- Lynch genes (MLH1, MSH2, MSH6, PMS2, EPCAM) [WB] — Colorectal, endometrial cancer risk (Specialized)
+- APC, MUTYH, STK11, SMAD4/BMPR1A [WB] — Polyposis syndromes (Specialized)
+- TP53, PTEN, CDH1, RB1, VHL, MEN1, RET, NF1/NF2, BAP1, DICER1, SDHx [WB] — Rare cancer predisposition syndromes (Rare)
+- Multigene hereditary cancer panels (30–80+ genes) [WB/Saliva] — Broad inherited risk in one test (Specialized)
+
+
+======================================================================
+10. NEUROLOGY AND PSYCHIATRY
+======================================================================
+
+Blood tests for brain disease arrived in the 2020s: plasma p-tau217 now tracks Alzheimer pathology closely, and neurofilament light measures nerve-cell damage across many conditions. Psychiatry still has no validated diagnostic blood biomarker; its lab work rules out medical mimics and guides drug choice.
+
+--- Neurodegeneration and brain injury ---
+- Plasma p-tau217; p-tau181; Aβ42/40 ratio (e.g., Lumipulse, PrecivityAD2) [P] — Alzheimer amyloid pathology in people with symptoms (Specialized)
+- CSF Aβ42, Aβ42/40, total tau, p-tau181 [CSF] — Alzheimer pathology (established standard) (Specialized)
+- Amyloid PET, tau PET [Imaging] — Location and amount of plaques and tangles (Specialized)
+- Neurofilament light chain (NfL) [S/CSF] — Axon damage: ALS, MS activity, neurodegeneration, injury (Specialized)
+- GFAP, UCH-L1 [S/P] — Brain injury after head trauma; whether a CT is needed (Specialized)
+- S100B [S] — Head injury triage (used in Europe) (Specialized)
+- Alpha-synuclein seed amplification assay (SAA) [CSF/Skin] — Parkinson disease, Lewy body dementia, MSA (Specialized)
+- Skin biopsy phosphorylated alpha-synuclein (Syn-One) [T] — Synucleinopathy (Specialized)
+- DaT-SPECT [Imaging] — Dopamine neuron loss in parkinsonism (Specialized)
+- RT-QuIC prion assay; 14-3-3; total tau (very high) [CSF] — Creutzfeldt–Jakob disease (Rare)
+- APOE genotype [WB] — Alzheimer risk; ARIA risk on anti-amyloid drugs (Specialized)
+- Repeat expansions: HTT (Huntington), C9orf72, FMR1, ATXN (spinocerebellar ataxias), FXN (Friedreich), DMPK (myotonic dystrophy) [WB] — Inherited neurodegenerative disease (Specialized / Rare)
+- SMN1 / SMN2 copy number [WB/DBS] — Spinal muscular atrophy diagnosis and severity (Specialized)
+- SOD1, TARDBP, FUS, PSEN1/2, APP, GRN, MAPT, LRRK2, GBA1 [WB] — Familial ALS, dementia, Parkinson (Rare)
+
+--- CSF analysis, neuroinflammation and autoimmunity ---
+- CSF cell count, protein, glucose, Gram stain, culture [CSF] — Meningitis, bleeding, inflammation (Routine)
+- CSF meningitis/encephalitis multiplex PCR [CSF] — 14+ common pathogens at once (Specialized)
+- Oligoclonal bands, IgG index, kappa free light chain index [CSF+S] — Multiple sclerosis (Specialized)
+- Aquaporin-4 IgG, MOG IgG [S] — Neuromyelitis optica, MOG-associated disease (Specialized)
+- Autoimmune encephalitis panel: NMDAR, LGI1, CASPR2, AMPAR, GABA-B, GABA-A, DPPX, GAD65 (high titer), IgLON5 [S/CSF] — Treatable antibody-mediated encephalitis (Specialized)
+- Paraneoplastic panel: Hu (ANNA-1), Yo (PCA-1), Ri, Ma2, CV2/CRMP5, amphiphysin, KLHL11, Tr, SOX1 [S/CSF] — Neurologic syndromes triggered by hidden cancer (Specialized)
+- Peripheral nerve antibodies: GM1, GD1b, GQ1b, MAG, neurofascin, contactin [S] — Guillain–Barré variants, CIDP, multifocal motor neuropathy (Specialized)
+- VGCC (P/Q-type) antibodies [S] — Lambert–Eaton myasthenic syndrome (Specialized)
+- Beta-2 transferrin, beta-trace protein [Nasal/ear fluid] — Whether dripping fluid is leaking CSF (Specialized)
+- CSF lactate, pyruvate, neurotransmitter metabolites (HVA, 5-HIAA), pterins [CSF] — Mitochondrial and neurotransmitter disorders in children (Rare)
+- CSF glucose:plasma glucose ratio; SLC2A1 [CSF/WB] — GLUT1 deficiency (Rare)
+
+--- Epilepsy, neuromuscular and psychiatry ---
+- Postictal prolactin, CK, lactate [S] — Seizure vs non-epileptic event (Specialized)
+- Epilepsy gene panels (SCN1A, KCNQ2, CDKL5, STXBP1, TSC1/2) [WB] — Genetic epilepsies; some change drug choice (Specialized)
+- CK, aldolase [S] — Muscle disease (Routine)
+- Dystrophin (DMD) deletion/duplication [WB] — Duchenne and Becker muscular dystrophy (Specialized)
+- Acid alpha-glucosidase (GAA) [DBS] — Pompe disease (Rare)
+- Psychiatric workup labs: TSH, B12, folate, RPR, HIV, glucose, toxicology, ammonia [S/U] — Medical causes of psychiatric symptoms (Routine)
+- Pharmacogenomic panels (CYP2D6, CYP2C19 for antidepressants) [WB] — Dose and drug selection (see Pharmacogenomics) (Specialized)
+- Lithium, valproate, clozapine/norclozapine levels [S] — Drug exposure and toxicity (Routine / Specialized)
+- Research-stage psychiatric candidates: BDNF, CRP/IL-6, cortisol awakening response, kynurenine pathway [S/Saliva] — No clinical diagnostic use yet (Rare)
+
+
+======================================================================
+11. PREGNANCY, PRENATAL AND NEWBORN SCREENING
+======================================================================
+
+Cell-free DNA screening has largely replaced serum marker screening for chromosomal conditions, and the US newborn heel-prick screen (the RUSP list) tests every baby for 35+ core conditions, most of them rare metabolic disorders.
+
+--- Pregnancy and prenatal ---
+- Prenatal panel: blood type/Rh, antibody screen, CBC, rubella IgG, HBsAg, HIV, syphilis, HCV [S/WB] — Baseline maternal and fetal risks (Routine)
+- Cell-free DNA (NIPT): trisomy 21, 18, 13, sex chromosomes, fetal sex; microdeletions [P] — Chromosomal condition screening from about 10 weeks (Routine)
+- First-trimester screen: PAPP-A, free beta-hCG + nuchal translucency [S/Ultrasound] — Down syndrome and trisomy risk (Routine)
+- Quad screen: AFP, hCG, unconjugated estriol, inhibin A; MSAFP [S] — Neural tube defects, trisomies (second trimester) (Routine)
+- Carrier screening (CFTR, SMN1, HBB, FMR1, expanded 100–500 gene panels) [WB/Saliva] — Parents' chance of a child with a recessive or X-linked condition (Routine)
+- Chorionic villus sampling or amniocentesis: karyotype, microarray, exome [Placenta/Amniotic fluid] — Diagnostic fetal genetics (Specialized)
+- sFlt-1/PlGF ratio [S] — Preeclampsia rule-out and prediction (Specialized)
+- Fetal fibronectin [Vaginal swab] — Short-term preterm delivery risk (Specialized)
+- Placental alpha-microglobulin-1, IGFBP-1 (AmniSure, Actim PROM) [Vaginal fluid] — Ruptured membranes (Specialized)
+- Kleihauer–Betke, fetal cell flow cytometry [WB] — Fetal blood in maternal circulation; Rh immune globulin dose (Specialized)
+- Fetal RHD genotyping from maternal plasma [P] — Whether anti-D prophylaxis is needed (Specialized)
+- Group B strep culture/PCR [Vaginal/rectal swab] — Need for antibiotics in labor (Routine)
+- Serum bile acids; HELLP labs (platelets, LFTs, LDH) [S] — Cholestasis of pregnancy; HELLP syndrome (Specialized)
+- Fetal lung maturity (lamellar body count) [Amniotic fluid] — Lung readiness (now rarely used) (Rare)
+
+--- Newborn ---
+- Tandem mass spectrometry amino acids and acylcarnitines [DBS] — PKU, MSUD, tyrosinemia, homocystinuria, organic acidemias, fatty acid oxidation disorders (MCAD, VLCAD, LCHAD) (Routine, newborn)
+- TSH / T4 [DBS] — Congenital hypothyroidism (Routine, newborn)
+- 17-hydroxyprogesterone [DBS] — Congenital adrenal hyperplasia (Routine, newborn)
+- Hemoglobin pattern (HPLC/IEF) [DBS] — Sickle cell disease, thalassemias (Routine, newborn)
+- Immunoreactive trypsinogen + CFTR [DBS] — Cystic fibrosis (Routine, newborn)
+- Biotinidase, GALT (galactosemia) [DBS] — Treatable enzyme deficiencies (Routine, newborn)
+- TREC [DBS] — Severe combined immunodeficiency (Routine, newborn)
+- SMN1 deletion [DBS] — Spinal muscular atrophy (Routine, newborn)
+- GAA, IDUA, C26:0 lysophosphatidylcholine [DBS] — Pompe disease, MPS I, X-linked adrenoleukodystrophy (Routine, newborn)
+- Iduronate-2-sulfatase (MPS II), Krabbe (GALC), guanidinoacetate methyltransferase (GAMT) [DBS] — Newer additions in some states (Specialized)
+- Pulse oximetry screen [Physiologic] — Critical congenital heart disease (Routine, newborn)
+- Hearing screen (OAE, ABR); congenital CMV PCR [Physiologic / Saliva/U] — Hearing loss and its most common infectious cause (Routine)
+- Bilirubin (transcutaneous, serum) [Skin/S] — Newborn jaundice (Routine)
+- Genomic newborn sequencing (research programs, e.g., GUARDIAN, BabySeq) [DBS/WB] — Hundreds of early-onset treatable genetic conditions (Rare)
+
+
+======================================================================
+12. INBORN ERRORS OF METABOLISM AND RARE GENETIC DISEASE
+======================================================================
+
+This is where the rarest assays live: a metabolite that piles up behind a broken enzyme, the enzyme's activity itself, then the gene. Exome and genome sequencing now often come first.
+
+--- Metabolic screening and enzyme assays ---
+- Plasma amino acids [P] — Aminoacidopathies (PKU, MSUD, urea cycle defects, tyrosinemia) (Specialized)
+- Urine organic acids [U] — Organic acidemias, fatty acid oxidation and mitochondrial disorders (Specialized)
+- Acylcarnitine profile [P/DBS] — Fatty acid oxidation and organic acid disorders (Specialized)
+- Urine orotic acid [U] — Urea cycle disorders (OTC deficiency) (Specialized)
+- Total homocysteine, methionine [P] — Homocystinuria, remethylation defects (Specialized)
+- Lactate:pyruvate ratio, alanine [P/CSF] — Mitochondrial disease, pyruvate metabolism (Specialized)
+- Galactose-1-phosphate, GALT activity [RBC] — Galactosemia monitoring and diagnosis (Specialized)
+- Urine glycosaminoglycans (GAGs) + electrophoresis [U] — Mucopolysaccharidoses (MPS I–VII) (Specialized)
+- Urine oligosaccharides [U] — Oligosaccharidoses, glycoproteinoses (Rare)
+- Lysosomal enzyme panels (glucocerebrosidase, alpha-galactosidase, GAA, hexosaminidase A/B, arylsulfatase A, galactocerebrosidase, sphingomyelinase, IDUA, I2S) [DBS/WB] — Gaucher, Fabry, Pompe, Tay–Sachs, Sandhoff, MLD, Krabbe, Niemann–Pick A/B, MPS I/II (Rare)
+- Lyso-Gb1, lyso-Gb3, oxysterols, lyso-sphingomyelin-509, bile acid metabolites [P/DBS] — Disease-activity markers for Gaucher, Fabry, Niemann–Pick C (Rare)
+- Chitotriosidase, CCL18 [P] — Gaucher disease activity (Rare)
+- Transferrin isoform analysis (CDT, glycan profiling) [S] — Congenital disorders of glycosylation (Rare)
+- Very long-chain fatty acids, phytanic acid, pristanic acid, plasmalogens [P/RBC] — Peroxisomal disorders (Zellweger, Refsum, X-ALD) (Rare)
+- Guanidinoacetate, creatine (urine/plasma); MR spectroscopy creatine peak [U/P] — Creatine deficiency syndromes (Rare)
+- Purines and pyrimidines (urine) [U] — Lesch–Nyhan, ADA deficiency, DPD deficiency (Rare)
+- Porphyrins: urine PBG and ALA, plasma/fecal/RBC porphyrins, enzyme activities [U/P/Stool/RBC] — Acute and cutaneous porphyrias (Specialized)
+- Sweat chloride [Sweat] — Cystic fibrosis (Specialized)
+- Copper, ceruloplasmin; ATP7B [S/WB] — Wilson disease (Specialized)
+- Sialic acid (free, urine), sulfocysteine, sulfite [U] — Salla disease; molybdenum cofactor / sulfite oxidase deficiency (Rare)
+- Pipecolic acid, alpha-aminoadipic semialdehyde [P/U] — Pyridoxine-dependent epilepsy (Rare)
+- Muscle biopsy respiratory chain enzymes, mtDNA sequencing and deletion analysis [T/WB] — Mitochondrial disease (Rare)
+- FGF21, GDF-15 [S] — Mitochondrial myopathy screening (Rare)
+- Untargeted clinical metabolomics [P/U] — Hundreds of metabolites in one run when targeted tests are negative (Rare)
+
+--- Genetic and genomic tests ---
+- Karyotype [WB] — Large chromosomal changes, translocations (Specialized)
+- Chromosomal microarray (CMA) [WB] — Copy-number changes; first-line for developmental delay and autism (Specialized)
+- FISH (22q11.2, Williams, Prader–Willi/Angelman, SRY) [WB] — Specific microdeletion syndromes (Specialized)
+- Methylation studies (MS-MLPA): Prader–Willi, Angelman, Beckwith–Wiedemann, Silver–Russell [WB] — Imprinting disorders (Rare)
+- Fragile X (FMR1 CGG repeat) [WB] — Most common inherited intellectual disability (Specialized)
+- Targeted gene panels (hearing loss, retinal dystrophy, connective tissue, RASopathy, skeletal dysplasia) [WB/Saliva] — Phenotype-focused diagnosis (Specialized)
+- Exome sequencing (trio) [WB] — Single-gene disorders; 25–40% diagnostic yield in suspected genetic disease (Specialized)
+- Genome sequencing; rapid genome in the NICU [WB] — Adds non-coding, structural, repeat and mitochondrial variants (Specialized)
+- Long-read sequencing, optical genome mapping [WB] — Repeat expansions and structural variants missed by short reads (Rare)
+- RNA sequencing (blood, fibroblast, muscle) [WB/T] — Splicing and expression effects of uncertain variants (Rare)
+- Episignatures (genome-wide DNA methylation, e.g., EpiSign) [WB] — Classifies uncertain variants in neurodevelopmental syndromes (Rare)
+- Telomere length (flow-FISH) [WB] — Telomere biology disorders (dyskeratosis congenita) (Rare)
+- Chromosome breakage (DEB/MMC) [WB] — Fanconi anemia (Rare)
+
+
+======================================================================
+13. PHARMACOGENOMICS AND THERAPEUTIC DRUG MONITORING
+======================================================================
+
+Gene tests predict how a person will handle a drug before the first dose; drug levels confirm exposure once they are taking it. CPIC guidelines translate each gene result into a dosing action.
+
+--- Pharmacogenomic markers (gene — drugs affected — why it matters) ---
+- CYP2D6 — Codeine, tramadol, tamoxifen, many antidepressants and antipsychotics, ondansetron — Poor and ultrarapid metabolizers; codeine toxicity risk (Specialized)
+- CYP2C19 — Clopidogrel, PPIs, SSRIs (citalopram, sertraline), voriconazole — Clopidogrel may not work in poor metabolizers (Specialized)
+- CYP2C9 + VKORC1 + CYP4F2 — Warfarin, phenytoin, NSAIDs, siponimod — Starting dose and bleeding risk (Specialized)
+- CYP3A5 — Tacrolimus — Higher dose needed in expressers (Specialized)
+- CYP2B6 — Efavirenz, methadone — Exposure and side effects (Rare)
+- DPYD — 5-fluorouracil, capecitabine — Life-threatening toxicity in deficient patients (Specialized)
+- TPMT, NUDT15 — Azathioprine, mercaptopurine, thioguanine — Severe marrow suppression (Specialized)
+- UGT1A1 (*28, *6) — Irinotecan, sacituzumab govitecan, atazanavir; Gilbert syndrome — Neutropenia; harmless high bilirubin (Specialized)
+- SLCO1B1 — Simvastatin and other statins — Statin muscle toxicity (Specialized)
+- HLA-B*57:01 — Abacavir — Hypersensitivity reaction (Routine in HIV care)
+- HLA-B*15:02, HLA-A*31:01 — Carbamazepine, oxcarbazepine, phenytoin — Stevens–Johnson syndrome / toxic epidermal necrolysis (Specialized)
+- HLA-B*58:01 — Allopurinol — Severe skin reactions (Specialized)
+- G6PD — Rasburicase, primaquine, tafenoquine, dapsone, methylene blue — Drug-induced hemolysis (Specialized)
+- RYR1, CACNA1S — Volatile anesthetics, succinylcholine — Malignant hyperthermia (Rare)
+- BCHE (butyrylcholinesterase activity/genotype) — Succinylcholine, mivacurium — Prolonged paralysis after anesthesia (Rare)
+- IFNL3 (IL28B) — Peginterferon for hepatitis C — Response prediction (largely historical) (Rare)
+- MT-RNR1 (m.1555A>G) — Aminoglycosides — Permanent hearing loss (Rare)
+- CFTR genotype — Ivacaftor, elexacaftor/tezacaftor/ivacaftor — Eligibility for CF modulator therapy (Specialized)
+- NAT2 — Isoniazid, hydralazine — Slow acetylator toxicity (Rare)
+
+--- Therapeutic drug monitoring ---
+- Vancomycin (trough or AUC), aminoglycosides (gentamicin, tobramycin, amikacin) [S] — Efficacy and kidney/ear toxicity (Routine)
+- Digoxin [S] — Toxicity in heart failure and atrial fibrillation (Routine)
+- Lithium [S] — Narrow therapeutic window (Routine)
+- Phenytoin (total/free), valproate, carbamazepine, phenobarbital [S] — Antiseizure drug exposure (Routine)
+- Levetiracetam, lamotrigine, lacosamide, topiramate [S] — Newer antiseizure drug adherence and exposure (Specialized)
+- Tacrolimus, cyclosporine, sirolimus, everolimus, mycophenolic acid [WB/P] — Transplant rejection vs toxicity (Routine in transplant)
+- Methotrexate [S] — High-dose clearance and rescue timing (Specialized)
+- Busulfan AUC [P] — Conditioning before stem cell transplant (Rare)
+- Infliximab, adalimumab, vedolizumab, ustekinumab trough + anti-drug antibodies [S] — Loss of response in IBD and rheumatology (Specialized)
+- Voriconazole, posaconazole, itraconazole, flucytosine [S] — Antifungal efficacy and toxicity (Specialized)
+- Antiretroviral, beta-lactam, linezolid levels [P] — Critical care and resistant infection dosing (Rare)
+- Tricyclic antidepressants, clozapine, other psychotropics [S] — Adherence, toxicity, slow or fast metabolism (Specialized)
+- Theophylline, caffeine (neonates) [S] — Narrow-window bronchodilator; apnea of prematurity (Specialized)
+- Imatinib and other kinase inhibitor levels [P] — Exposure in poor responders (Rare)
+- Anti-Xa (LMWH, DOACs), INR (warfarin) [P] — Anticoagulant intensity (Routine / Specialized)
+
+
+======================================================================
+14. TOXICOLOGY AND ENVIRONMENTAL EXPOSURE
+======================================================================
+
+Hospital toxicology centers on a few treatable poisonings (acetaminophen, salicylate, toxic alcohols, carbon monoxide); exposure science adds the CDC biomonitoring panel of metals and industrial chemicals measured in blood and urine.
+
+- Urine drug screen (immunoassay) with LC-MS/MS confirmation [U] — Recent use of opioids, stimulants, benzodiazepines, cannabis, etc. (Routine)
+- Fentanyl, xylazine, nitazenes, synthetic cannabinoids [U/S] — Newer drugs missed by standard screens (Specialized)
+- Acetaminophen, salicylate [S] — Common overdoses with specific antidotes (Routine)
+- Ethanol [S/Breath] — Intoxication (Routine)
+- Ethyl glucuronide, ethyl sulfate; PEth [U/WB] — Alcohol use over days (urine) to weeks (blood) (Specialized)
+- Methanol, ethylene glycol, isopropanol, osmolal gap [S] — Toxic alcohol poisoning (Specialized)
+- Carboxyhemoglobin, methemoglobin [WB] — Carbon monoxide, oxidant poisoning (Specialized)
+- Lead (blood), zinc protoporphyrin [WB] — Lead exposure, especially in children (Routine)
+- Mercury, arsenic (speciated), cadmium, thallium, chromium, cobalt [WB/U] — Heavy metal poisoning; metal-on-metal hip implant wear (Specialized)
+- Aluminum [S] — Dialysis and parenteral nutrition toxicity (Specialized)
+- Red cell and plasma cholinesterase [WB/P] — Organophosphate and carbamate pesticide exposure (Specialized)
+- Cotinine, anabasine [U/S] — Tobacco exposure; nicotine replacement vs smoking (Specialized)
+- Iron, lithium, digoxin levels in overdose [S] — Acute ingestion severity (Routine)
+- Paraquat, cyanide (lactate as surrogate), hydrogen sulfide [U/WB] — Rare acute poisonings (Rare)
+- PFAS (PFOA, PFOS, PFHxS, PFNA) [S] — "Forever chemical" exposure (Specialized)
+- Phthalate and bisphenol metabolites, organophosphate metabolites [U] — Plasticizer and pesticide body burden (biomonitoring) (Rare)
+- Benzene (S-phenylmercapturic acid), PAHs (1-hydroxypyrene), VOC metabolites [U] — Occupational and smoke exposure (Rare)
+- Beryllium lymphocyte proliferation test [WB] — Chronic beryllium disease (Rare)
+- Radiation biodosimetry: lymphocyte depletion kinetics, dicentric chromosome assay [WB] — Absorbed radiation dose after an incident (Rare)
+- Mycotoxins (aflatoxin–albumin adducts) [S] — Dietary aflatoxin exposure (research, global health) (Rare)
+- Hair and nail testing [Hair/Nails] — Drug or metal exposure over months (Specialized)
+
+
+======================================================================
+15. OTHER BODY FLUIDS
+======================================================================
+
+Fluid taken from a joint, chest, abdomen or lung is read with the same few questions: is it inflammatory, infected, cancerous or just leaked plasma. Urine, stool and CSF tests appear in their organ sections above.
+
+- Synovial cell count, crystals (urate, CPPD) under polarized light, Gram stain, culture [Joint fluid] — Gout, pseudogout, septic arthritis (Routine)
+- Alpha-defensin, synovial leukocyte esterase [Joint fluid] — Infected prosthetic joint (Specialized)
+- Pleural protein and LDH vs serum (Light's criteria); pH; glucose [Pleural fluid] — Exudate vs transudate; empyema (Routine)
+- Pleural adenosine deaminase (ADA) [Pleural fluid] — Tuberculous pleurisy (Specialized)
+- Pleural triglycerides, cholesterol [Pleural fluid] — Chylothorax vs pseudochylothorax (Specialized)
+- Pleural/peritoneal cytology, mesothelin [Fluid] — Malignant effusion (Specialized)
+- Serum-ascites albumin gradient (SAAG), ascitic neutrophil count, culture [Ascitic fluid] — Portal hypertension; spontaneous bacterial peritonitis (Routine)
+- Ascitic amylase, triglycerides, bilirubin [Ascitic fluid] — Pancreatic, chylous or biliary leak (Specialized)
+- Pericardial fluid analysis [Pericardial fluid] — Infection, cancer, TB (Specialized)
+- Bronchoalveolar lavage cell differential, CD4/CD8 ratio [BAL] — Sarcoidosis, hypersensitivity pneumonitis, eosinophilic pneumonia (Specialized)
+- BAL galactomannan, Pneumocystis PCR [BAL] — Fungal pneumonia in immunocompromised patients (Specialized)
+- Pancreatic cyst fluid CEA, glucose, KRAS/GNAS [Cyst fluid] — Mucinous vs non-mucinous pancreatic cysts (Specialized)
+- Salivary cortisol, salivary testosterone [Saliva] — Cushing screen; hormone research (Specialized)
+- Saliva DNA [Saliva] — Germline genotyping (pharmacogenomics, carrier, ancestry) (Routine)
+- Tear osmolarity, tear MMP-9 [Tears] — Dry eye disease (Specialized)
+- Sweat chloride [Sweat] — Cystic fibrosis (Specialized)
+- Exhaled breath: FeNO, hydrogen/methane, urea breath test, ethanol [Breath] — Airway inflammation, malabsorption, H. pylori, intoxication (Routine / Specialized)
+- Breath volatile organic compounds ("electronic nose") [Breath] — Research for lung cancer, infection, liver disease (Rare)
+- Nipple aspirate, vitreous fluid, aqueous humor analysis [Various] — Specialized ocular infection, lymphoma, research (Rare)
+
+
+======================================================================
+16. SPECIALTY MARKERS: LUNG, TRANSPLANT, CRITICAL CARE AND MORE
+======================================================================
+
+These markers belong to one specialty each and rarely appear outside it.
+
+- KL-6, surfactant protein D (SP-D) [S] — Interstitial lung disease activity (Rare)
+- Angiotensin-converting enzyme (ACE); chitotriosidase [S] — Sarcoidosis activity (weak specificity) (Specialized)
+- Alpha-1 antitrypsin level and phenotype [S] — Emphysema and liver disease risk (Specialized)
+- Blood eosinophils, total IgE, FeNO [WB/S/Breath] — Choosing biologic therapy for severe asthma (Routine / Specialized)
+- Pulmonary alveolar proteinosis: anti-GM-CSF antibodies [S] — Autoimmune PAP (Rare)
+- Telomere length, surfactant genes (SFTPC, SFTPA2), MUC5B [WB] — Familial pulmonary fibrosis (Rare)
+- HLA antibody screen, panel reactive antibody (cPRA), donor-specific antibodies [S] — Transplant matching and antibody-mediated rejection (Specialized)
+- Donor-derived cell-free DNA (AlloSure, Prospera, TRAC) [P] — Organ rejection without biopsy (Specialized)
+- Gene expression rejection profiles (AlloMap, TruGraf) [WB] — Heart or kidney rejection surveillance (Specialized)
+- Chimerism (STR or NGS) after stem cell transplant [WB/BM] — Donor vs recipient cells; relapse warning (Specialized)
+- Presepsin, IntelliSep (cellular host response) [P/WB] — Sepsis risk in the emergency department (Specialized)
+- Lactate clearance, ScvO2 [WB] — Shock resuscitation (Routine)
+- Sequential Organ Failure Assessment labs (bilirubin, creatinine, platelets, PaO2/FiO2) [Various] — Organ dysfunction scoring (Routine)
+- CK, myoglobin (urine and serum) [S/U] — Rhabdomyolysis and kidney risk (Routine)
+- Dermatology: direct immunofluorescence, anti-BP180/BP230, anti-desmogleins [T/S] — Blistering skin diseases (Specialized)
+- Ophthalmology: anti-recoverin, anti-enolase [S] — Autoimmune and cancer-associated retinopathy (Rare)
+- Hearing: anti-inner ear (HSP-70) antibodies [S] — Autoimmune inner ear disease (Rare)
+- Sports and aging panels: CK, cortisol:testosterone ratio, ferritin [S] — Overtraining and athlete monitoring (Specialized)
+- Uric acid crystals by dual-energy CT [Imaging] — Gout without joint aspiration (Specialized)
+- Erythropoietin, hematologic passport parameters [WB] — Anti-doping (athlete biological passport) (Rare)
+
+
+======================================================================
+17. IMAGING, PHYSIOLOGIC AND DIGITAL BIOMARKERS
+======================================================================
+
+Under the BEST definition, a measured image feature or vital sign is as much a biomarker as a blood analyte; several are formal FDA-accepted surrogate endpoints (blood pressure, LDL-C, viral load, amyloid PET reduction).
+
+- Blood pressure, heart rate, respiratory rate, temperature, SpO2 [Vital signs] — Core physiologic status (Routine)
+- BMI, waist circumference, waist-to-height ratio [Anthropometry] — Metabolic risk (Routine)
+- ECG intervals (QTc, PR, QRS), heart rate variability [ECG] — Arrhythmia, drug QT risk, autonomic tone (Routine)
+- Left ventricular ejection fraction, global longitudinal strain [Echo/MRI] — Heart pump function; chemotherapy cardiotoxicity (Routine / Specialized)
+- Coronary artery calcium score; CT-FFR [CT] — Plaque burden; functional stenosis (Specialized)
+- Cardiac MRI late gadolinium enhancement, T1/T2 mapping, extracellular volume [MRI] — Scar, myocarditis, amyloid, iron overload (Specialized)
+- Carotid intima-media thickness, ankle-brachial index, pulse wave velocity [Ultrasound/Physiologic] — Arterial disease and stiffness (Specialized)
+- Spirometry (FEV1, FVC, FEV1/FVC), DLCO, lung volumes [Pulmonary function] — Asthma, COPD, fibrosis (Routine)
+- 6-minute walk distance, VO2 max (CPET) [Exercise testing] — Functional capacity; heart failure and pulmonary hypertension prognosis (Specialized)
+- Liver stiffness (FibroScan, MR elastography), controlled attenuation parameter, MRI-PDFF [Elastography/MRI] — Liver fibrosis and fat (Specialized)
+- Bone mineral density (DXA), trabecular bone score [DXA] — Osteoporosis and fracture risk (Routine)
+- FDG-PET SUV, PSMA PET, DOTATATE PET, FES PET [PET] — Tumor metabolism and receptor-specific staging (Specialized)
+- RECIST tumor measurements [CT/MRI] — Response to cancer treatment (Specialized)
+- MRI lesion load, brain atrophy, white matter hyperintensities [MRI] — MS activity, neurodegeneration, small-vessel disease (Specialized)
+- Amyloid and tau PET, DaT-SPECT, FDG-PET brain patterns [PET/SPECT] — Alzheimer and Parkinson pathology (Specialized)
+- Retinal nerve fiber layer thickness (OCT), retinal imaging AI [OCT/fundus] — Glaucoma, MS, diabetic retinopathy, systemic risk research (Routine / Specialized)
+- EEG patterns, polysomnography (apnea-hypopnea index) [Neurophysiology] — Epilepsy, sleep apnea (Routine / Specialized)
+- Nerve conduction studies, EMG [Neurophysiology] — Neuropathy, myopathy, ALS (Specialized)
+- Grip strength, gait speed, frailty indices [Functional] — Frailty and mortality risk in older adults (Specialized)
+- Wearable-derived: step count, resting heart rate, HRV, AF detection, sleep stages [Wearables] — Continuous health monitoring; AF screening (Routine)
+- Digital speech, typing, eye-tracking and smartphone motor tests [Digital] — Research markers for Parkinson, depression, cognitive decline (Rare)
+- Radiomics and deep-learning image signatures [Imaging + AI] — Quantitative features predicting outcome (largely research) (Rare)
+
+
+======================================================================
+18. EMERGING AND RESEARCH-STAGE MARKERS
+======================================================================
+
+High-throughput platforms now measure thousands of proteins or metabolites per sample, so new candidate biomarkers appear faster than they are validated; most here are available commercially or in large cohorts but are not yet standard of care.
+
+- Epigenetic clocks: Horvath, Hannum, PhenoAge, GrimAge, DunedinPACE [WB/Saliva] — Biological age and pace of aging from DNA methylation (Rare)
+- Proteomic platforms (Olink, SomaScan; 3,000–11,000 proteins) and proteomic aging clocks [P] — Disease risk and organ-specific aging signatures (Rare)
+- NMR metabolomics (Nightingale; ~250 measures) [P] — Lipoprotein subclasses, fatty acids, metabolic risk at population scale (Rare)
+- Polygenic risk scores (coronary disease, breast cancer, type 2 diabetes) [WB/Saliva] — Inherited risk from many common variants (Specialized)
+- Clonal hematopoiesis of indeterminate potential (CHIP: DNMT3A, TET2, ASXL1, JAK2) [WB] — Blood cancer and cardiovascular risk with age (Specialized)
+- Gut microbiome (16S rRNA, shotgun metagenomics), short-chain fatty acids [Stool] — Microbial composition and function; research links to many diseases (Rare)
+- Cell-free RNA, extracellular vesicles / exosomes [P/U] — Tissue-of-origin signals; prenatal and cancer research (Rare)
+- T-cell and B-cell receptor repertoire sequencing [WB] — Immune history, MRD, autoimmune and vaccine research (Rare)
+- Single-cell and spatial transcriptomics [T/WB] — Cell-state signatures in tumors and inflammation (Rare)
+- Glycomics (IgG glycan age) [P] — Inflammaging research (Rare)
+- Mitochondrial DNA copy number, cell-free mtDNA [WB/P] — Mitochondrial function and stress (Rare)
+- Somatic mosaicism, loss of chromosome Y [WB] — Age-related risk research (Rare)
+- Organ-specific cfDNA methylation deconvolution [P] — Which tissue is dying (liver, heart, pancreas, brain) (Rare)
+- Volatile organic compounds in breath, sweat sensors, continuous ketone and lactate sensors [Breath/Sweat/Interstitial] — Noninvasive real-time monitoring (Rare)
+
+
+======================================================================
+19. WHERE TO FIND THE LONG TAIL
+======================================================================
+
+For anything not listed above, these resources are the closest thing to a complete index. LOINC alone held 102,465 terms in its February 2024 release (version 2.77), 61,898 of them laboratory observations.
+
+- LOINC — Standard codes for every lab test and clinical observation; free download — Best for building a machine-readable universe of tests
+- MarkerDB 2.0 (https://markerdb.ca) — Curated chemical, protein, genetic and karyotypic biomarkers with associated conditions, sensitivity/specificity and reference values — Best for biomarker–disease lookups with performance data
+- FDA Table of Pharmacogenomic Biomarkers in Drug Labeling — Every germline, somatic and selected protein marker cited in US drug labels — Best for drug–biomarker pairs with regulatory weight
+- FDA–NIH BEST Resource — Official definitions of biomarker types and surrogate endpoints — Best for classifying a marker's role
+- FDA Biomarker Qualification Program; Table of Surrogate Endpoints; list of cleared or approved companion diagnostics — Regulatory-grade markers and the tests tied to specific drugs — Best for knowing which markers are accepted for approval decisions
+- CPIC guidelines and PharmGKB — Gene–drug evidence and dosing actions — Best for turning a genotype into a prescription change
+- OncoKB, CIViC — Cancer variants and their treatment implications — Best for somatic actionability
+- ClinVar, NCBI Genetic Testing Registry (GTR) — Germline variant interpretations; every orderable genetic test and the labs offering it — Best for rare-disease genetic testing
+- Human Metabolome Database (HMDB) — Metabolites and their concentrations in human biofluids — Best for metabolomic biomarker candidates
+- Human Protein Atlas (blood and tissue atlases) — Protein expression across tissues and in plasma — Best for protein biomarker discovery
+- Reference lab catalogs: Mayo Clinic Labs, ARUP, Quest, Labcorp — Orderable esoteric assays with specimen and method details — Best for what can actually be ordered, and how
+- HRSA Recommended Uniform Screening Panel (RUSP) — US newborn screening conditions — Best for newborn screening scope
+- CDC National Report on Human Exposure to Environmental Chemicals — Biomonitoring analytes with population levels — Best for exposure biomarkers
+
+Sources consulted:
+- LOINC 2.77 release notes: https://loinc.org/kb/release-notes-archive/2.77
+- MarkerDB 2.0, Nucleic Acids Research 2025: https://academic.oup.com/nar/article/53/D1/D1415/7899528
+- FDA pharmacogenomic biomarker table: https://www.fda.gov/drugs/science-and-research-drugs/table-pharmacogenomic-biomarkers-drug-labeling
+- BEST Resource: https://www.ncbi.nlm.nih.gov/books/NBK326791/
+
+All other entries in this catalog come from general clinical knowledge.

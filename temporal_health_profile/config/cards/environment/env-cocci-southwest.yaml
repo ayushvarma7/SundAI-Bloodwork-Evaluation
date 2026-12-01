@@ -1,0 +1,18 @@
+card_id: env-cocci-southwest
+version: 1
+type: soft
+domain: environment
+lenses: [context, generalist]
+applies_when:
+  any:
+    - {concept: c.residence, value_in: [AZ, Arizona, CA, California, NV, Nevada, NM, New Mexico, UT, Utah]}
+    - {concept: c.travel, value_in: [AZ, Arizona, Phoenix, Tucson, California, Bakersfield], within_days: 180}
+text: >
+  Valley fever (coccidioidomycosis) is acquired from dust in the US Southwest. It can cause a lingering
+  cough, fatigue or rash weeks after exposure.
+effect: "raises likelihood of fungal respiratory infection when compatible symptoms are present"
+source: "CDC Valley fever (coccidioidomycosis) overview"
+url: https://www.cdc.gov/valley-fever/about/index.html
+evidence_grade: null
+valid_from: 2023-01-01
+expires_at: 2027-06-30

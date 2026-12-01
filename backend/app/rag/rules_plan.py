@@ -52,6 +52,8 @@ TEST_TO_TARGET = {"hba1c": "hba1c", "fasting_glucose": "fasting_glucose", "uacr"
                   "blood_pressure": "blood_pressure", "triglycerides": "lipid_panel"}
 RULE_OVERRIDES = {"DM_EGFR_SEVERE": ("REFERRAL", "nephrology")}
 NORMAL_RULES = {"DM_A1C_AT_GOAL", "NORMAL_RESCREEN"}
+# Count-based rules reference every input whether or not it met its criterion; don't attribute them to labs
+COMPOSITE_RULES = {"METSYN"}
 BORDERLINE_PREFIX = ("PRE_", "METSYN")
 
 
@@ -159,8 +161,8 @@ def rules_plan(case: PatientCase) -> tuple[Plan, list[Chunk], dict]:
     fired = {f["rule_id"]: f for f in out["findings"]}
     findings = []
     for lab in case.labs:
-        involved = [rid for rid, f in fired.items()
-                    if any(ENV_TO_LAB.get(n) == lab.name for n in f["values"])]
+        involved = [rid for rid, f in fired.items() if rid not in COMPOSITE_RULES
+                    and any(ENV_TO_LAB.get(n) == lab.name for n in f["values"])]
         if not involved:
             continue
         if any(rules[r].priority == "urgent" for r in involved):

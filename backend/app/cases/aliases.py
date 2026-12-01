@@ -57,7 +57,7 @@ CASE_ALIASES: dict[str, str] = {
     "caseid": "case_id", "id": "case_id", "patientid": "case_id", "seqn": "case_id",
     "date": "panel_date", "paneldate": "panel_date", "collectedat": "panel_date",
     "notes": "notes", "expectedactions": "expected_actions",
-    "label": "label", "name": "label",
+    "label": "label", "name": "label", "source": "source",
 }
 
 LAB_CONTAINERS = {"labs", "results", "biomarkers", "tests", "panel", "labresults"}

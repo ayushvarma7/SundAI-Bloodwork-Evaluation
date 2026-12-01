@@ -1,0 +1,23 @@
+# SYN-003: persistent joint, skin and bruising findings over 18 months. The zebra hunter keeps a rare
+# explanation open as `consider`; others propose nothing specific.
+rules:
+  - match: {role: doctor, doctor_id: zebra_hunter}
+    respond:
+      draft_nonce: "${nonce}"
+      doctor_id: "${doctor_id}"
+      hypotheses:
+        - {hid: h1, name: "hypermobility-spectrum connective tissue disorder", codes: {hpo: [], icd10: null},
+           bucket: consider,
+           for: ["${fs:c.beighton_score}", "${f:c.hyperextensible_skin}", "${f:c.bruising_susceptibility}",
+                 "${f:c.recurrent_shoulder_dislocation}"],
+           against: [], cant_miss: false, why: "joint, skin and bruising findings co-occur over 18 months"}
+      actions:
+        - {aid: a1, action_type: referral, target: genetics_clinic, target_detail: null, priority: moderate,
+           retest_days: null, why: "evaluation of the combined findings",
+           cites: ["${f:c.beighton_score}", "${f:c.hyperextensible_skin}"], supports: [h1]}
+      needs:
+        - {field: family_joint_hypermobility, kind: reported,
+           description: "First-degree relatives with joint hypermobility or dislocations",
+           why: "would raise likelihood of a heritable cause"}
+      blind_spots: ["no medication list in my view"]
+      wellness: null

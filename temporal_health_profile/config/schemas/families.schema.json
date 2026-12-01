@@ -1,0 +1,4 @@
+{"type": "object", "required": ["families", "incompatible", "unknown_family"],
+ "properties": {"families": {"type": "object", "additionalProperties": {"type": "array", "items": {"type": "string"}}},
+  "incompatible": {"type": "array", "items": {"type": "array", "minItems": 2, "maxItems": 2}},
+  "unknown_family": {"type": "string"}}}

@@ -1,0 +1,7 @@
+CLINIC NOTE
+Date: 2023-02-10
+Patient: SYN-003 (synthetic record)
+
+24-year-old with recurrent right shoulder dislocations, four episodes since adolescence.
+Skin is soft and unusually stretchy. Bruises easily.
+Beighton score 7/9.

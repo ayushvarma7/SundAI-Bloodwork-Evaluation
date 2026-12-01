@@ -7,15 +7,43 @@
 
 ---
 
-## 0. Platform build (two developers, independent)
+## 0. Current system (what is built and running)
 
-| Who | Folder | Executes |
+**Run it** (from the repo root):
+
+```bash
+cp .env.example .env     # optional: add ONE key (Anthropic, Gemini or Groq); only the doctor panel needs it
+make setup               # first time: backend (uv) + frontend (npm) dependencies
+make dev                 # backend http://localhost:8000 (API docs /docs) + frontend http://localhost:5173
+```
+
+On first start the backend loads everything automatically (about 5 s): **8,880 real NHANES adults + 384 synthetic visits + 3 demo cases** and the evidence library (**24 published papers from PubMed Central**). Without an API key the doctor panel runs in mock mode, with labelled fake plans. The rule analysis never needs a key.
+
+| Piece | What it does | Where |
 |---|---|---|
-| Dev A | `backend/` (FastAPI, RAG over research-paper PDFs, 5-doctor evaluation) | [`backend/PLAN.md`](backend/PLAN.md) |
-| Dev B | `frontend/` (React dashboard) | [`frontend/PLAN.md`](frontend/PLAN.md) |
-| Both (frozen) | `contracts/` (OpenAPI + example JSON) | [`contracts/README.md`](contracts/README.md) |
+| **Rule engine** | 30 guideline rules (ADA 2026, USPSTF, KDIGO, AHA/ACC) evaluated deterministically | `rules/rule_table.csv`, `backend/app/guideline/` |
+| **Analysis** | `POST /api/cases/{id}/analyze`, the "Analyze with evidence" button. Runs the rules and returns ranked, dated actions, each with a verbatim quote from a paper linked to that rule. `ANALYSIS_MODE=llm` switches to Claude instead | `backend/app/rag/rules_plan.py` |
+| **Evidence library** | 24 published journal articles from `evidence/papers.csv`, all from **PubMed Central**: 8 as the original PDF, 16 as PMC full text (PMC distributes only the text for these, mostly author manuscripts; stored as plain text with a header naming PMC). Each document shows its PMC citation and links to the original article. 20 of 30 rules have linked papers (`backend/corpus/manifest.json` `rule_ids`) | `backend/corpus/`, `make corpus` |
+| **Real data** | `data/processed/nhanes_dm.parquet`: one visit per adult. Fasting glucose only for fasters, diabetes meds count as diagnosed, usual-care answers kept | `backend/app/data/datasets.py`, `make data` |
+| **Synthetic data** | 96 fictional patients × 4 visits in 12 scenarios (normal → pre → diabetes, severe → controlled, kidney progression, overtreatment, …) for testing rules over time | `data/synthetic/` |
+| **Doctor panel** | 5 LLM doctor styles + blinded judge + consensus, scored against the rule plan (max 25 cases per run) | `POST /api/evaluations`, `backend/prompts/doctors/` |
+| **Frontend** | Cases (search + NHANES/Synthetic filter), case detail (doctor/patient view, citations → PDF page), Evidence Library, Doctor Panel | `frontend/` |
 
-The data team hands over **any JSON**; `POST /api/cases` adapts it. **Run:** `cp .env.example .env` → paste `ANTHROPIC_API_KEY` → `make setup && make dev` → http://localhost:5173. Research-paper PDFs from the evidence teammate go in `backend/corpus/papers/` (git-ignored); the backend indexes them on start.
+**Check the rules:**
+
+| Command | What it checks |
+|---|---|
+| `cd backend && uv run pytest` | ~100 tests (96 pass, 2 skipped without an API key): API contract, rule engine boundaries, ingest, and the **synthetic regression** (`tests/test_synthetic_regression.py`): clinical invariants on all 384 visits, each of the 96 patients follows its scenario path, and a golden snapshot of every fired rule (`UPDATE_GOLDEN=1` after an intended rule change) |
+| `make rules-report` | All 30 rules over every stored case: firing counts per dataset, rules that never fire, and scenario paths (`backend/storage/reports/rules_report.json`) |
+
+**Known limitations:**
+- NHANES has no blood pressure, BMI or CVD history, so `DM_BP`, `DM_STATIN_ASCVD` and the BMI-based screening criteria only fire on synthetic data.
+- NHANES exam dates aren't public, so due dates for NHANES cases count from today.
+- Each NHANES adult has a single time point; only the synthetic patients have trajectories.
+- 10 rules have no linked paper whose full text is in PMC (`GLY_SAFETY`, `NORMAL_RESCREEN`, `SCREEN_ORDER`, `DM_A1C_ABOVE_GOAL`, `DM_A1C_MISSING`, `DM_A1C_AT_GOAL`, `DM_LIPID_ANNUAL`, `TG_SEVERE`, `A1C_RELIABILITY`, `METSYN`); their sources (ADA Standards 2026, UKPDS, USPSTF 2021, …) are paywalled. These rules quote the closest passage from the library instead.
+- The hand-labelled gold set for scoring accuracy against clinicians is still empty.
+
+Original build plan (kept for reference): [`backend/PLAN.md`](backend/PLAN.md), [`frontend/PLAN.md`](frontend/PLAN.md), interface [`contracts/`](contracts/README.md). The sections below are the design plan from the start of the day.
 
 ## 1. Problem
 
@@ -162,7 +190,9 @@ python scripts/build_nhanes_2017_2020.py --out ../SundAI-Bloodwork-Evaluation/da
 - Medication selection and dosing. We say "discuss treatment options," never "start drug X at Y mg."
 - OGTT, which isn't in this NHANES cycle.
 
-## 6. Rule set (draft; Bioinfo 1 verifies every line against the source)
+## 6. Rule set
+
+> **Source of truth: [`rules/rule_table.csv`](rules/rule_table.csv) (30 rules)**, with judgment calls in [`rules/notes.md`](rules/notes.md). The table below is the original draft from the plan.
 
 | Rule ID | Pathway | Trigger | Action | Priority | Retest | Source |
 |---|---|---|---|---|---|---|
@@ -253,6 +283,8 @@ We avoid circularity: **the tree never sees HbA1c or FPG when predicting a label
 
 ## 10. Evidence retrieval
 
+> **As built:** `evidence/papers.csv` → `make corpus` (`backend/app/corpus/fetch.py`) downloads full text from the PMC Open Access dataset (original PDF when PMC provides one, otherwise PMC's article text) and records the PMC citation + article URL → `backend/corpus/manifest.json` links each paper to its `rule_ids` → each fired rule quotes a passage from its own papers. Papers whose full text is not in PMC are not used.
+
 Bio 2 pulls 2–3 papers per rule from PubMed / Europe PMC and Consensus, preferring meta-analyses and RCTs, and saves PMIDs in `evidence/`. Suggested Consensus questions:
 
 | Rule / experiment | Question |
@@ -315,37 +347,38 @@ Bio 2 pulls 2–3 papers per rule from PubMed / Europe PMC and Consensus, prefer
 
 ## 15. Quick start
 
-**Build the NHANES dataset** (writes `data/nhanes_diabetes_2017_2020.csv`, one row per non-pregnant adult, with eGFR, BP means, statin use, family history, and a `lab_glycemia` label):
+See **§0**. In short: `make setup && make dev`, then open http://localhost:5173. Other commands:
 
-```bash
-pip install pandas requests
-python ml/build_nhanes_diabetes.py
-```
-
-If the CDC download fails, put the `.xpt` files in `data/raw/` manually and rerun.
-
-**Backend and frontend** (to be finalized once scaffolded):
-
-```bash
-cd backend && python -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
-uvicorn app.main:app --reload
-
-cd frontend && npm install && npm run dev
-```
+| Command | Purpose |
+|---|---|
+| `make data` | Re-import NHANES + synthetic data (also automatic on first start, and when a data file changes) |
+| `make corpus` | Rebuild the evidence index from `backend/corpus/papers/` |
+| `make rules-report` | Run all rules over every stored case |
+| `make test` | Backend tests (mock LLM, free) + frontend build |
+| `uv run --with pandas --with pyarrow --with numpy python data/synthetic/generate_trajectories.py` | Regenerate the synthetic trajectories |
 
 ## 16. Repository layout
 
 ```
 .
-├── README.md            ← this plan
-├── contracts/           frozen API contract between backend and frontend (openapi.yaml + examples)
-├── schemas/             shared contracts (panel, plan, grade, rule table)
-├── rules/               Bioinfo 1: rule_table.csv, notes.md, guideline sources
-├── evidence/            Bioinfo 2: PubMed / Europe PMC / Consensus cache
-├── gold_set/            Bioinfo 2: gold cases + clinician plans for the grader
-├── ml/                  ML: build_nhanes_diabetes.py, E1–E3, E5
-├── backend/             CS 1: normalizer, rule engine, planner, grader, API
-├── frontend/            CS 2: doctor, patient, and grader views
-├── demo/                demo patients, pitch, script
-└── data/                local datasets (raw/ is git-ignored)
+├── README.md            ← this file (§0 = current system)
+├── Makefile             setup / dev / data / corpus / rules-report / test
+├── contracts/           API contract between backend and frontend (openapi.yaml + examples)
+├── rules/               rule_table.csv (30 rules), action_vocab.csv, notes.md
+├── evidence/            papers.csv, rule_pmids.json, PAPERS.md (PubMed-verified evidence per rule)
+├── data/
+│   ├── processed/       nhanes_dm.parquet (real NHANES 2017-2020 adults)
+│   └── synthetic/       multi-visit synthetic trajectories + generator
+├── backend/
+│   ├── app/guideline/   rule engine (safe expression evaluator, normalizer, planner, grader)
+│   ├── app/rag/         rules_plan.py (rules → plan + evidence), LLM doctor plans, citation validation
+│   ├── app/data/        dataset import, rules report
+│   ├── app/corpus/      evidence library: fetch, PDF chunking, BM25 search
+│   ├── corpus/          papers/ (PDFs + abstract documents) and manifest.json
+│   ├── prompts/         reference analyst, 5 doctors, judge, consensus
+│   └── tests/           API contract, engine, ingest, synthetic regression (+ golden snapshot)
+├── frontend/            React app: Cases, case detail, Evidence Library, Doctor Panel
+├── ml/                  decision tree baseline, E1-E3 results
+├── gold_set/            (to fill) hand-labelled cases + clinician plans for the grader
+└── schemas/             rule table + panel schemas used by the rule engine
 ```

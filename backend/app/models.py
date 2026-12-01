@@ -36,6 +36,9 @@ class DocumentSummary(BaseModel):
     pmcid: str | None = None
     year: int | None = None
     journal: str | None = None
+    format: Literal["original_pdf", "pmc_full_text", "upload"] = "upload"
+    citation: str | None = None
+    source_url: str | None = None
     pages: int
     n_chunks: int
     added_at: datetime
@@ -301,3 +304,39 @@ class EvaluationRun(EvaluationRunSummary):
 
     def summary(self) -> EvaluationRunSummary:
         return EvaluationRunSummary(**self.model_dump(include=set(EvaluationRunSummary.model_fields)))
+
+
+# ---- human clinician in the loop ----
+class ClinicianAction(BaseModel):
+    action_type: ActionType
+    target: Target
+    timeframe_days: int | None = Field(default=None, ge=0, le=3650)
+    priority: Priority = "routine"
+    note: str = Field(default="", max_length=500)
+
+
+class ClinicianRating(BaseModel):
+    plan_id: str = Field(min_length=1, max_length=64)  # a doctor_id, or "consensus"
+    score: int = Field(ge=1, le=5)
+    comment: str = Field(default="", max_length=1000)
+
+
+class ClinicianReviewIn(BaseModel):
+    reviewer: str = Field(min_length=1, max_length=80)
+    actions: list[ClinicianAction] = Field(default_factory=list, max_length=30)
+    ratings: list[ClinicianRating] = Field(default_factory=list, max_length=20)
+    notes: str = Field(default="", max_length=4000)
+
+
+class ClinicianReview(ClinicianReviewIn):
+    run_id: str
+    case_id: str
+    updated_at: datetime
+
+
+class CasePage(BaseModel):
+    items: list["CaseSummary"]
+    total: int  # rows matching q + dataset
+    offset: int
+    limit: int
+    counts: dict[str, int]  # per dataset (all, featured, nhanes, synthetic, other), for the current search

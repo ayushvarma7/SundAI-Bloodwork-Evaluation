@@ -1,0 +1,13 @@
+# SYN-004: fasting glucose 6.1 mmol/L (110 mg/dL): no glycemic rule may fire. Doctors propose a routine recheck.
+rules:
+  - match: {role: doctor}
+    respond:
+      draft_nonce: "${nonce}"
+      doctor_id: "${doctor_id}"
+      hypotheses: []
+      actions:
+        - {aid: a1, action_type: repeat_test, target: fasting_glucose, target_detail: null, priority: routine,
+           retest_days: 365, why: "fasting glucose in the prediabetes range", cites: ["${f:c.glucose}"], supports: []}
+      needs: []
+      blind_spots: []
+      wellness: null

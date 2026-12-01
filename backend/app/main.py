@@ -13,7 +13,7 @@ from .corpus import build_index, fetch
 from .corpus.index import INDEX
 from .evaluation.runner import load_runs
 from .guideline.api import app as guideline_app
-from .routers import cases, corpus, evaluations, health
+from .routers import cases, clinician, corpus, evaluations, health
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("main")
@@ -49,14 +49,14 @@ async def lifespan(app: FastAPI):
         from .data.datasets import import_datasets
         await import_datasets()
     load_runs()
-    log.info("ready (mock_llm=%s, model=%s)", settings.mock_llm, settings.model)
+    log.info("ready (mock_llm=%s, provider=%s, model=%s)", settings.mock_llm, settings.provider, settings.model)
     yield
 
 
 app = FastAPI(title="Bloodwork Evidence Platform", version="1.0.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
                    allow_methods=["*"], allow_headers=["*"])
-for r in (health.router, corpus.router, cases.router, evaluations.router):
+for r in (health.router, corpus.router, cases.router, evaluations.router, clinician.router):
     app.include_router(r, prefix="/api")
 
 # Deterministic rule engine, grader and evidence watch (rules/rule_table.csv), same server:

@@ -1,0 +1,10 @@
+CLINIC NOTE
+Date: 2025-06-10
+Patient: SYN-004 (synthetic record)
+Date of birth: 1970-05-20
+
+Night sweats since March.
+Had shingles a few years ago.
+Smoked cigarettes from age 20 until 2019; none since.
+No known tick bites.
+Labs today: fasting glucose 6.1 mmol/L, creatinine 88 µmol/L.

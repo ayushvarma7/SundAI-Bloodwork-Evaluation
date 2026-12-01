@@ -1,0 +1,29 @@
+# Golden labels for SYN-007 (ALT drawn the day after a 100 km ride). Human review required once
+# (designdoc2 section 10.2; Part 1 design doc 7.4).
+patient_id: SYN-007
+documents:
+  - {id: d1, file: notes/2026-05-02_clinic_note.txt, doc_type: clinic_note, authored_at: 2026-05-02, received_at: "2026-05-02T17:00:00Z"}
+  - {id: d2, file: notes/2026-05-09_device_export.txt, doc_type: device_export, authored_at: 2026-05-09, received_at: "2026-05-09T20:00:00Z"}
+  - {id: d3, file: notes/2026-05-10_lab_report.txt, doc_type: lab_report, authored_at: 2026-05-10, received_at: "2026-05-10T17:00:00Z"}
+facts:
+  - {doc: d1, concept: c.sex, assertion: present, value: male, evidence: "male", precision: day, kind: demographic}
+  - {doc: d1, concept: c.date_of_birth, assertion: present, value: "1985-07-02", evidence: "1985-07-02", precision: day,
+     kind: demographic}
+  - {doc: d1, concept: c.goal, assertion: present, value: {name: complete a 160 km cycling event, target_date: 2026-06},
+     evidence: "complete a 160 km cycling event in June 2026", valid_from: 2026-05-02, precision: day}
+  - {doc: d1, concept: c.tobacco_smoking, assertion: present, value: {status: never}, evidence: "Non-smoker",
+     valid_from: 2026-05-02, precision: day}
+  - {doc: d2, concept: c.exercise, assertion: present, value: {type: cycling, distance_km: 100, duration_min: 250, intensity: hard},
+     evidence: "2026-05-09 ride: 100 km, 250 min, hard intensity", valid_from: 2026-05-09, precision: day}
+  - {doc: d2, concept: c.sleep, assertion: present, value: 6.4, unit: h, evidence: "2026-05-09 sleep duration: 6.4 h",
+     valid_from: 2026-05-09, valid_to: 2026-05-10, precision: day}
+  - {doc: d3, concept: c.alt, assertion: present, value: 72, unit: U/L, reference_range: "7-56 U/L",
+     evidence: "ALT                  72", valid_from: 2026-05-10, valid_to: 2026-05-11, precision: day}
+  - {doc: d3, concept: c.ast, assertion: present, value: 35, unit: U/L, reference_range: "10-40 U/L",
+     evidence: "AST                  35", valid_from: 2026-05-10, valid_to: 2026-05-11, precision: day}
+  - {doc: d3, concept: c.ck, assertion: present, value: 290, unit: U/L, reference_range: "39-308 U/L",
+     evidence: "Creatine kinase      290", valid_from: 2026-05-10, valid_to: 2026-05-11, precision: day}
+  - {doc: d3, concept: c.hba1c, assertion: present, value: 5.1, unit: "%", reference_range: "4.0-5.6 %",
+     evidence: "HbA1c                5.1", valid_from: 2026-05-10, valid_to: 2026-05-11, precision: day}
+  - {doc: d3, concept: c.ldl_c, assertion: present, value: 2.1, unit: mmol/L, reference_range: "<3.0 mmol/L",
+     evidence: "LDL cholesterol      2.1", valid_from: 2026-05-10, valid_to: 2026-05-11, precision: day}

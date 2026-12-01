@@ -337,6 +337,8 @@ async def ingest_any(payload: Any, save: bool = True,
         else:
             digest = hashlib.sha1(json.dumps(record, sort_keys=True, default=str).encode()).hexdigest()
             base, source = f"case-{digest[:8]}", "upload"
+        if isinstance(record.get("source"), str) and record["source"].strip():
+            source = record["source"].strip()
         case_id = base if replace_existing and base not in taken else _unique_id(base, taken)
         taken.add(case_id)
 

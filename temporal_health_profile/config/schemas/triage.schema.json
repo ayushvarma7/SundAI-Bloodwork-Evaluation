@@ -1,0 +1,8 @@
+{"type": "object", "required": ["signals", "mode", "depth", "gap_concepts"],
+ "properties": {
+  "signals": {"type": "object", "required": ["out_of_range", "confirmed_abnormal", "rcv", "new_symptoms",
+                                             "unexplained_cluster", "cardiometabolic_concepts"]},
+  "mode": {"type": "object", "required": ["clinical_if", "mixed_if", "else"]},
+  "depth": {"type": "object", "required": ["quick_if", "full_if", "else"]},
+  "gap_concepts": {"type": "array", "items": {"type": "string"}},
+  "symptom_concepts": {"type": "array", "items": {"type": "string"}}}}

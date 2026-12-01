@@ -9,7 +9,10 @@
    "year": 2023,
    "journal": "Cureus",
    "title": "High Rates of Fabricated and Inaccurate References in ChatGPT-Generated Medical Content",
-   "rule_ids": []
+   "rule_ids": [],
+   "format": "original_pdf",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10277170/",
+   "citation": "Cureus. 2023 May 19;15(5):e39238. doi: 10.7759/cureus.39238"
   },
   {
    "file": "PMC10735173.pdf",
@@ -22,7 +25,10 @@
    "rule_ids": [
     "LIVER_FIB4_HIGH",
     "LIVER_FIB4_INDET"
-   ]
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10735173/",
+   "citation": "Hepatology. Author manuscript; Available in PMC 2023 Dec 21."
   },
   {
    "file": "PMC11405275.pdf",
@@ -32,7 +38,10 @@
    "year": 2024,
    "journal": "Nat Med",
    "title": "Evaluation and mitigation of the limitations of large language models in clinical decision-making",
-   "rule_ids": []
+   "rule_ids": [],
+   "format": "original_pdf",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11405275/",
+   "citation": "Nat Med. 2024 Jul 4;30(9):2613\u201322. doi: 10.1038/s41591-024-03097-1"
   },
   {
    "file": "PMC2699715.pdf",
@@ -47,7 +56,10 @@
     "DM_RANGE_A1C",
     "DM_RANGE_BOTH",
     "DM_RANGE_FPG"
-   ]
+   ],
+   "format": "original_pdf",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2699715/",
+   "citation": "Diabetes Care. 2009 Jul;32(7):1327\u201334. doi: 10.2337/dc09-9033"
   },
   {
    "file": "PMC2988224.pdf",
@@ -59,8 +71,12 @@
    "title": "Efficacy and safety of more intensive lowering of LDL cholesterol: a meta-analysis of data from 170,000 participants in 26 randomised trials",
    "rule_ids": [
     "DM_STATIN_ASCVD",
-    "DM_STATIN_INTENSIFY"
-   ]
+    "DM_STATIN_INTENSIFY",
+    "LDL_SEVERE"
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2988224/",
+   "citation": "Lancet. 2010 Nov 13;376(9753):1670\u201381. doi: 10.1016/S0140-6736(10)61350-5"
   },
   {
    "file": "PMC3079239.pdf",
@@ -73,7 +89,10 @@
    "rule_ids": [
     "LIVER_FIB4_HIGH",
     "LIVER_FIB4_INDET"
-   ]
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3079239/",
+   "citation": "Clin Gastroenterol Hepatol. Author manuscript; Available in PMC 2011 Apr 19."
   },
   {
    "file": "PMC3135022.pdf",
@@ -85,7 +104,10 @@
    "title": "10-year follow-up of diabetes incidence and weight loss in the Diabetes Prevention Program Outcomes Study",
    "rule_ids": [
     "PRE_METFORMIN"
-   ]
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3135022/",
+   "citation": "Lancet. Author manuscript; Available in PMC 2011 Jul 13."
   },
   {
    "file": "PMC3771350.pdf",
@@ -101,7 +123,9 @@
     "DM_KIDNEY_ANNUAL",
     "DM_UACR"
    ],
-   "rendering": "text"
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3771350/",
+   "citation": "Lancet. Author manuscript; Available in PMC 2013 Sep 12."
   },
   {
    "file": "PMC3816889.pdf",
@@ -111,7 +135,10 @@
    "year": 2013,
    "journal": "Diabetes Care",
    "title": "Clinical inertia in people with type 2 diabetes: a retrospective cohort study of more than 80,000 people",
-   "rule_ids": []
+   "rule_ids": [],
+   "format": "original_pdf",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3816889/",
+   "citation": "Diabetes Care. 2013 Oct 15;36(11):3411\u20137. doi: 10.2337/dc13-0331"
   },
   {
    "file": "PMC3993088.pdf",
@@ -126,7 +153,10 @@
     "DM_EGFR_SEVERE",
     "DM_KIDNEY_ANNUAL",
     "DM_UACR"
-   ]
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3993088/",
+   "citation": "Lancet. Author manuscript; Available in PMC 2014 Apr 21."
   },
   {
    "file": "PMC4123215.pdf",
@@ -138,7 +168,10 @@
    "title": "Effects of intensive blood-pressure control in type 2 diabetes mellitus",
    "rule_ids": [
     "DM_BP"
-   ]
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4123215/",
+   "citation": "N Engl J Med. Author manuscript; Available in PMC 2014 Aug 6."
   },
   {
    "file": "PMC4426991.pdf",
@@ -149,8 +182,12 @@
    "journal": "JAMA Intern Med",
    "title": "Potential overtreatment of diabetes mellitus in older adults with tight glycemic control",
    "rule_ids": [
-    "DM_A1C_INDIVIDUALIZE"
-   ]
+    "DM_A1C_INDIVIDUALIZE",
+    "DM_OVERTREATMENT"
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4426991/",
+   "citation": "JAMA Intern Med. Author manuscript; Available in PMC 2015 May 11."
   },
   {
    "file": "PMC4525769.pdf",
@@ -161,8 +198,12 @@
    "journal": "J Am Geriatr Soc",
    "title": "Diabetes in older adults: a consensus report",
    "rule_ids": [
-    "DM_A1C_INDIVIDUALIZE"
-   ]
+    "DM_A1C_INDIVIDUALIZE",
+    "DM_OVERTREATMENT"
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4525769/",
+   "citation": "J Am Geriatr Soc. Author manuscript; Available in PMC 2015 Aug 5."
   },
   {
    "file": "PMC4623946.pdf",
@@ -175,7 +216,10 @@
     "PRE_A1C",
     "PRE_FPG",
     "PRE_METFORMIN"
-   ]
+   ],
+   "format": "original_pdf",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4623946/",
+   "citation": "Lancet Diabetes Endocrinol. Author manuscript; Available in PMC 2016 Nov 1."
   },
   {
    "file": "PMC4770818.pdf",
@@ -187,7 +231,25 @@
    "title": "Effect of antihypertensive treatment at different blood pressure levels in patients with diabetes mellitus: systematic review and meta-analyses",
    "rule_ids": [
     "DM_BP"
-   ]
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4770818/",
+   "citation": "BMJ. 2016 Feb 25;352:i717. doi: 10.1136/bmj.i717"
+  },
+  {
+   "file": "PMC5405769.pdf",
+   "doc_id": "PMC5405769",
+   "pmcid": "PMC5405769",
+   "pmid": "27050191",
+   "year": 2016,
+   "journal": "J Am Coll Cardiol",
+   "title": "Diagnostic Yield and Clinical Utility of Sequencing Familial Hypercholesterolemia Genes in Patients With Severe Hypercholesterolemia",
+   "rule_ids": [
+    "LDL_SEVERE"
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5405769/",
+   "citation": "J Am Coll Cardiol. Author manuscript; Available in PMC 2017 Jun 7."
   },
   {
    "file": "PMC5560685.pdf",
@@ -200,7 +262,10 @@
     "DM_RANGE_A1C",
     "DM_RANGE_FPG",
     "DM_DISCORDANT"
-   ]
+   ],
+   "format": "original_pdf",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5560685/",
+   "citation": "PLoS One. 2017 Aug 17;12(8):e0182192. doi: 10.1371/journal.pone.0182192"
   },
   {
    "file": "PMC5709233.pdf",
@@ -212,7 +277,26 @@
    "title": "Metformin for diabetes prevention: insights gained from the Diabetes Prevention Program/Diabetes Prevention Program Outcomes Study",
    "rule_ids": [
     "PRE_METFORMIN"
-   ]
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5709233/",
+   "citation": "Diabetologia. Author manuscript; Available in PMC 2018 Sep 1."
+  },
+  {
+   "file": "PMC7403606.pdf",
+   "doc_id": "PMC7403606",
+   "pmcid": "PMC7403606",
+   "pmid": "30586774",
+   "year": 2019,
+   "journal": "Circulation",
+   "title": "2018 AHA/ACC/AACVPR/AAPA/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Blood Cholesterol",
+   "rule_ids": [
+    "DM_STATIN_START",
+    "LDL_SEVERE"
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7403606/",
+   "citation": "Circulation. Author manuscript; Available in PMC 2020 Aug 5."
   },
   {
    "file": "PMC7495041.pdf",
@@ -222,7 +306,10 @@
    "year": 2020,
    "journal": "BMJ",
    "title": "Computerised clinical decision support systems and absolute improvements in care: meta-analysis of controlled clinical trials",
-   "rule_ids": []
+   "rule_ids": [],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7495041/",
+   "citation": "BMJ. 2020 Sep 17;370:m3216. doi: 10.1136/bmj.m3216"
   },
   {
    "file": "PMC8172050.pdf",
@@ -235,7 +322,10 @@
    "rule_ids": [
     "PRE_A1C",
     "PRE_FPG"
-   ]
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8172050/",
+   "citation": "Lancet Diabetes Endocrinol. Author manuscript; Available in PMC 2021 Jun 2."
   },
   {
    "file": "PMC8740927.pdf",
@@ -247,7 +337,10 @@
    "title": "Chronic Kidney Disease Testing Among At-Risk Adults in the U.S. Remains Low: Real-World Evidence From a National Laboratory Database",
    "rule_ids": [
     "DM_KIDNEY_ANNUAL"
-   ]
+   ],
+   "format": "original_pdf",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8740927/",
+   "citation": "Diabetes Care. 2021 Aug 26;44(9):2025\u201332. doi: 10.2337/dc21-0723"
   },
   {
    "file": "PMC8822996.pdf",
@@ -260,7 +353,10 @@
    "rule_ids": [
     "DM_EGFR",
     "DM_EGFR_SEVERE"
-   ]
+   ],
+   "format": "pmc_full_text",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8822996/",
+   "citation": "N Engl J Med. Author manuscript; Available in PMC 2022 May 4."
   },
   {
    "file": "PMC9870667.pdf",
@@ -273,32 +369,10 @@
     "DM_UACR",
     "DM_EGFR",
     "DM_KIDNEY_ANNUAL"
-   ]
-  },
-  {
-   "file": "PMC7403606.pdf",
-   "doc_id": "PMC7403606",
-   "pmcid": "PMC7403606",
-   "pmid": "30586774",
-   "year": 2019,
-   "journal": "Circulation",
-   "title": "2018 AHA/ACC/AACVPR/AAPA/ABC/ACPM/ADA/AGS/APhA/ASPC/NLA/PCNA Guideline on the Management of Blood Cholesterol: Executive Summary",
-   "rule_ids": [
-    "LDL_SEVERE",
-    "DM_STATIN_START"
-   ]
-  },
-  {
-   "file": "PMC5405769.pdf",
-   "doc_id": "PMC5405769",
-   "pmcid": "PMC5405769",
-   "pmid": "27050191",
-   "year": 2016,
-   "journal": "J Am Coll Cardiol",
-   "title": "Diagnostic Yield and Clinical Utility of Sequencing Familial Hypercholesterolemia Genes in Patients With Severe Hypercholesterolemia",
-   "rule_ids": [
-    "LDL_SEVERE"
-   ]
+   ],
+   "format": "original_pdf",
+   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9870667/",
+   "citation": "Diabetes Care. 2022 Oct 3;45(12):3075\u201390. doi: 10.2337/dci22-0027"
   }
  ]
 }

@@ -1,0 +1,452 @@
+{
+ "BPQ020": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Ever told you had high blood pressure",
+  "question": "{Have you/Has SP} ever been told by a doctor or other health professional that {you/s/he} had hypertension, also called high blood pressure?"
+ },
+ "BPQ040A": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Taking prescription for hypertension",
+  "question": "Because of {your/SP's} (high blood pressure/hypertension), {have you/has s/he} ever been told to . . . take prescribed medicine?"
+ },
+ "BPQ050A": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Now taking prescribed medicine for HBP",
+  "question": "{Are you/Is SP} now taking prescribed medicine?"
+ },
+ "BPQ080": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Doctor told you - high cholesterol level",
+  "question": "{Have you/Has SP} ever been told by a doctor or other health professional that {your/his/her} blood cholesterol level was high?"
+ },
+ "BPQ090D": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Told to take prescriptn for cholesterol",
+  "question": "[To lower (your/his/her) blood cholesterol, (have/has) (you/SP) ever been told by a doctor or other health professional]... to take prescribed medicine?"
+ },
+ "BPQ100D": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Now taking prescribed medicine",
+  "question": "(Are you/Is SP) now following this advice to take prescribed medicine?"
+ },
+ "DIQ010": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "3": "Borderline",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Doctor told you have diabetes",
+  "question": "The next questions are about specific medical conditions. {Other than during pregnancy, {have you/has SP}/{Have you/Has SP}} ever been told by a doctor or health professional that {you have/{he/she/SP} has} diabetes or sugar diabetes?"
+ },
+ "DIQ050": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Taking insulin now",
+  "question": "{Is SP/Are you} now taking insulin"
+ },
+ "DIQ070": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Take diabetic pills to lower blood sugar",
+  "question": "{Is SP/Are you} now taking diabetic pills to lower {{his/her}/your} blood sugar? These are sometimes called oral agents or oral hypoglycemic agents."
+ },
+ "DIQ160": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Ever told you have prediabetes",
+  "question": "{Have you/Has SP} ever been told by a doctor or other health professional that {you have/SP has} any of the following: prediabetes, impaired fasting glucose, impaired glucose tolerance, borderline diabetes or that {your/her/his} blood sugar is higher than normal but not high enough to be called diabetes or sugar diabetes?"
+ },
+ "LBDGLUSI": {
+  "codes": {
+   ".": "Missing",
+   "2.61 to 29.1": "Range of Values"
+  },
+  "label": "Fasting Glucose (mmol/L)",
+  "question": "Fasting Glucose (mmol/L)"
+ },
+ "LBDHDD": {
+  "codes": {
+   ".": "Missing",
+   "5 to 189": "Range of Values"
+  },
+  "label": "Direct HDL-Cholesterol (mg/dL)",
+  "question": "Direct HDL-Cholesterol (mg/dL)"
+ },
+ "LBDHDDSI": {
+  "codes": {
+   ".": "Missing",
+   "0.13 to 4.89": "Range of Values"
+  },
+  "label": "Direct HDL-Cholesterol (mmol/L)",
+  "question": "Direct HDL-Cholesterol (mmol/L)"
+ },
+ "LBDHRPLC": {
+  "codes": {
+   ".": "Missing",
+   "0": "At or above detection limit",
+   "1": "Below lower detection limit"
+  },
+  "label": "HS C-Reactive Protein Comment Code",
+  "question": "High-Sensitivity C-Reactive Protein (hs-CRP) Comment Code"
+ },
+ "LBDLDL": {
+  "codes": {
+   ".": "Missing",
+   "7 to 357": "Range of Values"
+  },
+  "label": "LDL-Cholesterol, Friedewald (mg/dL)",
+  "question": "LDL-Cholesterol, Friedewald equation (mg/dL). LBDLDL = (LBXTC-(LBDHDD + LBXTR/5), round to 0 decimal places) for LBXTR less than 400 mg/dL, and missing for LBXTR greater than 400 mg/dL. LBDHDD from public release file P_HDL"
+ },
+ "LBDLDLM": {
+  "codes": {
+   ".": "Missing",
+   "14 to 358": "Range of Values"
+  },
+  "label": "LDL-Cholesterol, Martin-Hopkins (mg/dL)",
+  "question": "LDL-Cholesterol, Martin-Hopkins equation (mg/dL). LBDLDLM = (LBXTC-(LBDHDD + LBXTR/Adjustable Factor), round to 0 decimal places) for LBXTR less than 400 mg/dL, and missing for LBXTR greater than 400 mg/dL. LBDHDD from public release file P_HDL"
+ },
+ "LBDLDLN": {
+  "codes": {
+   ".": "Missing",
+   "14 to 359": "Range of Values"
+  },
+  "label": "LDL-Cholesterol, NIH equation 2 (mg/dL)",
+  "question": "LBDLDLN = (LBXTC/0.948 \u00e2\u0080\u0093 LBDHDD/0.971 \u00e2\u0080\u0093 (LBXTR/8.56 + (LBXTR * (LBXTC \u00e2\u0080\u0093 LBDHDD))/2140 \u00e2\u0080\u0093 LBXTR^2/16100) \u00e2\u0080\u0093 9.44), round 0 decimal places) for LBXTR less than 800 mg/dL, and missing for LBXTR GE 800 mg/dL. ^2 stands for power=2, or squared. LBDHDD from public release file P_HDL"
+ },
+ "LBDLDLSI": {
+  "codes": {
+   ".": "Missing",
+   "0.181 to 9.232": "Range of Values"
+  },
+  "label": "LDL-Cholesterol, Friedewald (mmol/L)",
+  "question": "LDL-Cholesterol, Friedewald equation (mmol/L)"
+ },
+ "LBDLDMSI": {
+  "codes": {
+   ".": "Missing",
+   "0.362 to 9.258": "Range of Values"
+  },
+  "label": "LDL-Cholesterol, Martin-Hopkins (mmol/L)",
+  "question": "LDL-Cholesterol, Martin-Hopkins equation (mmol/L)"
+ },
+ "LBDLDNSI": {
+  "codes": {
+   ".": "Missing",
+   "0.362 to 9.284": "Range of Values"
+  },
+  "label": "LDL-Cholesterol, NIH equation 2 (mmol/L)",
+  "question": "LDL-Cholesterol, NIH equation 2 (mmol/L)"
+ },
+ "LBDSCRSI": {
+  "codes": {
+   ".": "Missing",
+   "22.1 to 1323.35": "Range of Values"
+  },
+  "label": "Creatinine, refrigerated serum (umol/L)",
+  "question": "Creatinine, refrigerated serum (umol/L)"
+ },
+ "LBDTCSI": {
+  "codes": {
+   ".": "Missing",
+   "1.84 to 11.53": "Range of Values"
+  },
+  "label": "Total Cholesterol (mmol/L)",
+  "question": "Total Cholesterol (mmol/L)"
+ },
+ "LBDTRSI": {
+  "codes": {
+   ".": "Missing",
+   "0.113 to 30.302": "Range of Values"
+  },
+  "label": "Triglyceride (mmol/L)",
+  "question": "Triglyceride (mmol/L)"
+ },
+ "LBXGH": {
+  "codes": {
+   ".": "Missing",
+   "2.8 to 16.2": "Range of Values"
+  },
+  "label": "Glycohemoglobin (%)",
+  "question": "Glycohemoglobin (%)"
+ },
+ "LBXGLU": {
+  "codes": {
+   ".": "Missing",
+   "47 to 524": "Range of Values"
+  },
+  "label": "Fasting Glucose (mg/dL)",
+  "question": "Fasting Glucose (mg/dL)"
+ },
+ "LBXHGB": {
+  "codes": {
+   ".": "Missing",
+   "5.4 to 19.9": "Range of Values"
+  },
+  "label": "Hemoglobin (g/dL)",
+  "question": "Hemoglobin (g/dL)"
+ },
+ "LBXHSCRP": {
+  "codes": {
+   ".": "Missing",
+   "0.11 to 246.86": "Range of Values"
+  },
+  "label": "HS C-Reactive Protein (mg/L)",
+  "question": "High-Sensitivity C-Reactive Protein (hs-CRP) (mg/L)"
+ },
+ "LBXPLTSI": {
+  "codes": {
+   ".": "Missing",
+   "8 to 1021": "Range of Values"
+  },
+  "label": "Platelet count (1000 cells/uL)",
+  "question": "Platelet count (1000 cells/uL)"
+ },
+ "LBXSATSI": {
+  "codes": {
+   ".": "Missing",
+   "2 to 682": "Range of Values"
+  },
+  "label": "Alanine Aminotransferase (ALT) (U/L)",
+  "question": "Alanine Aminotransferase (ALT) (U/L)"
+ },
+ "LBXSCR": {
+  "codes": {
+   ".": "Missing",
+   "0.25 to 14.97": "Range of Values"
+  },
+  "label": "Creatinine, refrigerated serum (mg/dL)",
+  "question": "Creatinine, refrigerated serum (mg/dL)"
+ },
+ "LBXTC": {
+  "codes": {
+   ".": "Missing",
+   "71 to 446": "Range of Values"
+  },
+  "label": "Total Cholesterol (mg/dL)",
+  "question": "Total Cholesterol (mg/dL)"
+ },
+ "LBXTR": {
+  "codes": {
+   ".": "Missing",
+   "10 to 2684": "Range of Values"
+  },
+  "label": "Triglyceride (mg/dL)",
+  "question": "Triglyceride (mg/dL)"
+ },
+ "LBXWBCSI": {
+  "codes": {
+   ".": "Missing",
+   "1.9 to 74.2": "Range of Values",
+   "400": "400 and over"
+  },
+  "label": "White blood cell count (1000 cells/uL)",
+  "question": "White blood cell count (1000 cells/uL)"
+ },
+ "MCQ366A": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Doctor told you to control/lose weight",
+  "question": "During the past 12 months {have you/has s/he} ever been told by a doctor or health professional to: control {your/his/her} weight or lose weight?"
+ },
+ "MCQ366B": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Doctor told you to exercise",
+  "question": "During the past 12 months {have you/has s/he} ever been told by a doctor or health professional to:increase {your/his/her} physical activity or exercise?"
+ },
+ "MCQ366C": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Doctor told you to reduce salt in diet",
+  "question": "During the past 12 months {have you/has s/he} ever been told by a doctor or health professional to:watch or reduce the amount of sodium or salt in {your/his/her} diet?"
+ },
+ "MCQ366D": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Doctor told you to reduce fat/calories",
+  "question": "During the past 12 months {have you/has s/he} ever been told by a doctor or health professional to: watch or reduce the amount of fat or calories in {your/his/her} diet?"
+ },
+ "RIAGENDR": {
+  "codes": {
+   ".": "Missing",
+   "1": "Male",
+   "2": "Female"
+  },
+  "label": "Gender",
+  "question": "Gender of the participant."
+ },
+ "RIDAGEYR": {
+  "codes": {
+   ".": "Missing",
+   "0 to 79": "Range of Values",
+   "80": "80 years of age and over"
+  },
+  "label": "Age in years at screening",
+  "question": "Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age."
+ },
+ "RIDEXMON": {
+  "codes": {
+   ".": "Missing",
+   "1": "November 1 through April 30",
+   "2": "May 1 through October 31"
+  },
+  "label": "Six-month time period",
+  "question": "Six month time period when the examination was performed - two categories: November 1 through April 30, May 1 through October 31."
+ },
+ "RIDRETH3": {
+  "codes": {
+   ".": "Missing",
+   "1": "Mexican American",
+   "2": "Other Hispanic",
+   "3": "Non-Hispanic White",
+   "4": "Non-Hispanic Black",
+   "6": "Non-Hispanic Asian",
+   "7": "Other Race - Including Multi-Racial"
+  },
+  "label": "Race/Hispanic origin w/ NH Asian",
+  "question": "Recode of reported race and Hispanic origin information, with Non-Hispanic Asian Category"
+ },
+ "RIDSTATR": {
+  "codes": {
+   ".": "Missing",
+   "1": "Interviewed only",
+   "2": "Both interviewed and MEC examined"
+  },
+  "label": "Interview/Examination status",
+  "question": "Interview and examination status of the participant."
+ },
+ "RXDUSE": {
+  "codes": {
+   ".": "Missing",
+   "1": "Yes",
+   "2": "No",
+   "7": "Refused",
+   "9": "Don't know"
+  },
+  "label": "Taken prescription medicine, past month",
+  "question": "In the past 30 days, have you used or taken medication for which a prescription is needed? Do not include prescription vitamins or minerals you may have already told me about."
+ },
+ "RX_LIST": {
+  "label": "Prescription medicines (JSON list built from P_RXQ_RX: drug, drug_id, days, icd10, icd10_desc)"
+ },
+ "SDMVPSU": {
+  "codes": {
+   ".": "Missing",
+   "1 to 3": "Range of Values"
+  },
+  "label": "Masked variance pseudo-PSU",
+  "question": "Masked variance unit pseudo-PSU variable for variance estimation"
+ },
+ "SDMVSTRA": {
+  "codes": {
+   ".": "Missing",
+   "149 to 172": "Range of Values"
+  },
+  "label": "Masked variance pseudo-stratum",
+  "question": "Masked variance unit pseudo-stratum variable for variance estimation"
+ },
+ "SEQN": {
+  "codes": {},
+  "label": "Respondent sequence number",
+  "question": "Respondent sequence number."
+ },
+ "WTINTPRP": {
+  "codes": {
+   ".": "Missing",
+   "1017.784203 to 338363.60019": "Range of Values"
+  },
+  "label": "Full sample interview weight",
+  "question": "Full sample interview weight"
+ },
+ "WTMECPRP": {
+  "codes": {
+   ".": "Missing",
+   "0 to 367555.74298": "Range of Values"
+  },
+  "label": "Full sample MEC exam weight",
+  "question": "Full sample MEC exam weight"
+ },
+ "WTSAFPRP": {
+  "codes": {
+   ".": "Missing",
+   "0": "No Lab Result",
+   "4808.069916 to 741259.18875": "Range of Values"
+  },
+  "label": "Fasting Subsample Weight",
+  "question": "Fasting Subsample Weight"
+ }
+}

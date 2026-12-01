@@ -7,6 +7,7 @@ import CaseDetailPage from "./pages/CaseDetailPage";
 import LibraryPage from "./pages/LibraryPage";
 import EvaluatePage from "./pages/EvaluatePage";
 import RunDetailPage from "./pages/RunDetailPage";
+import JourneyPage from "./pages/JourneyPage";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="library" element={<LibraryPage />} />
         <Route path="evaluate" element={<EvaluatePage />} />
         <Route path="evaluate/:runId" element={<RunDetailPage />} />
+        <Route path="journey/:seriesId" element={<JourneyPage />} />
         <Route
           path="*"
           element={

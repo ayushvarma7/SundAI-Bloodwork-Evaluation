@@ -1,18 +1,24 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useCases, useDoctors, useEvaluations, useStartEvaluation } from "../api/hooks";
+import { useCasePage, useDoctors, useEvaluations, useStartEvaluation } from "../api/hooks";
+import { BookmarkStar } from "../components/BookmarkStar";
+import { useBookmarks } from "../lib/bookmarks";
+import { useViewMode } from "../lib/viewMode";
+import { PatientPlansList } from "../components/PatientPlansList";
+import { RowsSkeleton } from "../components/Skeleton";
+import { Pager, usePager, useServerPager } from "../components/Pager";
 import { Card } from "../components/Card";
 import { CaseFilterBar } from "../components/CaseFilterBar";
 import { EmptyState } from "../components/EmptyState";
 import { ErrorBox } from "../components/ErrorBox";
 import { RunStatusBadge } from "../components/RunStatusBadge";
 import { Spinner } from "../components/Spinner";
-import { filterCases, type Dataset } from "../lib/caseFilter";
+import { type Dataset } from "../lib/caseFilter";
+import { useDebounced } from "../lib/useDebounced";
 import { fmtDate } from "../lib/format";
 
 // Each case costs ~8 LLM calls; the backend rejects runs above MAX_CASES_PER_RUN (default 25)
 const MAX_CASES = 25;
-const MAX_LIST = 200;
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -24,9 +30,15 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 }
 
 export default function EvaluatePage() {
+  if (useViewMode() === "patient") return <PatientPlansList />;
+  return <ClinicianPanel />;
+}
+
+function ClinicianPanel() {
   const doctors = useDoctors();
-  const cases = useCases();
   const runs = useEvaluations();
+  const marks = useBookmarks();
+  const [onlyMarked, setOnlyMarked] = useState(false);
   const start = useStartEvaluation();
   const navigate = useNavigate();
 
@@ -36,7 +48,10 @@ export default function EvaluatePage() {
   const [consensus, setConsensus] = useState(true);
   const [query, setQuery] = useState("");
   const [dataset, setDataset] = useState<Dataset>("all");
-  const shown = useMemo(() => filterCases(cases.data ?? [], query, dataset).slice(0, MAX_LIST), [cases.data, query, dataset]);
+  const casePager = useServerPager();
+  const cases = useCasePage({ offset: casePager.offset, limit: casePager.size, q: useDebounced(query), dataset });
+  const runRows = (runs.data ?? []).filter((r) => !onlyMarked || marks.includes(r.run_id)).sort((a, b) => Number(marks.includes(b.run_id)) - Number(marks.includes(a.run_id)));
+  const runPg = usePager(runRows);
 
   useEffect(() => {
     if (doctors.data && docIds.length === 0) setDocIds(doctors.data.map((d) => d.doctor_id));
@@ -82,17 +97,24 @@ export default function EvaluatePage() {
                   )}
                 </span>
               </div>
-              {!!cases.data?.length && (
-                <CaseFilterBar cases={cases.data} query={query} onQuery={setQuery} dataset={dataset} onDataset={setDataset} />
+              {cases.data && (
+                <CaseFilterBar
+                  counts={cases.data.counts}
+                  query={query}
+                  onQuery={(v) => { setQuery(v); casePager.setPage(0); }}
+                  dataset={dataset}
+                  onDataset={(v) => { setDataset(v); casePager.setPage(0); }}
+                />
               )}
               {cases.isLoading && <Spinner />}
-              {cases.data?.length === 0 && <p className="text-sm text-slate-500">No cases yet. Upload some on the Cases page.</p>}
-              <div className="max-h-48 space-y-1 overflow-y-auto rounded-md border border-slate-200 p-2">
-                {shown.map((c) => (
+              {cases.data?.counts.all === 0 && !query && <p className="text-sm text-slate-500">No cases yet. Upload some on the Cases page.</p>}
+              <div className="space-y-1 rounded-md border border-slate-200 p-2">
+                {(cases.data?.items ?? []).map((c) => (
                   <Toggle key={c.case_id} label={c.label} checked={caseIds.includes(c.case_id)}
                     onChange={() => (caseIds.includes(c.case_id) || caseIds.length < MAX_CASES) && toggle(caseIds, setCaseIds, c.case_id)} />
                 ))}
               </div>
+              {cases.data && <Pager pager={casePager.state(cases.data.total)} label="cases" />}
             </div>
             <div>
               <p className="mb-1 text-sm font-medium">Doctors</p>
@@ -128,9 +150,23 @@ export default function EvaluatePage() {
         </Card>
 
         <Card title="Previous runs" className="overflow-x-auto">
-          {runs.isLoading && <Spinner />}
+          {runs.isLoading && <RowsSkeleton rows={4} />}
           {runs.isError && <ErrorBox error={runs.error} onRetry={() => runs.refetch()} />}
           {runs.data?.length === 0 && <EmptyState title="No runs yet" />}
+          {!!runs.data?.length && (
+            <div className="mb-3 flex gap-2">
+              {[false, true].map((v) => (
+                <button
+                  key={String(v)}
+                  type="button"
+                  onClick={() => setOnlyMarked(v)}
+                  className={`rounded-full border px-3 py-1 text-xs ${onlyMarked === v ? "border-blue-600 bg-blue-600 text-white" : "border-slate-300 text-slate-700 hover:bg-slate-50"}`}
+                >
+                  {v ? `★ Bookmarked (${runs.data!.filter((r) => marks.includes(r.run_id)).length})` : `All (${runs.data!.length})`}
+                </button>
+              ))}
+            </div>
+          )}
           {!!runs.data?.length && (
             <table className="w-full text-sm">
               <thead className="text-left text-xs uppercase text-slate-500">
@@ -143,7 +179,7 @@ export default function EvaluatePage() {
                 </tr>
               </thead>
               <tbody>
-                {runs.data.map((r) => (
+                {runPg.rows.map((r) => (
                   <tr
                     key={r.run_id}
                     tabIndex={0}
@@ -151,7 +187,7 @@ export default function EvaluatePage() {
                     onKeyDown={(e) => e.key === "Enter" && navigate(`/evaluate/${r.run_id}`)}
                     className="cursor-pointer border-t border-slate-100 hover:bg-blue-50"
                   >
-                    <td className="py-2 pr-3 font-mono text-xs">{r.run_id}</td>
+                    <td className="py-2 pr-3 font-mono text-xs"><span className="flex items-center gap-1"><BookmarkStar id={r.run_id} size="sm" />{r.run_id}</span></td>
                     <td className="py-2 pr-3"><RunStatusBadge status={r.status} /></td>
                     <td className="py-2 pr-3 text-right tabular-nums">{r.n_cases}</td>
                     <td className="py-2 pr-3 text-right tabular-nums">{r.progress.done}/{r.progress.total}</td>
@@ -161,6 +197,7 @@ export default function EvaluatePage() {
               </tbody>
             </table>
           )}
+          {!!runs.data?.length && <Pager pager={runPg} label="runs" />}
         </Card>
       </div>
     </div>

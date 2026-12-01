@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { useAnalysis, useAnalyze, useCase } from "../api/hooks";
+import { Link, useParams } from "react-router-dom";
+import { useAnalysis, useAnalyze, useCase, useStartEvaluation } from "../api/hooks";
 import type { Analysis } from "../api/types";
 import { ActionList } from "../components/ActionList";
 import { Badge } from "../components/Badge";
@@ -10,12 +10,16 @@ import { ErrorBox } from "../components/ErrorBox";
 import { EvidenceProvider } from "../components/EvidenceDrawer";
 import { EvidenceList } from "../components/EvidenceList";
 import { FindingList } from "../components/FindingList";
+import { Hba1cTrend } from "../components/Hba1cTrend";
 import { LabTable } from "../components/LabTable";
 import { PatientView } from "../components/PatientView";
+import { PageSkeleton } from "../components/Skeleton";
 import { Spinner } from "../components/Spinner";
 import { Tabs } from "../components/Tabs";
 import { ACTION_LABEL, TARGET_LABEL } from "../lib/constants";
 import { fmtDate, fmtDays, pct } from "../lib/format";
+import { seriesOf } from "../lib/series";
+import { useViewMode } from "../lib/viewMode";
 
 function useElapsed(running: boolean) {
   const [s, setS] = useState(0);
@@ -31,7 +35,9 @@ function useElapsed(running: boolean) {
 type Tab = "doctor" | "patient" | "evidence";
 
 function AnalysisView({ a, onRerun, rerunning }: { a: Analysis; onRerun: () => void; rerunning: boolean }) {
-  const [tab, setTab] = useState<Tab>("doctor");
+  const mode = useViewMode();
+  const [tab, setTab] = useState<Tab>(mode === "patient" ? "patient" : "doctor");
+  useEffect(() => setTab(mode === "patient" ? "patient" : "doctor"), [mode]);
   const v = a.validation;
   return (
     <div className="space-y-4">
@@ -88,11 +94,13 @@ function AnalysisView({ a, onRerun, rerunning }: { a: Analysis; onRerun: () => v
 export default function CaseDetailPage() {
   const { caseId = "" } = useParams();
   const kase = useCase(caseId);
+  const startRun = useStartEvaluation();
+  const mode = useViewMode();
   const analysis = useAnalysis(caseId);
   const analyze = useAnalyze(caseId);
   const elapsed = useElapsed(analyze.isPending);
 
-  if (kase.isLoading) return <Spinner label="Loading case…" />;
+  if (kase.isLoading) return <PageSkeleton label="Loading case" />;
   if (kase.isError) return <ErrorBox error={kase.error} onRetry={() => kase.refetch()} />;
   const c = kase.data!;
   const p = c.patient;
@@ -110,7 +118,23 @@ export default function CaseDetailPage() {
     <EvidenceProvider evidence={a?.evidence}>
       <div className="space-y-6">
         <header>
-          <h1 className="font-serif text-4xl">{c.label}</h1>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <h1 className="font-serif text-4xl">{c.label}</h1>
+            <button
+              type="button"
+              disabled={startRun.isPending}
+              onClick={() => startRun.mutate({ case_ids: [c.case_id], doctor_ids: null, include_judge: true, include_consensus: true })}
+              className="shrink-0 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-paper shadow-sm hover:opacity-90 disabled:opacity-50"
+            >
+              {startRun.isPending ? "Starting…" : mode === "patient" ? "Get my care plan →" : "Run doctor panel on this case →"}
+            </button>
+            {seriesOf(c.case_id, c.label) && (
+              <Link to={`/journey/${seriesOf(c.case_id, c.label)!.id}`} className="shrink-0 rounded-lg border border-green-300 bg-green-50 px-4 py-2 text-sm font-medium text-green-800 hover:bg-green-100">
+                View patient journey
+              </Link>
+            )}
+          </div>
+          {startRun.isError && <ErrorBox error={startRun.error} />}
           <p className="mt-1 text-sm text-slate-500">
             {c.source} · {c.panel_date ? `Panel ${fmtDate(c.panel_date)}` : "No panel date: due dates count from today"}
           </p>
@@ -119,6 +143,8 @@ export default function CaseDetailPage() {
             {p.has_diabetes && <Badge color="violet">Known diabetes</Badge>}
           </div>
         </header>
+
+        <Hba1cTrend caseId={c.case_id} />
 
         <div className="grid gap-6 lg:grid-cols-3">
           <aside className="min-w-0 space-y-4">

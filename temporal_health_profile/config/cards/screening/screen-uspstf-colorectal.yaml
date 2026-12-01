@@ -1,0 +1,18 @@
+card_id: screen-uspstf-colorectal
+version: 1
+type: soft
+domain: screening
+lenses: [generalist_prevention, prevention_specialist, quick_pass]
+applies_when:
+  all:
+    - {concept: c.age, op: ">=", value: 45}
+    - {concept: c.age, op: "<=", value: 75}
+text: >
+  USPSTF: screen adults aged 45 to 75 for colorectal cancer, with the test and interval chosen together
+  with the person.
+effect: "screening due if no colorectal screening is recorded"
+source: "USPSTF Colorectal Cancer: Screening (2021), grade A (50-75) and B (45-49)"
+url: https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/colorectal-cancer-screening
+evidence_grade: A
+valid_from: 2023-01-01
+expires_at: 2027-12-31

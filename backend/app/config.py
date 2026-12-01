@@ -13,14 +13,34 @@ def _bool(name: str, default: bool) -> bool:
     return default if v is None or v == "" else v.strip().lower() in {"1", "true", "yes"}
 
 
+_KEYS = {
+    "anthropic": os.getenv("ANTHROPIC_API_KEY", "").strip(),
+    "gemini": (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip(),
+    "groq": os.getenv("GROQ_API_KEY", "").strip(),
+}
+_DEFAULT_MODEL = {"anthropic": "claude-opus-5-5", "gemini": "gemini-3.5-flash", "groq": "openai/gpt-oss-120b"}
+_DEFAULT_FALLBACK = {"anthropic": "claude-opus-4-8", "gemini": "gemini-flash-lite-latest", "groq": "llama-3.3-70b-versatile"}
+
+
+def _provider() -> str:
+    """LLM_PROVIDER if set; otherwise the first provider whose key is present (Anthropic first)."""
+    p = os.getenv("LLM_PROVIDER", "").strip().lower()
+    if p in _KEYS:
+        return p
+    return next((k for k, v in _KEYS.items() if v), "anthropic")
+
+
 class Settings:
-    anthropic_api_key: str = os.getenv("ANTHROPIC_API_KEY", "").strip()
-    model: str = os.getenv("LLM_MODEL", "claude-opus-5-5")
-    fallback_model: str = os.getenv("LLM_FALLBACK_MODEL", "claude-opus-4-8")
+    # "anthropic" | "gemini" | "groq". Gemini and Groq are called through their OpenAI-compatible endpoints.
+    provider: str = _provider()
+    api_key: str = _KEYS[provider]
+    anthropic_api_key: str = _KEYS["anthropic"]
+    model: str = os.getenv("LLM_MODEL", _DEFAULT_MODEL[provider])
+    fallback_model: str = os.getenv("LLM_FALLBACK_MODEL", _DEFAULT_FALLBACK[provider])
     max_concurrency: int = int(os.getenv("LLM_MAX_CONCURRENCY", "4"))
     max_tokens: int = int(os.getenv("LLM_MAX_TOKENS", "16000"))
     # Mock when explicitly asked OR when no key is present
-    mock_llm: bool = _bool("MOCK_LLM", False) or not os.getenv("ANTHROPIC_API_KEY", "").strip()
+    mock_llm: bool = _bool("MOCK_LLM", False) or not _KEYS[provider]
     # Cache real LLM responses on disk so identical requests never spend tokens twice
     llm_cache: bool = _bool("LLM_CACHE", True)
     # Download open-access evidence PDFs (evidence/papers.csv) on first start if the library is empty

@@ -1,0 +1,9 @@
+Riverbend Community Laboratory (synthetic)
+Patient: SYN-007    Collected: 2026-05-10 08:10 (fasting)
+
+Test                 Result     Units    Reference range
+ALT                  72         U/L      7-56      HIGH
+AST                  35         U/L      10-40
+Creatine kinase      290        U/L      39-308
+HbA1c                5.1        %        4.0-5.6
+LDL cholesterol      2.1        mmol/L   <3.0
