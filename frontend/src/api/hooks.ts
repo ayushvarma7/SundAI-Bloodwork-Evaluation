@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { api, ApiError } from "./client";
 import type {
   Analysis, CaseSummary, Chunk, Doctor, DocumentSummary, EvaluationRequest, EvaluationRun,
-  EvaluationRunSummary, Health, IngestResponse, PatientCase, SearchHit,
+  EvaluationRunSummary, Health, IngestResponse, PatientCase, SearchHit, ClinicianReview, ClinicianReviewIn, CasePage,
 } from "./types";
 
 const json = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
@@ -46,6 +46,17 @@ export function useIngest() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["cases"] }),
   });
 }
+
+/** One page of cases, searched/filtered on the server. Keeps the previous page on screen while the next loads. */
+export const useCasePage = (p: { offset: number; limit: number; q?: string; dataset?: string }) =>
+  useQuery({
+    queryKey: ["cases", "page", p],
+    queryFn: () => {
+      const qs = new URLSearchParams({ offset: String(p.offset), limit: String(p.limit), q: p.q ?? "", dataset: p.dataset ?? "all" });
+      return api<CasePage>(`/api/cases/page?${qs}`);
+    },
+    placeholderData: keepPreviousData,
+  });
 
 export const useCase = (id: string) =>
   useQuery({ queryKey: ["case", id], queryFn: () => api<PatientCase>(`/api/cases/${enc(id)}`) });
@@ -113,3 +124,37 @@ export const useEvaluation = (runId: string) =>
     queryFn: () => api<EvaluationRun>(`/api/evaluations/${enc(runId)}`),
     refetchInterval: (q) => (["queued", "running"].includes(q.state.data?.status ?? "queued") ? 2000 : false),
   });
+
+// ---- human clinician in the loop ----
+const clinUrl = (runId: string, caseId: string) => `/api/evaluations/${enc(runId)}/cases/${enc(caseId)}/clinician`;
+
+export const useClinicianReview = (runId: string, caseId: string) =>
+  useQuery({
+    queryKey: ["clinician", runId, caseId],
+    retry: false,
+    queryFn: async () => {
+      try {
+        return await api<ClinicianReview>(clinUrl(runId, caseId));
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 404) return null; // no review yet
+        throw e;
+      }
+    },
+  });
+
+export function useSaveClinicianReview(runId: string, caseId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ClinicianReviewIn) =>
+      api<ClinicianReview>(clinUrl(runId, caseId), { method: "PUT", body: JSON.stringify(body) }),
+    onSuccess: (data) => qc.setQueryData(["clinician", runId, caseId], data),
+  });
+}
+
+export function useDeleteClinicianReview(runId: string, caseId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<void>(clinUrl(runId, caseId), { method: "DELETE" }),
+    onSuccess: () => qc.setQueryData(["clinician", runId, caseId], null),
+  });
+}

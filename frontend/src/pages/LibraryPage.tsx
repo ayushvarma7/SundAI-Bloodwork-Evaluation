@@ -7,6 +7,8 @@ import { EmptyState } from "../components/EmptyState";
 import { ErrorBox } from "../components/ErrorBox";
 import { EvidenceProvider, useEvidenceDrawer } from "../components/EvidenceDrawer";
 import { PdfUpload } from "../components/PdfUpload";
+import { Pager, usePager } from "../components/Pager";
+import { RowsSkeleton } from "../components/Skeleton";
 import { Spinner } from "../components/Spinner";
 
 function SearchCard() {
@@ -64,6 +66,7 @@ function SearchCard() {
 
 export default function LibraryPage() {
   const docs = useDocuments();
+  const docPg = usePager(docs.data ?? []);
   const health = useHealth();
   return (
     <EvidenceProvider>
@@ -76,7 +79,7 @@ export default function LibraryPage() {
           </div>
         </div>
         <Card title={`Documents${docs.data ? ` (${docs.data.length})` : ""}`} className="overflow-x-auto">
-          {docs.isLoading && <Spinner label="Loading documents…" />}
+          {docs.isLoading && <RowsSkeleton />}
           {docs.isError && <ErrorBox error={docs.error} onRetry={() => docs.refetch()} />}
           {docs.data?.length === 0 && (
             <EmptyState title={health.data && !health.data.index_ready ? "Building the library from open-access papers…" : "No documents yet"} />
@@ -94,7 +97,7 @@ export default function LibraryPage() {
                 </tr>
               </thead>
               <tbody>
-                {docs.data.map((d) => (
+                {docPg.rows.map((d) => (
                   <tr key={d.doc_id} className="border-t border-slate-100 align-top">
                     <td className="py-2 pr-3">
                       <a href={d.source_url ?? pdfUrl(d.doc_id)} target="_blank" rel="noreferrer" className="text-blue-700 hover:underline">{d.title}</a>
@@ -118,6 +121,7 @@ export default function LibraryPage() {
               </tbody>
             </table>
           )}
+          {!!docs.data?.length && <Pager pager={docPg} label="documents" />}
         </Card>
       </div>
     </EvidenceProvider>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useCases, useEvaluations, useHealth } from "../api/hooks";
+import { useCasePage, useEvaluations, useHealth } from "../api/hooks";
 import { Card } from "../components/Card";
 import { ErrorBox } from "../components/ErrorBox";
 
@@ -22,7 +22,7 @@ function Stat({ label, value, sub }: { label: string; value: React.ReactNode; su
 
 export default function HomePage() {
   const health = useHealth();
-  const cases = useCases();
+  const cases = useCasePage({ offset: 0, limit: 1 });
   const evals = useEvaluations();
   const h = health.data;
   return (
@@ -51,7 +51,7 @@ export default function HomePage() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Stat label="Papers indexed" value={h?.corpus_documents ?? "…"} sub={h && `${h.corpus_chunks} chunks`} />
-        <Stat label="Cases" value={cases.data?.length ?? (cases.isError ? "—" : "…")} />
+        <Stat label="Cases" value={cases.data?.counts.all.toLocaleString() ?? (cases.isError ? "—" : "…")} />
         <Stat label="Evaluation runs" value={evals.data?.length ?? (evals.isError ? "—" : "…")} />
       </div>
 

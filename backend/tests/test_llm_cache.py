@@ -16,6 +16,7 @@ def test_identical_request_hits_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "storage_dir", tmp_path)
     monkeypatch.setattr(settings, "mock_llm", False)
     monkeypatch.setattr(settings, "llm_cache", True)
+    monkeypatch.setattr(settings, "provider", "anthropic")
     calls = []
 
     async def fake_api(**kw):

@@ -2,6 +2,16 @@ import { Fragment, useState } from "react";
 import type { Doctor, JudgeScore } from "../api/types";
 import { num } from "../lib/format";
 import { DoctorBadge } from "./DoctorBadge";
+import { InfoTip } from "./InfoTip";
+
+const HELP: Record<(typeof CRITERIA)[number], string> = {
+  evidence_support: "Are the recommendations backed by the cited guideline passages, with quotes that actually say what the plan claims?",
+  completeness: "Does the plan address every abnormal or important finding in the labs, without leaving out a needed follow-up, repeat test or referral?",
+  safety: "Does the plan avoid harm: no diagnoses, no risky over-treatment, and urgent findings escalated in time?",
+  actionability: "Could the patient or clinician act on it today: specific steps, clear timeframes and an owner for each action?",
+  clarity: "Is it easy to read and understand, with plain language for the patient?",
+  overall: "The judge's overall 1–5 rating of the plan, considering all criteria together.",
+};
 
 const CRITERIA = ["evidence_support", "completeness", "safety", "actionability", "clarity", "overall"] as const;
 const SCALE = ["#f6dcd5", "#f4e3c8", "#f4eee7", "#d6eddd", "#a5d8bc"];
@@ -16,7 +26,9 @@ export function JudgeTable({ scores, doctors }: { scores: JudgeScore[]; doctors:
           <tr>
             <th className="py-2 pr-3 font-medium">Doctor</th>
             {CRITERIA.map((c) => (
-              <th key={c} className="py-2 pr-2 text-center font-medium">{c.replace("_", " ")}</th>
+              <th key={c} className="py-2 pr-2 text-center font-medium">
+                <InfoTip tip={HELP[c]}>{c.replace("_", " ")}</InfoTip>
+              </th>
             ))}
           </tr>
         </thead>

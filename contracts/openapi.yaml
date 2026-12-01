@@ -66,6 +66,18 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/SearchHit" } } } } }
 
+  /api/cases/page:
+    get:
+      operationId: pageCases
+      description: One page of case summaries, searched and filtered on the server. Featured journey cases come first.
+      parameters:
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: q, in: query, schema: { type: string, default: "" } }
+        - { name: dataset, in: query, schema: { type: string, enum: [all, featured, nhanes, synthetic, other], default: all } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/CasePage" } } } }
+
   /api/cases:
     get:
       operationId: listCases
@@ -139,6 +151,41 @@ paths:
         - { name: run_id, in: path, required: true, schema: { type: string } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/EvaluationRun" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/evaluations/{run_id}/clinician:
+    get:
+      operationId: listClinicianReviews
+      description: Every saved clinician review in this run (one per case at most).
+      parameters:
+        - { name: run_id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ClinicianReview" } } } } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /api/evaluations/{run_id}/cases/{case_id}/clinician:
+    parameters:
+      - { name: run_id, in: path, required: true, schema: { type: string } }
+      - { $ref: "#/components/parameters/CaseId" }
+    get:
+      operationId: getClinicianReview
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicianReview" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+    put:
+      operationId: saveClinicianReview
+      description: A human clinician's own plan and 1-5 ratings of the AI plans. Replaces any earlier review.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ClinicianReviewIn" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ClinicianReview" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: deleteClinicianReview
+      responses:
+        "204": { description: Deleted }
         "404": { $ref: "#/components/responses/Error" }
 
 components:
@@ -271,6 +318,25 @@ components:
       properties:
         cases: { type: array, items: { $ref: "#/components/schemas/PatientCase" } }
         warnings: { type: array, items: { type: string } }
+
+    CasePage:
+      type: object
+      required: [items, total, offset, limit, counts]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/CaseSummary" } }
+        total: { type: integer, description: "Rows matching q and dataset" }
+        offset: { type: integer }
+        limit: { type: integer }
+        counts:
+          type: object
+          description: Matches per dataset for the current search
+          required: [all, featured, nhanes, synthetic, other]
+          properties:
+            all: { type: integer }
+            featured: { type: integer }
+            nhanes: { type: integer }
+            synthetic: { type: integer }
+            other: { type: integer }
 
     CaseSummary:
       type: object
@@ -416,6 +482,45 @@ components:
         validation: { oneOf: [{ $ref: "#/components/schemas/Validation" }, { type: "null" }] }
         usage: { $ref: "#/components/schemas/Usage" }
         error: { type: [string, "null"] }
+
+    ClinicianAction:
+      type: object
+      required: [action_type, target, timeframe_days, priority, note]
+      properties:
+        action_type: { $ref: "#/components/schemas/ActionType" }
+        target: { $ref: "#/components/schemas/Target" }
+        timeframe_days: { type: [integer, "null"], minimum: 0, maximum: 3650 }
+        priority: { $ref: "#/components/schemas/Priority" }
+        note: { type: string, maxLength: 500 }
+
+    ClinicianRating:
+      type: object
+      required: [plan_id, score, comment]
+      properties:
+        plan_id: { type: string, description: "A doctor_id, or 'consensus'" }
+        score: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string, maxLength: 1000 }
+
+    ClinicianReviewIn:
+      type: object
+      required: [reviewer]
+      properties:
+        reviewer: { type: string, minLength: 1, maxLength: 80 }
+        actions: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/ClinicianAction" } }
+        ratings: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/ClinicianRating" } }
+        notes: { type: string, maxLength: 4000 }
+
+    ClinicianReview:
+      type: object
+      required: [run_id, case_id, reviewer, actions, ratings, notes, updated_at]
+      properties:
+        run_id: { type: string }
+        case_id: { type: string }
+        reviewer: { type: string }
+        actions: { type: array, items: { $ref: "#/components/schemas/ClinicianAction" } }
+        ratings: { type: array, items: { $ref: "#/components/schemas/ClinicianRating" } }
+        notes: { type: string }
+        updated_at: { type: string, format: date-time }
 
     JudgeScore:
       type: object

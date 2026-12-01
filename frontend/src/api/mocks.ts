@@ -14,6 +14,7 @@ import evaluationRunning from "@contracts/examples/evaluation_running.json";
 import evaluationDone from "@contracts/examples/evaluation_done.json";
 
 const evalCalls = new Map<string, number>();
+const clinician = new Map<string, unknown>();
 const clone = <T,>(x: T): T => structuredClone(x);
 
 export async function mockFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -31,6 +32,14 @@ export async function mockFetch<T>(path: string, init?: RequestInit): Promise<T>
   if (method === "GET" && (m = p.match(/^\/api\/corpus\/chunks\/(.+)$/)))
     return out({ ...clone(chunk), chunk_id: decodeURIComponent(m[1]) });
   if (method === "POST" && p === "/api/corpus/search") return out(clone(searchHits));
+  if (method === "GET" && p === "/api/cases/page") {
+    const qs = new URLSearchParams(path.split("?")[1] ?? "");
+    const q = (qs.get("q") ?? "").toLowerCase();
+    const offset = Number(qs.get("offset") ?? 0), limit = Number(qs.get("limit") ?? 20);
+    const hits = clone(cases).filter((c) => !q || c.label.toLowerCase().includes(q) || c.case_id.toLowerCase().includes(q));
+    const counts = { all: hits.length, featured: 0, nhanes: 0, synthetic: 0, other: hits.length };
+    return out({ items: hits.slice(offset, offset + limit), total: hits.length, offset, limit, counts });
+  }
   if (p === "/api/cases") {
     if (method === "GET") return out(clone(cases));
     if (method === "POST") return out(clone(ingestResponse));
@@ -57,6 +66,24 @@ export async function mockFetch<T>(path: string, init?: RequestInit): Promise<T>
       return out(r);
     }
     return out({ ...clone(evaluationDone), run_id: id });
+  }
+  // Clinician reviews: kept in memory for the demo (lost on reload).
+  if ((m = p.match(/^\/api\/evaluations\/([^/]+)\/cases\/([^/]+)\/clinician$/))) {
+    const key = `${m[1]}/${m[2]}`;
+    if (method === "GET") {
+      const r = clinician.get(key);
+      if (!r) throw new ApiError(404, "no clinician review yet");
+      return out(clone(r));
+    }
+    if (method === "PUT") {
+      const r = { ...JSON.parse(String(init?.body ?? "{}")), run_id: decodeURIComponent(m[1]), case_id: decodeURIComponent(m[2]), updated_at: new Date().toISOString() };
+      clinician.set(key, r);
+      return out(clone(r));
+    }
+    if (method === "DELETE") {
+      clinician.delete(key);
+      return out(undefined);
+    }
   }
   throw new ApiError(404, "mock: no route");
 }
