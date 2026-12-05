@@ -9,6 +9,28 @@ llm:
   server_side_fallback: true  # server-side refusal fallback (beta), see ADR-004
   cache_dir: tests/fixtures/llm_cache   # record/replay cache; committed so LLM tests replay offline
   cache_mode: record        # record = read-through + write on miss; replay = never call network; off = always call
+  # Model profiles (accum/llm_router.py, ADR P2-013). A2A_LLM_PROFILE picks one; otherwise `profile`.
+  # claude = the model above through the Anthropic SDK. local/free = LiteLLM; answers cached under var/ (gitignored).
+  profile: claude
+  profiles:
+    claude:
+      backend: anthropic
+    local:
+      backend: litellm
+      tiers:
+        default: [{model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      max_tokens: {default: 4000}
+      cache_dir: var/llm_cache/part1/local
+      timeout: 300
+      num_retries: 0
+    free:
+      backend: litellm
+      tiers:   # provider ids change: check each provider's model list. Keys in .env.
+        default: [gemini/gemini-2.5-flash, groq/llama-3.3-70b-versatile, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      max_tokens: {default: 8000}
+      cache_dir: var/llm_cache/part1/free
+      timeout: 120
+      num_retries: 1
 
 embedder:
   provider: fastembed       # fastembed (local ONNX) | hash (deterministic fallback, tests only)

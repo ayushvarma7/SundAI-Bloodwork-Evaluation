@@ -69,8 +69,20 @@ def _default_client_factory():
     return anthropic.Anthropic()
 
 
+def part1_profile_cfg() -> dict:
+    """config.yaml `llm:` in the shape accum.llm_router.resolve_profile reads (one tier, `default`)."""
+    llm = config.get("llm") or {}
+    return {"profile": llm.get("profile"), "tiers": {"default": llm.get("model")},
+            "max_tokens": {"default": int(llm.get("max_tokens", 16000))}, "effort": {"default": llm.get("effort")},
+            "cache_dir": llm.get("cache_dir", "var/llm_cache"), "profiles": llm.get("profiles") or {}}
+
+
 class CachedLLM:
-    """Structured-output LLM calls through the cache. The API client is created lazily, only on a miss."""
+    """Structured-output LLM calls through the cache. The API client is created lazily, only on a miss.
+
+    The model profile (`A2A_LLM_PROFILE`, else config.yaml `llm.profile`, else `claude`; see accum.llm_router)
+    decides the backend: `claude` is the Anthropic call below, a `litellm` profile goes through the LiteLLM router.
+    `router_factory` injects a fake router for tests."""
 
     def __init__(
         self,
@@ -79,14 +91,30 @@ class CachedLLM:
         model: str | None = None,
         effort: str | None = None,
         mode: str | None = None,
+        profile: str | None = None,
+        router_factory: Callable[[dict], Any] | None = None,
     ):
-        self.cache = cache or LLMCache(config.resolve_path(config.get("llm.cache_dir", "var/llm_cache")))
+        from accum.llm_router import LiteLLMBackend, resolve_profile
+
+        self.profile = resolve_profile(part1_profile_cfg(), profile, required_tiers=("default",))
+        self._backend = (LiteLLMBackend(self.profile, router_factory) if self.profile.backend == "litellm" else None)
+        self._router_factory = router_factory
+        cache_dir = self.profile.cache_dir or "var/llm_cache"
+        self.cache = cache or LLMCache(config.resolve_path(cache_dir))
         self._client_factory = client_factory or _default_client_factory
         self._client = None
-        self.model = model or config.get("llm.model")
+        self.model = model or self.profile.model_for("default")
         self.effort = effort or config.get("llm.effort", "medium")
         self.mode = mode or config.get("llm.cache_mode", "record")
         self.network_calls = 0
+
+    def missing_credentials(self) -> list[str]:
+        """What is still needed before a cache miss can be answered (empty list: ready)."""
+        if self._backend is not None:
+            return [] if self._router_factory is not None else self._backend.missing_credentials()
+        if self._client_factory is not _default_client_factory or has_credentials():
+            return []
+        return ["ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN"]
 
     def _get_client(self):
         if self._client is None:
@@ -113,9 +141,12 @@ class CachedLLM:
                 return hit
             if mode == "replay":
                 raise CacheMiss(f"no cached LLM response for key {key[:12]}")
-        if self._client_factory is _default_client_factory and not has_credentials():
-            raise LLMUnavailable("no cached response and no ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN set")
-        data = self._call(system=system, user=user, schema=schema)
+        missing = self.missing_credentials()
+        if missing:
+            raise LLMUnavailable(f"no cached response and profile {self.profile.name!r} is missing: "
+                                 f"{', '.join(missing)}")
+        data = self._call_litellm(system=system, user=user, schema=schema) if self._backend is not None \
+            else self._call(system=system, user=user, schema=schema)
         if mode != "off":
             self.cache.put(key, request, data)
         return data
@@ -143,3 +174,16 @@ class CachedLLM:
             raise RuntimeError("LLM output truncated at max_tokens; raise llm.max_tokens")
         text = next(b.text for b in response.content if b.type == "text")
         return json.loads(text)
+
+    def _call_litellm(self, *, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
+        """Same contract as _call: a dict, or the same error types (RuntimeError on truncation, ValueError when the
+        reply is not a JSON object)."""
+        self.network_calls += 1
+        data, _usage, raw, served = self._backend.complete_json(
+            tier="default", system=system, user=user, schema=schema,
+            max_tokens=int(self.profile.max_tokens.get("default", 16000)))
+        if data is None and raw == "truncated at max_tokens":
+            raise RuntimeError(f"LLM output truncated at max_tokens ({served}); raise the profile's max_tokens")
+        if data is None:
+            raise ValueError(f"LLM output from {served} is not a JSON object: {(raw or '')[:200]!r}")
+        return data

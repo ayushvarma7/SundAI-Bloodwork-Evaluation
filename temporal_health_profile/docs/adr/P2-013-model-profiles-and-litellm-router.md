@@ -34,6 +34,15 @@ end to end, and Claude for the results that count.
 * Tests: unit tests inject a fake router. One live test (`local_llm` marker) runs only with `-m local_llm`. An
   autouse fixture clears `A2A_LLM_PROFILE` for every test not marked `llm`, `local_llm`, `spike` or `slow`.
 
+**Part 1 (VibeCoded PR-002).** `accum.llm_cache.CachedLLM` (note extraction, backfill, the question/answer loop)
+resolves a profile the same way, from `config.yaml` `llm.profile` / `llm.profiles` (one tier, `default`). The
+`claude` profile keeps the existing call, model, cache key and cache dir (`tests/fixtures/llm_cache`). LiteLLM
+answers are cached under `var/llm_cache/part1/<profile>`. A truncated reply still raises `RuntimeError`; a reply
+that is not a JSON object raises `ValueError`, as `json.loads` did. The spike tests S1/S2/S5 are unchanged: they
+probe Graphiti's own Anthropic client and stay Claude-only. Measured once, SYN-001's six notes on gemma3:4b:
+44 facts, precision 0.09, recall 0.33 (thresholds are 0.90 / 0.85), about 50 s per note. Local models exercise
+the extraction path, not its quality.
+
 **Consequences.**
 * Free-model results show the pipeline works on real, imperfect output. They say nothing about clinical quality:
   a 4B local model proposes off-scale retest intervals and thin citations, which verify/patch then has to handle.
