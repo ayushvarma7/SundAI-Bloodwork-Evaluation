@@ -58,7 +58,7 @@ Last updated 2026-11-29. Same isolated environment (`.venv`, FalkorDB on 6390). 
 Part 2 test ran on the scripted fake model (designdoc2 10.3). The `llm`-marked real-model tests (D5, F10) are
 written and skip until a key or cached responses exist.
 
-Test run (`pytest -m "not slow"`, whole project, 2026-12-05): **309 passed, 26 skipped, 2 xfailed, 0 failed**
+Test run (`pytest -m "not slow"`, whole project, 2026-12-05): **310 passed, 26 skipped, 2 xfailed, 0 failed**
 (the 2 extra skips are the opt-in live Ollama tests). The 24 skips
 need the API key. The 2 xfails are the scenario conflicts in ADR P2-011 (left failing on purpose, not weakened).
 Protected rules-track files (`../backend/app/guideline`, `../rules`) are hashed before and after the session (X4):

@@ -353,3 +353,25 @@ def test_provider_json_generation_failure_is_invalid_output_not_a_crash(models, 
     llm2 = RealLLM(models, profile="groq", router_factory=lambda spec: other, cache_dir=str(tmp_path / "c2"))
     with pytest.raises(BadRequestError):
         llm2.call(_req())
+
+
+@pytest.mark.unit
+def test_groq_failed_to_validate_json_wording_is_also_invalid_output(models, tmp_path):
+    """The rerun of the Groq eval crashed on the other wording, whose str() carries no error code (the exact text
+    litellm raised): "litellm.BadRequestError: GroqException - Failed to validate JSON. Please adjust your prompt.
+    See 'failed_generation' for more details."""
+    class BadRequestError(Exception):
+        pass
+
+    real = BadRequestError("litellm.BadRequestError: GroqException - Failed to validate JSON. Please adjust your "
+                           "prompt. See 'failed_generation' for more details.  LiteLLM Retried: 3 times")
+    router = FakeRouter(None, [real])
+    llm = RealLLM(models, profile="groq", router_factory=lambda spec: router, cache_dir=str(tmp_path / "c"))
+    res = llm.call(_req())
+    assert res.data is None and res.error == "invalid_json" and "Failed to validate JSON" in res.raw
+    # the code alone, only in the response body, is enough too
+    body_only = BadRequestError("Bad Request")
+    body_only.body = {"error": {"code": "json_validate_failed"}}
+    llm2 = RealLLM(models, profile="groq", router_factory=lambda spec: FakeRouter(None, [body_only]),
+                   cache_dir=str(tmp_path / "c2"))
+    assert llm2.call(_req()).error == "invalid_json"

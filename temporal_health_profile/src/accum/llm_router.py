@@ -185,14 +185,19 @@ def _unavailable(ex: Exception) -> bool:
     return any(c.__name__ in _UNAVAILABLE for c in type(ex).__mro__)
 
 
-_JSON_GENERATION_FAILED = ("failed to generate json", "json_validate_failed")
+_JSON_GENERATION_FAILED = re.compile(r"failed to (generate|validate) json|json_validate_failed")
 
 
 def _json_generation_failed(ex: Exception) -> bool:
     """A provider that validates structured output server-side (Groq) answers HTTP 400 when the model's JSON does not
-    match the schema. That is an invalid model output, the same as unparseable JSON, not a programming error."""
-    msg = str(ex).lower()
-    return any(c.__name__ == "BadRequestError" for c in type(ex).__mro__) and any(m in msg for m in _JSON_GENERATION_FAILED)
+    match the schema ("Failed to generate JSON" / "Failed to validate JSON", code json_validate_failed). That is an
+    invalid model output, the same as unparseable JSON, not a programming error. The code is only in the response
+    body, so the body and message attributes are checked as well as str(ex)."""
+    if not any(c.__name__ == "BadRequestError" for c in type(ex).__mro__):
+        return False
+    text = " ".join(str(x) for x in (ex, getattr(ex, "message", ""), getattr(ex, "body", ""),
+                                      getattr(getattr(ex, "response", None), "text", "")) if x)
+    return bool(_JSON_GENERATION_FAILED.search(text.lower()))
 
 
 SCHEMA_INSTRUCTION = ("\n\nRespond with one JSON object only, no prose and no code fence. It must validate "
