@@ -330,3 +330,26 @@ def test_colab_profile_uses_a_12b_model_at_ollama_api_base(models, monkeypatch, 
     assert {m["litellm_params"]["api_base"] for m in spec["model_list"]} == {"https://example.trycloudflare.com"}
     assert {"doctor#0": ["doctor#1"]} in spec["fallbacks"]
     assert RealLLM(models, profile="colab", cache_dir=str(tmp_path / "c")).missing_credentials() == []
+
+
+@pytest.mark.unit
+def test_provider_json_generation_failure_is_invalid_output_not_a_crash(models, tmp_path):
+    """PR-007: Groq answers HTTP 400 "Failed to generate JSON" when the model's JSON fails its schema check. That
+    crashed the first Groq eval; it must come back as invalid_json (the pipeline repairs or abstains), uncached.
+    Any other 400 still raises."""
+    class BadRequestError(Exception):
+        pass
+
+    groq_400 = BadRequestError('GroqException - {"error":{"message":"Failed to generate JSON. Please adjust your '
+                               'prompt. See \'failed_generation\' for more details.","code":"json_validate_failed",'
+                               '"failed_generation":"{\\"draft_nonce\\": \\"ab12\\""}}')
+    router = FakeRouter(None, [groq_400])
+    llm = RealLLM(models, profile="groq", router_factory=lambda spec: router, cache_dir=str(tmp_path / "c"))
+    res = llm.call(_req())
+    assert res.data is None and res.error == "invalid_json"
+    assert "json_validate_failed" in res.raw and "failed_generation" in res.raw
+    assert not list((tmp_path / "c").glob("*.json"))
+    other = FakeRouter(None, [BadRequestError("context_length_exceeded: prompt is too long")])
+    llm2 = RealLLM(models, profile="groq", router_factory=lambda spec: other, cache_dir=str(tmp_path / "c2"))
+    with pytest.raises(BadRequestError):
+        llm2.call(_req())

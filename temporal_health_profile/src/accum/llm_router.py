@@ -185,6 +185,16 @@ def _unavailable(ex: Exception) -> bool:
     return any(c.__name__ in _UNAVAILABLE for c in type(ex).__mro__)
 
 
+_JSON_GENERATION_FAILED = ("failed to generate json", "json_validate_failed")
+
+
+def _json_generation_failed(ex: Exception) -> bool:
+    """A provider that validates structured output server-side (Groq) answers HTTP 400 when the model's JSON does not
+    match the schema. That is an invalid model output, the same as unparseable JSON, not a programming error."""
+    msg = str(ex).lower()
+    return any(c.__name__ == "BadRequestError" for c in type(ex).__mro__) and any(m in msg for m in _JSON_GENERATION_FAILED)
+
+
 SCHEMA_INSTRUCTION = ("\n\nRespond with one JSON object only, no prose and no code fence. It must validate "
                       "against this JSON schema:\n")
 
@@ -361,6 +371,9 @@ class LiteLLMBackend:
             try:
                 resp = router.completion(**kwargs)
             except Exception as ex:  # noqa: BLE001
+                if _json_generation_failed(ex):
+                    # same contract as invalid JSON: no data, the provider's message (with failed_generation) as raw
+                    return None, normalize_usage({}), f"provider rejected the JSON: {str(ex)[:2000]}", primary
                 if _unavailable(ex):
                     from accum.llm_cache import LLMUnavailable
 

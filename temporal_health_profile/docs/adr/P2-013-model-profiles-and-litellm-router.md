@@ -78,3 +78,6 @@ the extraction path, not its quality.
   longer serves Llama models (the `free` profile's `groq/llama-*` ids were dead and are replaced). Cheap
   `gpt-oss-20b` (reasoning low), doctor `gpt-oss-120b` (reasoning medium), adjudicator `qwen3.8-27b` → fallback
   `gpt-oss-120b`. That is three separate buckets, paced at 7,000 tokens/min and 25 requests/min.
+* (VibeCoded PR-007) A provider's server-side JSON-schema rejection (Groq: HTTP 400 "Failed to generate JSON",
+  `json_validate_failed`) is returned as an invalid output (`invalid_json`, uncached, the provider's message as
+  `raw`), like unparseable JSON. The pipeline repairs or abstains. Other 400s still raise.
