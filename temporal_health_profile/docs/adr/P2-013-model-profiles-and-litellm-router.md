@@ -64,3 +64,7 @@ the extraction path, not its quality.
 * Real output found two defects the fake model could not: `scripts/demo_part2.py` read a registry method that
   does not exist (every `--model real` step crashed), and the digest kept "X" and "X (abbr)" as two hypotheses.
   Both are fixed and tested.
+* (VibeCoded PR-005) A `colab` profile runs `gemma4:12b` (fallback `gemma3:12b`) on a free Colab T4 reached through
+  `OLLAMA_API_BASE`. `scripts/colab_ollama_cell.py` sets up the server and tunnel, and checks that the model returns
+  schema-valid JSON before printing the URL. Models were picked against the Ollama registry: 14B models (9.0-9.3 GB)
+  leave too little memory for four parallel 16k contexts on 15 GB; 20B+ models do not fit.

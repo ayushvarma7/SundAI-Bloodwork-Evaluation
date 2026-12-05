@@ -316,3 +316,16 @@ def test_backend_loads_dotenv_before_checking_keys(models, monkeypatch):
     monkeypatch.setattr(config, "settings", lambda: calls.append(1) or {})
     LiteLLMBackend(resolve_profile(models, "gemini"))
     assert calls
+
+
+@pytest.mark.unit
+def test_colab_profile_uses_a_12b_model_at_ollama_api_base(models, monkeypatch, tmp_path):
+    """PR-005: `colab` runs gemma4:12b (fallback gemma3:12b) wherever OLLAMA_API_BASE points; no key, nothing local."""
+    monkeypatch.setenv("OLLAMA_API_BASE", "https://example.trycloudflare.com")
+    prof = resolve_profile(models, "colab", required_tiers=("cheap", "doctor", "adjudicator"))
+    for tier, deps in prof.tiers.items():
+        assert [d.model for d in deps] == ["ollama_chat/gemma4:12b", "ollama_chat/gemma3:12b"], tier
+    spec = router_spec(prof)
+    assert {m["litellm_params"]["api_base"] for m in spec["model_list"]} == {"https://example.trycloudflare.com"}
+    assert {"doctor#0": ["doctor#1"]} in spec["fallbacks"]
+    assert RealLLM(models, profile="colab", cache_dir=str(tmp_path / "c")).missing_credentials() == []

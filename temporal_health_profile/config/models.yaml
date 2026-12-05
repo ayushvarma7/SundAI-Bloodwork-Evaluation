@@ -48,6 +48,18 @@ profiles:
     cache_dir: var/llm_cache/part2/gemini
     timeout: 120
     num_retries: 3
+  colab:
+    backend: litellm
+    # A 12B model on a free Colab T4 (scripts/colab_ollama_cell.py prints OLLAMA_API_BASE=<tunnel URL> for .env).
+    # Nothing runs on the laptop. gemma4:12b needs Ollama >= 0.30.9; gemma3:12b is the fallback (registry, 2026-12-05).
+    tiers:
+      cheap:       [{model: ollama_chat/gemma4:12b, num_ctx: 16384}, {model: ollama_chat/gemma3:12b, num_ctx: 16384}]
+      doctor:      [{model: ollama_chat/gemma4:12b, num_ctx: 16384}, {model: ollama_chat/gemma3:12b, num_ctx: 16384}]
+      adjudicator: [{model: ollama_chat/gemma4:12b, num_ctx: 16384}, {model: ollama_chat/gemma3:12b, num_ctx: 16384}]
+    max_tokens: {cheap: 3000, doctor: 6000, adjudicator: 6000}
+    cache_dir: var/llm_cache/part2/colab
+    timeout: 600
+    num_retries: 1
   free:
     backend: litellm
     # Provider model ids change: check each provider's current model list before relying on these.

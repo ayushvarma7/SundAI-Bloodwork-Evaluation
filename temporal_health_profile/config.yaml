@@ -23,6 +23,14 @@ llm:
       cache_dir: var/llm_cache/part1/local
       timeout: 300
       num_retries: 0
+    colab:
+      backend: litellm
+      tiers:   # 12B on a free Colab T4 via OLLAMA_API_BASE (scripts/colab_ollama_cell.py); gemma3:12b as fallback
+        default: [{model: ollama_chat/gemma4:12b, num_ctx: 16384}, {model: ollama_chat/gemma3:12b, num_ctx: 16384}]
+      max_tokens: {default: 8000}
+      cache_dir: var/llm_cache/part1/colab
+      timeout: 600
+      num_retries: 1
     gemini:
       backend: litellm
       tiers:   # Gemini free tier only, no local fallback. Key: GEMINI_API_KEY in .env.
