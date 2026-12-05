@@ -20,6 +20,7 @@ import yaml
 
 from accum import config as p1config
 from accum import units
+from accum.llm_router import ProfileError, resolve_profile
 from accum.registry.ops import SEED_PATH
 
 PROJECT_ROOT = p1config.PROJECT_ROOT
@@ -397,6 +398,13 @@ def load_config(config_dir: str | Path | None = None, *, rules_dir: str | Path |
     for d in doctors.values():
         if d.model_tier not in models["tiers"]:
             raise ConfigError(f"doctor {d.doctor_id}: unknown model tier {d.model_tier}")
+    # every model profile must resolve with all three tiers; then the active one (A2A_LLM_PROFILE or `profile:`)
+    try:
+        for pname in sorted(set(models.get("profiles") or {}) | {"claude"}):
+            resolve_profile(models, pname, required_tiers=("cheap", "doctor", "adjudicator"))
+        resolve_profile(models, required_tiers=("cheap", "doctor", "adjudicator"))
+    except ProfileError as ex:
+        raise ConfigError(f"models.yaml: {ex}") from ex
 
     # variables
     vpath = Path(variables_path) if variables_path else cfg_dir / "variables.yaml"

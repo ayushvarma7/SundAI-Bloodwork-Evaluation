@@ -1,4 +1,8 @@
-"""LLM client for Part 2: the real Anthropic client through Part 1's record/replay cache (designdoc2 P2-7).
+"""LLM client for Part 2: real models through Part 1's record/replay cache (designdoc2 P2-7).
+
+Which models answer is a *profile* (`config/models.yaml` `profiles:`, selected by `A2A_LLM_PROFILE`; see
+`accum.llm_router`). The `claude` profile uses the native Anthropic SDK below; a `litellm` profile (free or local
+models) goes through the LiteLLM router.
 
 Every call is a fresh message list: one system prompt and one user message made of content blocks. The system
 prompt and the first user block (the case card) carry cache_control breakpoints, so everything shared across
@@ -14,6 +18,9 @@ from typing import Any, Callable, Protocol
 
 from accum import config as p1config
 from accum.llm_cache import CacheMiss, LLMCache, LLMRefused, LLMUnavailable, has_credentials
+from accum.llm_router import LiteLLMBackend, Profile, resolve_profile
+
+TIERS = ("cheap", "doctor", "adjudicator")
 
 
 @dataclass
@@ -51,24 +58,43 @@ def estimate_tokens(text: str) -> int:
 
 
 class RealLLM:
-    """Anthropic Messages API behind Part 1's record/replay cache. Model ids come from config/models.yaml."""
+    """Real models behind Part 1's record/replay cache. Model ids come from config/models.yaml (the active profile).
+
+    `client_factory` injects an Anthropic-shaped client (claude profile); `router_factory` injects a LiteLLM-shaped
+    router (litellm profiles). Either one skips the credentials check, for tests."""
 
     def __init__(self, models_cfg: dict, registry_version: Callable[[], int] | int = 0, mode: str | None = None,
-                 client_factory: Callable[[], Any] | None = None, cache_dir: str | None = None):
+                 client_factory: Callable[[], Any] | None = None, cache_dir: str | None = None,
+                 profile: str | None = None, router_factory: Callable[[dict], Any] | None = None):
         self.models = models_cfg
+        self.profile: Profile = resolve_profile(models_cfg, profile, required_tiers=TIERS)
         self.registry_version = registry_version
         self.mode = mode or models_cfg.get("cache_mode", "record")
-        self.cache = LLMCache(p1config.resolve_path(cache_dir or models_cfg.get("cache_dir", "tests/fixtures/llm_cache/part2")))
+        self.cache = LLMCache(p1config.resolve_path(cache_dir or self.profile.cache_dir
+                                                    or "tests/fixtures/llm_cache/part2"))
         self._factory = client_factory
+        self._router_factory = router_factory
         self._client = None
+        self._backend = LiteLLMBackend(self.profile, router_factory) if self.profile.backend == "litellm" else None
         self.network_calls = 0
 
     def model_for(self, tier: str) -> str:
-        return self.models["tiers"][tier]
+        return self.profile.model_for(tier)
+
+    def missing_credentials(self) -> list[str]:
+        """What is still needed before a cache miss can be answered (empty list: ready)."""
+        if self._backend is not None:
+            return [] if self._router_factory is not None else self._backend.missing_credentials()
+        if self._factory is not None or has_credentials():
+            return []
+        return ["ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN"]
+
+    def available(self) -> bool:
+        return not self.missing_credentials()
 
     def request_key(self, req: LLMRequest) -> dict:
         rv = self.registry_version() if callable(self.registry_version) else self.registry_version
-        return {"model": self.model_for(req.tier), "effort": self.models.get("effort", {}).get(req.tier),
+        return {"model": self.model_for(req.tier), "effort": self.profile.effort.get(req.tier),
                 "prompt_version": req.prompt_version, "registry_version": rv, "system": req.system,
                 "blocks": req.blocks, "schema": req.schema}
 
@@ -80,16 +106,26 @@ class RealLLM:
         if self.mode != "off":
             hit = self.cache.get(key)
             if hit is not None:
-                return LLMResult(hit["data"], model, hit["usage"], cache_hit=True,
+                return LLMResult(hit["data"], hit.get("served_model", model), hit["usage"], cache_hit=True,
                                  latency_ms=(time.perf_counter() - t0) * 1000)
             if self.mode == "replay":
                 raise CacheMiss(f"no cached Part 2 LLM response for {req.role} (key {key[:12]})")
-        if self._factory is None and not has_credentials():
-            raise LLMUnavailable("no cached response and no ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN set")
-        data, usage, raw = self._call(req, model)
+        missing = self.missing_credentials()
+        if missing:
+            raise LLMUnavailable(f"no cached response and profile {self.profile.name!r} is missing: "
+                                 f"{', '.join(missing)}")
+        if self._backend is not None:
+            self.network_calls += 1
+            data, usage, raw, served = self._backend.complete_json(
+                tier=req.tier, system=req.system, user=req.blocks, schema=req.schema,
+                max_tokens=int(self.profile.max_tokens.get(req.tier, 6000)))
+            payload = {"data": data, "usage": usage, "served_model": served}
+        else:
+            data, usage, raw = self._call(req, model)
+            served, payload = model, {"data": data, "usage": usage}
         if self.mode != "off" and data is not None:
-            self.cache.put(key, key_req, {"data": data, "usage": usage})
-        return LLMResult(data, model, usage, latency_ms=(time.perf_counter() - t0) * 1000,
+            self.cache.put(key, key_req, payload)
+        return LLMResult(data, served, usage, latency_ms=(time.perf_counter() - t0) * 1000,
                          error=None if data is not None else "invalid_json", raw=raw)
 
     def _get_client(self):

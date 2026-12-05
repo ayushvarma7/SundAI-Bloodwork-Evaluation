@@ -1,0 +1,47 @@
+# ADR P2-013: Model profiles, and a LiteLLM router for free and local models
+
+Status: accepted · 2026-12-05 · designdoc2 section 12 (models), P2-7 (client), Q7, Q8
+
+**Found.** Section 12 fixes one tier map (`cheap`, `doctor`, `adjudicator` → Claude model ids) and the client
+calls only the Anthropic SDK. Without a key, every `llm` test skips and `--model real` is blocked, so the pipeline
+had never run on real (non-scripted) model output. The owner wants free, fast runs to get the pipeline working
+end to end, and Claude for the results that count.
+
+**Decided.**
+* `config/models.yaml` gains `profile:` and `profiles:`. `A2A_LLM_PROFILE` overrides `profile:`. The default is
+  `claude`. The top-level `tiers`, `effort`, `max_tokens`, `cache_dir` are unchanged and are the `claude`
+  profile's values; other profiles override them.
+* Two backends (`src/accum/llm_router.py`):
+  * `anthropic`: the existing native SDK path in `RealLLM._call`, unchanged. It keeps `output_config.effort`,
+    `cache_control` prompt caching (ADR P2-006) and structured outputs, which an OpenAI-compatible shim would not
+    carry. The `claude` profile's cache keys are byte-identical to before (test
+    `test_claude_cache_key_is_identical_to_the_pre_router_key`).
+  * `litellm`: a LiteLLM `Router` for every other provider. A tier is an ordered list of deployments; deployment
+    `i` falls back to `i+1` when a call fails. Ollama gets a default `api_base`.
+* Shipped profiles: `local` (Ollama `gemma3:4b`, `num_ctx: 16384` because Ollama's default context silently cuts
+  long case cards) and `free` (Groq and Gemini free tiers, Ollama last).
+* Structured output: the request schema goes as `response_format: json_schema` (LiteLLM maps it to Ollama's
+  `format`, which is grammar-constrained decoding). For a model without schema support, the schema is appended to
+  the system prompt and the reply is parsed leniently (code fence, outermost object). Code still validates every
+  response, as before.
+* Credentials are per profile: `local` needs none; `free` needs the keys LiteLLM reports for each tier's primary
+  deployment. Connection, timeout, rate-limit and service errors raise `LLMUnavailable`, so `llm` tests skip
+  instead of erroring when Ollama is down.
+* Q8: `LLMResult.model` (and so the run record's `calls[].model`) is the model that actually answered, after
+  fallbacks. LiteLLM cache entries store it as `served_model`.
+* Answers from LiteLLM profiles are cached under `var/llm_cache/part2/<profile>` (gitignored), never in the
+  committed Claude cache.
+* Tests: unit tests inject a fake router. One live test (`local_llm` marker) runs only with `-m local_llm`. An
+  autouse fixture clears `A2A_LLM_PROFILE` for every test not marked `llm`, `local_llm`, `spike` or `slow`.
+
+**Consequences.**
+* Free-model results show the pipeline works on real, imperfect output. They say nothing about clinical quality:
+  a 4B local model proposes off-scale retest intervals and thin citations, which verify/patch then has to handle.
+* `effort` is ignored by LiteLLM profiles (`drop_params`). It still appears in the cache key; harmless.
+* Prompt caching (`cache_breakpoints`) applies only to the `claude` profile. A LiteLLM call sends the user blocks
+  joined as one string.
+* Editing `models.yaml` changes `config_versions`, and so snapshot ids and every cache key (as in ADR P2-009).
+  Switching profiles by env var does not touch the file, so snapshot ids stay the same across profiles; the
+  cache key still differs through the model id.
+* The `free` profile's model ids are provider names that change over time. They were not called in this
+  session (no keys). Ollama at the end of each chain keeps a run going if they fail.

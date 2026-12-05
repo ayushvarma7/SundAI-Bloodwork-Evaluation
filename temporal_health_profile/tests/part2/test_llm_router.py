@@ -1,0 +1,270 @@
+"""Model router (accum/llm_router.py) and RealLLM profiles (VibeCoded PR-001).
+
+Unit tests inject a fake LiteLLM router; nothing here needs a key. The one live test (`local_llm`) calls Ollama on
+this machine and runs only when selected with `-m local_llm`."""
+from __future__ import annotations
+
+import copy
+import json
+import socket
+import urllib.request
+from types import SimpleNamespace
+
+import jsonschema
+import pytest
+
+from accum.llm_cache import LLMUnavailable
+from accum.llm_router import (PROFILE_ENV, SCHEMA_INSTRUCTION, LiteLLMBackend, ProfileError, parse_json,
+                              resolve_profile, router_spec)
+from act.config_loader import ConfigError, load_config
+from act.llm.client import LLMRequest, RealLLM
+
+from tests.part2.helpers import fixture_cfg
+
+SCHEMA = {"type": "object", "additionalProperties": False, "required": ["draft_nonce", "actions"],
+          "properties": {"draft_nonce": {"type": "string"},
+                         "actions": {"type": "array", "items": {
+                             "type": "object", "additionalProperties": False,
+                             "required": ["action_type", "target", "retest_days"],
+                             "properties": {"action_type": {"enum": ["repeat_test", "monitor", "no_action"]},
+                                            "target": {"type": "string"},
+                                            "retest_days": {"type": "integer"}}}}}}
+
+
+def _req(tier="doctor", blocks=("CASE CARD: HbA1c 7.4 % (H) [f1]", "LENS: none", "NONCE ab12cd34ef56")):
+    return LLMRequest(role="doctor", tier=tier, system="You are one doctor on a panel.", blocks=list(blocks),
+                      schema=SCHEMA, prompt_version="doctor@test", meta={"doctor_id": "generalist"})
+
+
+class FakeRouter:
+    """LiteLLM-Router-shaped: records completion() kwargs, answers from a queue."""
+
+    def __init__(self, spec, replies):
+        self.spec, self.replies, self.calls = spec, list(replies), []
+
+    def completion(self, **kw):
+        self.calls.append(kw)
+        r = self.replies.pop(0)
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+def _resp(content, served="ollama_chat/gemma3:4b", finish="stop", usage=(120, 30)):
+    return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content), finish_reason=finish)],
+                           usage=SimpleNamespace(prompt_tokens=usage[0], completion_tokens=usage[1],
+                                                 prompt_tokens_details=None),
+                           model=served.split("/", 1)[-1], _hidden_params={"litellm_model_name": served})
+
+
+GOOD = json.dumps({"draft_nonce": "ab12cd34ef56", "actions": [
+    {"action_type": "repeat_test", "target": "hba1c", "retest_days": 84}]})
+
+
+@pytest.fixture()
+def models():
+    return copy.deepcopy(fixture_cfg().models)
+
+
+# ------------------------------------------------------------------------------------------- profile selection
+
+@pytest.mark.unit
+def test_default_profile_is_claude_with_the_configured_tiers(models):
+    llm = RealLLM(models)
+    assert llm.profile.name == "claude" and llm.profile.backend == "anthropic"
+    assert {t: llm.model_for(t) for t in ("cheap", "doctor", "adjudicator")} == models["tiers"]
+    assert str(llm.cache.dir).endswith("tests/fixtures/llm_cache/part2")
+
+
+@pytest.mark.unit
+def test_claude_cache_key_is_identical_to_the_pre_router_key(models):
+    """Recorded Claude responses must keep replaying: the claude profile's request key is byte-identical to the
+    key RealLLM built before profiles existed (model and effort straight from the top-level maps)."""
+    req = _req()
+    llm = RealLLM(models, registry_version=7)
+    before = {"model": models["tiers"]["doctor"], "effort": models.get("effort", {}).get("doctor"),
+              "prompt_version": req.prompt_version, "registry_version": 7, "system": req.system,
+              "blocks": req.blocks, "schema": req.schema}
+    assert llm.request_key(req) == before
+    assert llm.cache.key_for(llm.request_key(req)) == llm.cache.key_for(before)
+
+
+@pytest.mark.unit
+def test_env_var_selects_the_local_profile(models, monkeypatch):
+    monkeypatch.setenv(PROFILE_ENV, "local")
+    llm = RealLLM(models)
+    assert llm.profile.backend == "litellm"
+    assert llm.model_for("doctor") == "ollama_chat/gemma3:4b"
+    assert str(llm.cache.dir).endswith("var/llm_cache/part2/local")   # never the committed Claude cache
+    assert llm.missing_credentials() == []                             # Ollama needs no key
+
+
+@pytest.mark.unit
+def test_explicit_profile_argument_beats_the_env_var(models, monkeypatch):
+    monkeypatch.setenv(PROFILE_ENV, "local")
+    assert RealLLM(models, profile="claude").profile.backend == "anthropic"
+
+
+@pytest.mark.unit
+def test_unknown_profile_fails_at_config_load(monkeypatch):
+    monkeypatch.setenv(PROFILE_ENV, "no_such_profile")
+    with pytest.raises(ConfigError, match="unknown model profile 'no_such_profile'"):
+        load_config()
+
+
+@pytest.mark.unit
+def test_profile_missing_a_tier_is_rejected(models):
+    models["profiles"]["broken"] = {"backend": "litellm", "tiers": {"cheap": ["ollama_chat/gemma3:4b"]}}
+    with pytest.raises(ProfileError, match="missing tiers: doctor, adjudicator"):
+        resolve_profile(models, "broken", required_tiers=("cheap", "doctor", "adjudicator"))
+
+
+@pytest.mark.unit
+def test_router_spec_orders_fallbacks_and_fills_ollama_base(models, monkeypatch):
+    monkeypatch.delenv("OLLAMA_API_BASE", raising=False)
+    spec = router_spec(resolve_profile(models, "free"))
+    names = [m["model_name"] for m in spec["model_list"]]
+    assert names[:3] == ["cheap#0", "cheap#1", "cheap#2"]
+    assert {"cheap#0": ["cheap#1", "cheap#2"]} in spec["fallbacks"]
+    last = spec["model_list"][2]["litellm_params"]
+    assert last["model"] == "ollama_chat/gemma3:4b" and last["api_base"] == "http://localhost:11434"
+    assert last["num_ctx"] == 16384                                   # passed through to Ollama
+    assert "api_base" not in spec["model_list"][0]["litellm_params"]  # cloud providers keep their own
+
+
+# ------------------------------------------------------------------------------------------- LiteLLM call path
+
+@pytest.mark.unit
+def test_litellm_call_sends_the_schema_and_maps_usage(models, tmp_path):
+    routers = []
+
+    def factory(spec):
+        routers.append(FakeRouter(spec, [_resp(GOOD)]))
+        return routers[0]
+
+    llm = RealLLM(models, profile="local", router_factory=factory, cache_dir=str(tmp_path / "c"))
+    res = llm.call(_req())
+    kw = routers[0].calls[0]
+    assert kw["model"] == "doctor#0"
+    assert kw["response_format"] == {"type": "json_schema",
+                                     "json_schema": {"name": "output", "schema": SCHEMA, "strict": False}}
+    assert kw["messages"][0] == {"role": "system", "content": "You are one doctor on a panel."}
+    assert kw["messages"][1]["content"] == "\n\n".join(_req().blocks)
+    assert kw["max_tokens"] == 3000                                   # the local profile's doctor cap
+    assert res.data["draft_nonce"] == "ab12cd34ef56" and res.error is None
+    assert res.usage == {"input_tokens": 120, "output_tokens": 30, "cache_read_input_tokens": 0,
+                         "cache_creation_input_tokens": 0}
+    assert res.model == "ollama_chat/gemma3:4b"
+
+
+@pytest.mark.unit
+def test_cache_replays_with_the_served_model_and_no_second_call(models, tmp_path):
+    router = FakeRouter(None, [_resp(GOOD, served="ollama_chat/mistral")])   # answered by the fallback
+    llm = RealLLM(models, profile="local", router_factory=lambda spec: router, cache_dir=str(tmp_path / "c"))
+    first = llm.call(_req(tier="adjudicator"))
+    again = llm.call(_req(tier="adjudicator"))
+    assert first.model == "ollama_chat/mistral"                       # Q8: the model that actually answered
+    assert again.cache_hit and again.model == "ollama_chat/mistral" and again.data == first.data
+    assert len(router.calls) == 1 and llm.network_calls == 1
+
+
+@pytest.mark.unit
+def test_model_without_schema_support_gets_the_schema_in_the_prompt(models, tmp_path):
+    models["profiles"]["plain"] = {"backend": "litellm",
+                                   "tiers": {t: ["acme/plain-model"] for t in ("cheap", "doctor", "adjudicator")}}
+    router = FakeRouter(None, [_resp("```json\n" + GOOD + "\n```", served="acme/plain-model")])
+    llm = RealLLM(models, profile="plain", router_factory=lambda spec: router, cache_dir=str(tmp_path / "c"))
+    res = llm.call(_req())
+    kw = router.calls[0]
+    assert kw["response_format"] == {"type": "json_object"}
+    assert SCHEMA_INSTRUCTION.strip() in kw["messages"][0]["content"]
+    assert json.dumps(SCHEMA, sort_keys=True) in kw["messages"][0]["content"]
+    assert res.data["actions"][0]["target"] == "hba1c"                # the fence was stripped
+
+
+@pytest.mark.unit
+def test_truncated_output_is_an_invalid_result_not_a_parse(models, tmp_path):
+    router = FakeRouter(None, [_resp(GOOD[:20], finish="length")])
+    llm = RealLLM(models, profile="local", router_factory=lambda spec: router, cache_dir=str(tmp_path / "c"))
+    res = llm.call(_req())
+    assert res.data is None and res.error == "invalid_json" and res.raw == "truncated at max_tokens"
+    assert not list((tmp_path / "c").glob("*.json"))                 # failures are never cached
+
+
+@pytest.mark.unit
+def test_connection_failure_means_unavailable(models, tmp_path):
+    class APIConnectionError(Exception):
+        pass
+
+    router = FakeRouter(None, [APIConnectionError("connection refused")])
+    llm = RealLLM(models, profile="local", router_factory=lambda spec: router, cache_dir=str(tmp_path / "c"))
+    with pytest.raises(LLMUnavailable, match="every deployment failed"):
+        llm.call(_req())
+
+
+@pytest.mark.unit
+def test_free_profile_reports_missing_provider_keys(models, monkeypatch, tmp_path):
+    pytest.importorskip("litellm")
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    llm = RealLLM(models, profile="free", cache_dir=str(tmp_path / "c"))
+    missing = llm.missing_credentials()
+    assert "GROQ_API_KEY" in missing and "GEMINI_API_KEY" in missing
+    with pytest.raises(LLMUnavailable, match="GROQ_API_KEY"):
+        llm.call(_req())
+    monkeypatch.setenv("GROQ_API_KEY", "x")
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    assert llm.missing_credentials() == []
+
+
+@pytest.mark.unit
+def test_litellm_backend_refuses_an_anthropic_profile(models):
+    with pytest.raises(ProfileError):
+        LiteLLMBackend(resolve_profile(models, "claude"))
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("text,expected", [
+    ('{"a": 1}', {"a": 1}),
+    ('```json\n{"a": 1}\n```', {"a": 1}),
+    ('Sure! Here it is: {"a": {"b": 2}} Hope that helps.', {"a": {"b": 2}}),
+    ("[1, 2]", None),
+    ("not json", None),
+    ("", None),
+])
+def test_parse_json(text, expected):
+    assert parse_json(text) == expected
+
+
+# ------------------------------------------------------------------------------------------- live (opt-in)
+
+def _ollama_has(model: str) -> bool:
+    try:
+        with socket.create_connection(("localhost", 11434), timeout=1.0):
+            pass
+        with urllib.request.urlopen("http://localhost:11434/api/tags", timeout=3) as r:
+            return any(m["name"] == model for m in json.load(r)["models"])
+    except OSError:
+        return False
+
+
+@pytest.mark.local_llm
+def test_live_ollama_returns_schema_valid_json_on_a_long_prompt(models, tmp_path, request):
+    """Real call through the router to gemma3:4b. The prompt is longer than Ollama's default context window, so a
+    reported prompt size above 4096 tokens shows num_ctx reached Ollama (otherwise the input is silently cut)."""
+    if "local_llm" not in (request.config.option.markexpr or ""):
+        pytest.skip("live Ollama test; run with -m local_llm")
+    if not _ollama_has("gemma3:4b"):
+        pytest.skip("Ollama with gemma3:4b not available (ollama pull gemma3:4b)")
+    filler = "\n".join(f"[f{i}] 2024-0{1 + i % 9}-1{i % 9} glucose {90 + i % 7} mg/dL (normal)" for i in range(450))
+    req = _req(blocks=("CASE CARD:\n" + filler + "\n[f999] 2025-06-10 HbA1c 7.4 % (high)",
+                       "LENS: none",
+                       "Propose up to two actions. Echo the nonce exactly: draft_nonce = ab12cd34ef56"))
+    llm = RealLLM(models, profile="local", mode="off", cache_dir=str(tmp_path / "c"))
+    res = llm.call(req)
+    print("\nINPUT  tail:", req.blocks[0][-60:], "|", req.blocks[2])
+    print("OUTPUT:", json.dumps(res.data), "\nUSAGE:", res.usage, "MODEL:", res.model, f"{res.latency_ms:.0f} ms")
+    assert res.data is not None, res.raw
+    jsonschema.validate(res.data, SCHEMA)
+    assert res.model == "ollama_chat/gemma3:4b"
+    assert res.usage["input_tokens"] > 4096

@@ -48,6 +48,18 @@ def mem_ctx(tmp_path):
     c.close()
 
 
+_MODEL_MARKERS = ("llm", "local_llm", "spike", "slow")
+
+
+@pytest.fixture(autouse=True)
+def _model_profile_only_for_model_tests(request, monkeypatch):
+    """A2A_LLM_PROFILE (accum/llm_router.py) picks the models for tests that call a real model (`llm`,
+    `local_llm`, `spike`, `slow`). Every other test runs on the default (claude) profile, so exporting
+    A2A_LLM_PROFILE=local never reroutes a unit test that injects a mocked Anthropic client."""
+    if not any(request.node.get_closest_marker(m) for m in _MODEL_MARKERS):
+        monkeypatch.delenv("A2A_LLM_PROFILE", raising=False)
+
+
 def pytest_sessionstart(session):
     """X4 (designdoc2 P2-0): hash the protected rules-track paths before any test runs."""
     from tests.part2.conftest import x4_start

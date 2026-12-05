@@ -12,3 +12,38 @@ max_tokens: {cheap: 4000, doctor: 6000, adjudicator: 8000}
 min_cacheable_tokens: 512
 cache_mode: record                   # record | replay | off  (Part 1 record/replay cache)
 cache_dir: tests/fixtures/llm_cache/part2
+
+# ---------------------------------------------------------------------------------------------------------------
+# Model profiles (accum/llm_router.py). The A2A_LLM_PROFILE env var picks one; otherwise `profile:` below.
+#   claude  native Anthropic SDK with the tiers above (effort, prompt caching, structured outputs). Paid.
+#   local   Ollama on this machine through LiteLLM. Free, offline. `ollama pull <model>` first.
+#   free    free cloud tiers through LiteLLM, falling back to local Ollama when a call fails (rate limit, outage).
+# A tier is a list of deployments tried in order: a LiteLLM model string, or {model: ..., <litellm params>}.
+# Answers from litellm profiles are cached under var/ (gitignored), never in the committed Claude cache.
+# Synthetic and public data only (designdoc2 rule 5): free cloud tiers may keep prompts.
+profile: claude
+profiles:
+  claude:
+    backend: anthropic
+  local:
+    backend: litellm
+    tiers:
+      cheap:       [{model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      doctor:      [{model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      adjudicator: [{model: ollama_chat/gemma3:4b, num_ctx: 16384}, {model: ollama_chat/mistral, num_ctx: 16384}]
+    max_tokens: {cheap: 2000, doctor: 3000, adjudicator: 3000}
+    cache_dir: var/llm_cache/part2/local
+    timeout: 300
+    num_retries: 0
+  free:
+    backend: litellm
+    # Provider model ids change: check each provider's current model list before relying on these.
+    # Keys: GROQ_API_KEY (console.groq.com), GEMINI_API_KEY (aistudio.google.com), in .env.
+    tiers:
+      cheap:       [groq/llama-3.1-8b-instant, gemini/gemini-2.5-flash-lite, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      doctor:      [groq/llama-3.3-70b-versatile, gemini/gemini-2.5-flash, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      adjudicator: [gemini/gemini-2.5-flash, groq/llama-3.3-70b-versatile, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+    max_tokens: {cheap: 2000, doctor: 4000, adjudicator: 4000}
+    cache_dir: var/llm_cache/part2/free
+    timeout: 120
+    num_retries: 1

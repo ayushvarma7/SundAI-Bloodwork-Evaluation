@@ -14,7 +14,7 @@ Decisions: [`docs/adr/`](docs/adr).
 
 ```bash
 docker compose up -d                      # FalkorDB on localhost:6390, named volume (data survives restarts)
-uv venv .venv --python 3.11 && uv pip install --python .venv/bin/python -e ".[dev]"
+uv venv .venv --python 3.11 && uv pip install --python .venv/bin/python -e ".[dev,router]"   # router: LiteLLM for free/local models
 cp .env.example .env                      # add ANTHROPIC_API_KEY for the LLM path (notes, backfill)
 .venv/bin/python scripts/build_nhanes_2017_2020.py --download   # public CDC data -> data/nhanes_2017_2020_adults.csv
 
@@ -64,6 +64,24 @@ offline. Mechanics tests check the code around the LLM with fixed structured out
 double; none of them feed a quality metric.
 
 Synthetic patients only (SYN-001…007) plus public-domain NHANES. No real patient data.
+
+## Model profiles: Claude, or free models for testing
+
+Which models answer is a profile in `config/models.yaml`, picked by `A2A_LLM_PROFILE` (default `claude`):
+
+| Profile | Models | Cost | Needs |
+|---|---|---|---|
+| `claude` | Haiku 5.5 / Sonnet 5.5 / Opus 5.5 through the Anthropic SDK | paid | `ANTHROPIC_API_KEY` |
+| `local` | `gemma3:4b` on Ollama through LiteLLM | free, offline | `ollama pull gemma3:4b` |
+| `free` | Groq / Gemini free tiers, falling back to local Ollama | free | `GROQ_API_KEY`, `GEMINI_API_KEY` |
+
+```bash
+A2A_LLM_PROFILE=local .venv/bin/python -m pytest -m llm            # LLM tests on local models
+.venv/bin/python -m pytest -m local_llm -s                          # one live Ollama smoke test
+```
+
+Free-model answers are cached under `var/llm_cache/` (gitignored), apart from the committed Claude cache. They
+test the plumbing; clinical quality needs the `claude` profile. Unit tests always run on the default profile.
 
 ## Part 2: call to action
 

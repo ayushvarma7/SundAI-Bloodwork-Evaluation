@@ -23,6 +23,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# free and local models through LiteLLM (accum/llm_router.py); Claude stays on the anthropic SDK
+router = ["litellm>=1.60"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -36,6 +38,7 @@ markers = [
   "unit: pure-Python tests, no external services",
   "graph: needs FalkorDB (docker compose up -d)",
   "llm: calls the LLM through the record/replay cache",
+  "local_llm: calls a local Ollama model through the LiteLLM router (skips if Ollama is not running)",
   "spike: Phase 0 behaviour probes of Graphiti on FalkorDB",
   "slow: long-running baseline measurements",
 ]
