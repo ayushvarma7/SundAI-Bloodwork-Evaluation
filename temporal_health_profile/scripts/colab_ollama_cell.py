@@ -41,8 +41,9 @@ sh("wget -q -O /usr/local/bin/cloudflared "
    "https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 "
    "&& chmod +x /usr/local/bin/cloudflared")
 
-# 2. start the server: 4 parallel requests (doctor panel), 16k context, flash attention + q8 KV cache to fit a T4
-env = dict(os.environ, OLLAMA_HOST="127.0.0.1:11434", OLLAMA_NUM_PARALLEL="4", OLLAMA_KEEP_ALIVE="-1",
+# 2. start the server: 2 parallel requests (= max_concurrency of the `colab` profile), 16k context, flash attention
+#    + q8 KV cache to fit a T4
+env = dict(os.environ, OLLAMA_HOST="127.0.0.1:11434", OLLAMA_NUM_PARALLEL="2", OLLAMA_KEEP_ALIVE="-1",
            OLLAMA_CONTEXT_LENGTH=str(CTX), OLLAMA_FLASH_ATTENTION="1", OLLAMA_KV_CACHE_TYPE="q8_0",
            OLLAMA_MAX_LOADED_MODELS="1")
 subprocess.Popen(["ollama", "serve"], env=env, stdout=open("/content/ollama.log", "w"), stderr=subprocess.STDOUT)

@@ -21,6 +21,7 @@ llm:
         default: [{model: ollama_chat/gemma3:4b, num_ctx: 16384}]
       max_tokens: {default: 4000}
       cache_dir: var/llm_cache/part1/local
+      max_concurrency: 1
       timeout: 300
       num_retries: 0
     colab:
@@ -29,6 +30,7 @@ llm:
         default: [{model: ollama_chat/gemma4:12b, num_ctx: 16384}, {model: ollama_chat/gemma3:12b, num_ctx: 16384}]
       max_tokens: {default: 8000}
       cache_dir: var/llm_cache/part1/colab
+      max_concurrency: 2
       timeout: 600
       num_retries: 1
     gemini:
@@ -37,14 +39,27 @@ llm:
         default: [gemini/gemini-3.5-flash]   # checked 2026-12-05; gemini-2.5-* is closed to new users
       max_tokens: {default: 16000}
       cache_dir: var/llm_cache/part1/gemini
+      max_concurrency: 1
       timeout: 120
       num_retries: 3
+    groq:
+      backend: litellm
+      tiers:   # Groq free tier: 1,000 req/day, 8,000 tokens/min per model (checked 2026-12-05). Key: GROQ_API_KEY.
+        default: [{model: groq/openai/gpt-oss-120b, reasoning_effort: medium}, groq/qwen/qwen3.8-27b]
+      max_tokens: {default: 6000}
+      cache_dir: var/llm_cache/part1/groq
+      timeout: 120
+      num_retries: 3
+      max_concurrency: 1
+      rpm: 25
+      tpm: 7000
     free:
       backend: litellm
       tiers:   # provider ids change: check each provider's model list. Keys in .env.
-        default: [gemini/gemini-3.5-flash, groq/llama-3.3-70b-versatile, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+        default: [gemini/gemini-3.5-flash, {model: groq/openai/gpt-oss-120b, reasoning_effort: medium}, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
       max_tokens: {default: 8000}
       cache_dir: var/llm_cache/part1/free
+      max_concurrency: 1
       timeout: 120
       num_retries: 1
 

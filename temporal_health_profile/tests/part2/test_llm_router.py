@@ -211,12 +211,13 @@ def test_free_profile_reports_missing_provider_keys(models, monkeypatch, tmp_pat
     for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     llm = RealLLM(models, profile="free", cache_dir=str(tmp_path / "c"))
-    missing = llm.missing_credentials()
-    assert "GROQ_API_KEY" in missing and "GEMINI_API_KEY" in missing
+    # only the keys of each tier's PRIMARY deployment count; since PR-006 every primary of `free` is on Groq
+    primaries = {deps[0].model.split("/", 1)[0] for deps in llm.profile.tiers.values()}
+    assert primaries == {"groq"}
+    assert llm.missing_credentials() == ["GROQ_API_KEY"]
     with pytest.raises(LLMUnavailable, match="GROQ_API_KEY"):
         llm.call(_req())
     monkeypatch.setenv("GROQ_API_KEY", "x")
-    monkeypatch.setenv("GEMINI_API_KEY", "x")
     assert llm.missing_credentials() == []
 
 

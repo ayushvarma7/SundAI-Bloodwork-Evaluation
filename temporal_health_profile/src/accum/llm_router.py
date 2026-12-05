@@ -15,6 +15,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
+import time
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
@@ -44,6 +47,9 @@ class Profile:
     cache_dir: str | None = None
     timeout: float = 600.0
     num_retries: int = 1
+    max_concurrency: int | None = None   # calls in flight at once for this profile (None: no cap)
+    rpm: int | None = None               # default requests/min per model (a deployment may override)
+    tpm: int | None = None               # default tokens/min per model (a deployment may override)
 
     def model_for(self, tier: str) -> str:
         """The configured primary model id for a tier (what the cache key and the run record name)."""
@@ -100,6 +106,9 @@ def resolve_profile(cfg: dict, override: str | None = None, *, required_tiers: t
         cache_dir=spec.get("cache_dir") or cfg.get("cache_dir"),
         timeout=float(spec.get("timeout", cfg.get("timeout", 600))),
         num_retries=int(spec.get("num_retries", 1)),
+        max_concurrency=(int(spec["max_concurrency"]) if spec.get("max_concurrency") else None),
+        rpm=(int(spec["rpm"]) if spec.get("rpm") else None),
+        tpm=(int(spec["tpm"]) if spec.get("tpm") else None),
     )
 
 
@@ -109,8 +118,11 @@ def _is_ollama(model: str) -> bool:
     return model.split("/", 1)[0] in ("ollama", "ollama_chat")
 
 
+PACING_KEYS = ("rpm", "tpm")   # ours (the Pacer below), never passed to LiteLLM
+
+
 def _litellm_params(d: Deployment) -> dict:
-    p = {"model": d.model, **d.params}
+    p = {"model": d.model, **{k: v for k, v in d.params.items() if k not in PACING_KEYS}}
     if _is_ollama(d.model):
         p.setdefault("api_base", os.environ.get("OLLAMA_API_BASE", OLLAMA_DEFAULT_BASE))
     if "api_key_env" in p:  # read the key at call time from the named env var; never stored in config
@@ -177,16 +189,81 @@ SCHEMA_INSTRUCTION = ("\n\nRespond with one JSON object only, no prose and no co
                       "against this JSON schema:\n")
 
 
+# ---------------------------------------------------------------------------------------------- pacing
+
+class Pacer:
+    """Sliding-window limiter for one model: at most `rpm` requests and `tpm` tokens in any `window` seconds.
+
+    A call reserves its estimated prompt tokens before it goes out (so concurrent callers see it) and settles the
+    actual tokens when it returns. A single request larger than `tpm` still runs, once the window is empty.
+    Thread-safe; `clock` and `sleep` are injectable for tests."""
+
+    def __init__(self, rpm: int | None, tpm: int | None, *, window: float = 60.0,
+                 clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep):
+        self.rpm, self.tpm, self.window = rpm, tpm, window
+        self.clock, self.sleep = clock, sleep
+        self.events: deque[list] = deque()   # [t, tokens]
+        self.lock = threading.Lock()
+        self.waited = 0.0
+
+    def _trim(self, now: float) -> None:
+        while self.events and now - self.events[0][0] >= self.window:
+            self.events.popleft()
+
+    def reserve(self, est_tokens: int) -> list:
+        while True:
+            with self.lock:
+                now = self.clock()
+                self._trim(now)
+                used = sum(e[1] for e in self.events)
+                over_r = bool(self.rpm) and len(self.events) >= self.rpm
+                over_t = bool(self.tpm) and bool(self.events) and used + est_tokens > self.tpm
+                if not (over_r or over_t):
+                    entry = [now, est_tokens]
+                    self.events.append(entry)
+                    return entry
+                wait = self.window - (now - self.events[0][0]) + 0.01
+            self.waited += wait
+            self.sleep(wait)
+
+    def settle(self, entry: list, actual_tokens: int | None) -> None:
+        if actual_tokens:
+            with self.lock:
+                entry[1] = int(actual_tokens)
+
+
+_PACE_LOCK = threading.Lock()
+_PACERS: dict[tuple[str, str], Pacer] = {}
+_SEMAPHORES: dict[str, threading.BoundedSemaphore] = {}
+
+
+def _shared_pacer(profile: str, model: str, rpm, tpm) -> Pacer:
+    with _PACE_LOCK:
+        return _PACERS.setdefault((profile, model), Pacer(rpm, tpm))
+
+
+def _shared_semaphore(profile: str, n: int) -> threading.BoundedSemaphore:
+    with _PACE_LOCK:
+        return _SEMAPHORES.setdefault(profile, threading.BoundedSemaphore(n))
+
+
 class LiteLLMBackend:
     """Calls a profile's tier through a LiteLLM Router. `router_factory` lets tests inject a fake router."""
 
-    def __init__(self, profile: Profile, router_factory: Callable[[dict], Any] | None = None):
+    def __init__(self, profile: Profile, router_factory: Callable[[dict], Any] | None = None, *,
+                 clock: Callable[[], float] | None = None, sleep: Callable[[float], None] | None = None):
         if profile.backend != "litellm":
             raise ProfileError(f"LiteLLMBackend needs a litellm profile, got {profile.backend!r}")
         self.profile = profile
         self._factory = router_factory
         self._router = None
         self.network_calls = 0
+        # pacing is shared by every client of this profile in the process, unless a test injects a clock
+        self._private = clock is not None or sleep is not None
+        self._clock, self._sleep = clock or time.monotonic, sleep or time.sleep
+        self._pacers: dict[str, Pacer] = {}
+        n = profile.max_concurrency
+        self._sem = (threading.BoundedSemaphore(n) if self._private else _shared_semaphore(profile.name, n)) if n else None
         from accum import config
 
         config.settings()  # loads .env, so provider keys kept there (GEMINI_API_KEY, ...) are seen
@@ -231,6 +308,21 @@ class LiteLLMBackend:
             out += [k for k in info.get("missing_keys", []) if not k.endswith("_API_BASE")]
         return sorted(set(out))
 
+    def pacer_for(self, tier: str) -> Pacer | None:
+        """The limiter for a tier's primary model: the deployment's rpm/tpm, else the profile's. None if unlimited."""
+        d = self.profile.tiers[tier][0]
+        rpm, tpm = d.params.get("rpm", self.profile.rpm), d.params.get("tpm", self.profile.tpm)
+        if not rpm and not tpm:
+            return None
+        if d.model not in self._pacers:
+            self._pacers[d.model] = (Pacer(rpm, tpm, clock=self._clock, sleep=self._sleep) if self._private
+                                     else _shared_pacer(self.profile.name, d.model, rpm, tpm))
+        return self._pacers[d.model]
+
+    @property
+    def paced_seconds(self) -> float:
+        return sum(p.waited for p in self._pacers.values())
+
     def supports_schema(self, model: str) -> bool:
         if _is_ollama(model):
             return True  # Ollama turns a JSON schema into grammar-constrained decoding
@@ -258,17 +350,30 @@ class LiteLLMBackend:
                                          "json_schema": {"name": "output", "schema": schema, "strict": False}}
         else:
             kwargs["response_format"] = {"type": "json_object"}
-        self.network_calls += 1
         router = self._get_router()
+        pacer = self.pacer_for(tier)
+        est = (len(sys_text) + len(text_user)) // 4
+        if self._sem is not None:
+            self._sem.acquire()
         try:
-            resp = router.completion(**kwargs)
-        except Exception as ex:  # noqa: BLE001
-            if _unavailable(ex):
-                from accum.llm_cache import LLMUnavailable
+            entry = pacer.reserve(est) if pacer else None
+            self.network_calls += 1
+            try:
+                resp = router.completion(**kwargs)
+            except Exception as ex:  # noqa: BLE001
+                if _unavailable(ex):
+                    from accum.llm_cache import LLMUnavailable
 
-                raise LLMUnavailable(f"profile {self.profile.name!r} tier {tier!r}: every deployment failed "
-                                     f"({type(ex).__name__}: {str(ex)[:200]})") from ex
-            raise
+                    raise LLMUnavailable(f"profile {self.profile.name!r} tier {tier!r}: every deployment failed "
+                                         f"({type(ex).__name__}: {str(ex)[:200]})") from ex
+                raise
+            if pacer:
+                u = getattr(resp, "usage", None)
+                pacer.settle(entry, (normalize_usage(u)["input_tokens"] + normalize_usage(u)["output_tokens"])
+                             if u else None)
+        finally:
+            if self._sem is not None:
+                self._sem.release()
         choice = resp.choices[0]
         raw = choice.message.content or ""
         hidden = getattr(resp, "_hidden_params", None) or {}

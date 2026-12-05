@@ -68,3 +68,13 @@ the extraction path, not its quality.
   `OLLAMA_API_BASE`. `scripts/colab_ollama_cell.py` sets up the server and tunnel, and checks that the model returns
   schema-valid JSON before printing the URL. Models were picked against the Ollama registry: 14B models (9.0-9.3 GB)
   leave too little memory for four parallel 16k contexts on 15 GB; 20B+ models do not fit.
+* (VibeCoded PR-006) **Pacing.** LiteLLM profiles may set `max_concurrency` (a process-wide semaphore per profile)
+  and `rpm`/`tpm` (a 60 s sliding window per model; a deployment may override the profile). A call reserves its
+  estimated prompt tokens and settles the actual usage. Doctors still submit in parallel, but with
+  `max_concurrency: 1` they run one at a time. Their prompts are built independently, so isolation (Q2) is
+  unchanged; only wall-clock time grows. Caps: `local` 1, `colab` 2 (the Colab cell's `OLLAMA_NUM_PARALLEL`
+  matches), `gemini` 1, `groq` 1, `free` 1. `claude` (native SDK) is unchanged.
+* **`groq` profile.** Measured on the owner's key: 1,000 requests/day and 8,000 tokens/min per model; Groq no
+  longer serves Llama models (the `free` profile's `groq/llama-*` ids were dead and are replaced). Cheap
+  `gpt-oss-20b` (reasoning low), doctor `gpt-oss-120b` (reasoning medium), adjudicator `qwen3.8-27b` → fallback
+  `gpt-oss-120b`. That is three separate buckets, paced at 7,000 tokens/min and 25 requests/min.

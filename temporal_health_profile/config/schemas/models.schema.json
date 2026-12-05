@@ -9,4 +9,6 @@
     "effort": {"type": "object", "additionalProperties": {"type": "string"}},
     "cache_dir": {"type": "string"},
     "timeout": {"type": "number"},
-    "num_retries": {"type": "integer"}}}}}}
+    "num_retries": {"type": "integer"},
+    "max_concurrency": {"type": "integer", "minimum": 1}, "rpm": {"type": "integer", "minimum": 1},
+    "tpm": {"type": "integer", "minimum": 1}}}}}}

@@ -33,6 +33,7 @@ profiles:
       adjudicator: [{model: ollama_chat/gemma3:4b, num_ctx: 16384}, {model: ollama_chat/mistral, num_ctx: 16384}]
     max_tokens: {cheap: 2000, doctor: 3000, adjudicator: 3000}
     cache_dir: var/llm_cache/part2/local
+    max_concurrency: 1   # one generation at a time: keeps the laptop cool
     timeout: 300
     num_retries: 0
   gemini:
@@ -46,6 +47,7 @@ profiles:
       adjudicator: [gemini/gemini-3.5-flash]
     max_tokens: {cheap: 4000, doctor: 8000, adjudicator: 8000}   # thinking tokens count against these
     cache_dir: var/llm_cache/part2/gemini
+    max_concurrency: 1
     timeout: 120
     num_retries: 3
   colab:
@@ -58,17 +60,36 @@ profiles:
       adjudicator: [{model: ollama_chat/gemma4:12b, num_ctx: 16384}, {model: ollama_chat/gemma3:12b, num_ctx: 16384}]
     max_tokens: {cheap: 3000, doctor: 6000, adjudicator: 6000}
     cache_dir: var/llm_cache/part2/colab
+    max_concurrency: 2   # matches OLLAMA_NUM_PARALLEL in scripts/colab_ollama_cell.py
     timeout: 600
     num_retries: 1
+  groq:
+    backend: litellm
+    # Groq free tier, checked on the owner's key 2026-12-05: 1,000 requests/day and 8,000 tokens/min PER MODEL;
+    # Groq serves no Llama models any more. Different models have separate buckets, so the tiers use different models.
+    # Calls run one at a time and are paced under the tokens/min limit (Pacer in accum/llm_router.py). Key: GROQ_API_KEY.
+    tiers:
+      cheap:       [{model: groq/openai/gpt-oss-20b, reasoning_effort: low}]
+      doctor:      [{model: groq/openai/gpt-oss-120b, reasoning_effort: medium}]
+      adjudicator: [groq/qwen/qwen3.8-27b, {model: groq/openai/gpt-oss-120b, reasoning_effort: medium}]
+    max_tokens: {cheap: 3000, doctor: 5000, adjudicator: 5000}
+    cache_dir: var/llm_cache/part2/groq
+    timeout: 120
+    num_retries: 3
+    max_concurrency: 1
+    rpm: 25
+    tpm: 7000
   free:
     backend: litellm
     # Provider model ids change: check each provider's current model list before relying on these.
     # Keys: GROQ_API_KEY (console.groq.com), GEMINI_API_KEY (aistudio.google.com), in .env.
     tiers:
-      cheap:       [groq/llama-3.1-8b-instant, gemini/gemini-3.5-flash-lite, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
-      doctor:      [groq/llama-3.3-70b-versatile, gemini/gemini-3.5-flash, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
-      adjudicator: [gemini/gemini-3.5-flash, groq/llama-3.3-70b-versatile, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      cheap:       [{model: groq/openai/gpt-oss-20b, reasoning_effort: low}, gemini/gemini-3.5-flash-lite, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      doctor:      [{model: groq/openai/gpt-oss-120b, reasoning_effort: medium}, gemini/gemini-3.5-flash, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      adjudicator: [groq/qwen/qwen3.8-27b, gemini/gemini-3.5-flash, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
     max_tokens: {cheap: 2000, doctor: 4000, adjudicator: 4000}
     cache_dir: var/llm_cache/part2/free
+    max_concurrency: 1
+    tpm: 7000
     timeout: 120
     num_retries: 1
