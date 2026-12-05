@@ -1,0 +1,46 @@
+{
+  "source": "data/nhanes_2017_2020_adults.csv",
+  "source_sha256": "a5e6ddcfd2a1ca3d7b6cac6c0c463a9a416c9f6a599f9c618fc9b076257d5238",
+  "rows": 8965,
+  "salt": "a2a-nhanes-2017-2020-v1",
+  "ratios": {
+    "train": 0.7,
+    "valid": 0.15,
+    "test": 0.15
+  },
+  "rule": "split = bucket(sha256('<salt>|<SEQN>')[:15] / 16**15) by cumulative ratios train, valid, test",
+  "usage": {
+    "test": "the evals only (reported numbers)",
+    "valid": "model / prompt / threshold selection",
+    "train": "pytest fixtures, demos, app, inspection"
+  },
+  "balance": {
+    "train": {
+      "n": 6287,
+      "share": 0.7013,
+      "age_mean": 49.44,
+      "female_pct": 51.92,
+      "hba1c_ge_6_5_pct": 13.09,
+      "hba1c_missing_pct": 5.71,
+      "ldl_mean": 107.86
+    },
+    "valid": {
+      "n": 1298,
+      "share": 0.1448,
+      "age_mean": 50.02,
+      "female_pct": 50.54,
+      "hba1c_ge_6_5_pct": 13.48,
+      "hba1c_missing_pct": 5.16,
+      "ldl_mean": 109.95
+    },
+    "test": {
+      "n": 1380,
+      "share": 0.1539,
+      "age_mean": 49.04,
+      "female_pct": 49.86,
+      "hba1c_ge_6_5_pct": 12.61,
+      "hba1c_missing_pct": 5.43,
+      "ldl_mean": 105.3
+    }
+  }
+}

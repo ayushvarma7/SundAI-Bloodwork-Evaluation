@@ -86,6 +86,7 @@ with st.sidebar.expander("Demo setup", expanded=not ctx.factstore.patients()):
         st.success("Synthetic patients loaded (golden-label writer; provisional findings need the LLM).")
     if st.button("Load 200 NHANES adults", key="load_nhanes"):
         from accum.ingest.structured.nhanes import read_csv, sample_rows
+        from accum.ingest.structured.nhanes_split import rows_in_split
         from accum.pipeline import ingest_nhanes_rows
 
         csv_path = config.resolve_path(config.get("nhanes.csv"))
@@ -93,7 +94,7 @@ with st.sidebar.expander("Demo setup", expanded=not ctx.factstore.patients()):
             st.error("Run `python scripts/build_nhanes_2017_2020.py` first.")
         else:
             header, rows = read_csv(csv_path)
-            stats = ingest_nhanes_rows(ctx, sample_rows(rows, 200, 42), header)
+            stats = ingest_nhanes_rows(ctx, sample_rows(rows_in_split(rows, "train"), 200, 42), header)
             st.success(f"NHANES: {stats['rows']} rows, {stats['facts']} new facts.")
     st.divider()
     confirm = st.checkbox("I want to wipe this demo workspace", key="confirm_reset")

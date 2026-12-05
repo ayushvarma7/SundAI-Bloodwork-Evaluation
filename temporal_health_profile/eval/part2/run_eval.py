@@ -44,7 +44,8 @@ import yaml  # noqa: E402
 
 from accum.context import Context  # noqa: E402
 from accum.firewall import Mask, load_masks  # noqa: E402
-from accum.ingest.structured.nhanes import NhanesMapper, _blank, load_mapping, read_csv, sample_rows  # noqa: E402
+from accum.ingest.structured.nhanes import NhanesMapper, _blank, load_mapping, read_csv  # noqa: E402
+from accum.ingest.structured.nhanes_split import eval_sample  # noqa: E402
 from accum.llm_cache import CacheMiss, LLMUnavailable  # noqa: E402
 from accum.llm_router import resolve_profile  # noqa: E402
 from accum.models import now_utc  # noqa: E402
@@ -445,7 +446,8 @@ class Runner:
             self.nh["config"] = f"fixture (production config failed to load: {type(ex).__name__})"
         cfg = self.prod_cfg
         header, rows = read_csv(csv_path)
-        sample = sample_rows(rows, self.args.nhanes_n, recipe["seed"], recipe["strata"])
+        sample = eval_sample(rows, self.args.nhanes_n, recipe, self.args.nhanes_split)   # ADR P2-014: one split only
+        self.nh["split"] = self.args.nhanes_split
         masks = load_masks(ROOT / "tests/fixtures/firewall_masks.yaml", load_mapping())
         union = Mask(name="part2_eval_union", applies_to_sources=sorted({s for m in masks.values() for s in m.applies_to_sources}),
                      withhold_label_roles=sorted({r for m in masks.values() for r in m.withhold_label_roles}, key=str),
@@ -784,7 +786,7 @@ class Runner:
             "# Part 2 evaluation report",
             "",
             f"Generated {started.strftime('%Y-%m-%d %H:%M UTC')} by `python eval/part2/run_eval.py --model "
-            f"{self.args.model} --nhanes-n {self.args.nhanes_n}`" + (" --no-single" if self.args.no_single else "") +
+            f"{self.args.model} --nhanes-n {self.args.nhanes_n} --nhanes-split {self.args.nhanes_split}`" + (" --no-single" if self.args.no_single else "") +
             f" in {secs:.1f} s.",
             "",
             f"**Model: {model_desc}.**",
@@ -832,6 +834,7 @@ class Runner:
                   "`eval/part2/clean_ranges.yaml` (never written to the graph or shown to a model). Rows are ingested "
                   f"under the firewall masks ({nhd.get('mask', '-')}). A false alarm is a **panel** `order_test` or "
                   "`referral` item in the final plan; rule items are reported separately.",
+                  f"- **NHANES split**: `{nhd.get('split', '-')}` only (ADR P2-014; config/splits/nhanes_2017_2020.csv).",
                   f"- **NHANES config**: {nhd.get('config', '-')}; ingest {nhd.get('ingest', '-')}; valid_at {NHANES_VALID_AT.date()} (see NHANES_VALID_AT: later dates leave every rule lab variable missing).",
                   "- **Track-alone and single-doctor recall** use the plan-content must-include expectations only "
                   f"(excluded types: {sorted(ROUTING_TYPES)}), so every variant has the same denominator.",
@@ -843,7 +846,7 @@ class Runner:
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text("\n".join(lines))
         base = {"generated": started.isoformat(), "model": self.args.model, "nhanes_n": self.args.nhanes_n,
-                "profile": prof.name if prof else None, "profile_models": prof_models,
+                "profile": prof.name if prof else None, "profile_models": prof_models, "nhanes_split": self.args.nhanes_split,
                 "tokens_per_run_by_depth": getattr(self, "tok", {}), "loop_passes": getattr(self, "passes", {}),
                 "false_alarm": getattr(self, "fa", {}), "note": "fake-model numbers measure mechanics, not quality"
                 if not real else "real model"}
@@ -856,6 +859,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", choices=["fake", "real"], default="fake")
     ap.add_argument("--nhanes-n", type=int, default=200, help="NHANES adults to sample (default 200)")
+    ap.add_argument("--nhanes-split", choices=["test", "valid"], default="test",
+                    help="NHANES split to sample from (ADR P2-014): test for reported numbers, valid for selection")
     ap.add_argument("--no-single", action="store_true", help="skip the single-doctor runs (that row is NOT RUN/FAIL)")
     ap.add_argument("--report", default=None, help="default eval/part2/report.md; var/eval/part2/<profile>/ for "
                                                   "a non-Claude profile, so the committed report stays Claude's")

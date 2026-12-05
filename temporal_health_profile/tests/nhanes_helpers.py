@@ -9,6 +9,7 @@ import yaml
 
 from accum import config
 from accum.ingest.structured.nhanes import NhanesMapper, _blank, _code, read_csv, sample_rows
+from accum.ingest.structured.nhanes_split import rows_in_split
 
 RECIPE = Path(__file__).parent / "fixtures" / "nhanes_sample_recipe.yaml"
 
@@ -23,6 +24,7 @@ def load_sample(n: int | None = None, seed: int | None = None) -> tuple[list[str
     if not path.exists():
         pytest.skip(f"{path} missing; run `python scripts/build_nhanes_2017_2020.py`")
     header, rows = read_csv(path)
+    rows = rows_in_split(rows, "train")   # tests build and debug on train only; test is the evals' (ADR P2-014)
     return header, sample_rows(rows, n or r["size"], seed if seed is not None else r["seed"], r["strata"])
 
 

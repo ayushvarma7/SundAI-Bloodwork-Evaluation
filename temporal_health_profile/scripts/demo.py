@@ -19,6 +19,7 @@ from accum.backfill import run_queued  # noqa: E402
 from accum.context import Context  # noqa: E402
 from accum.fixtures import load_patient  # noqa: E402
 from accum.ingest.structured.nhanes import read_csv, sample_rows  # noqa: E402
+from accum.ingest.structured.nhanes_split import rows_in_split  # noqa: E402
 from accum.llm_cache import has_credentials  # noqa: E402
 from accum.models import now_utc  # noqa: E402
 from accum.part2_api import Part2API  # noqa: E402
@@ -98,7 +99,7 @@ def main() -> int:
     csv_path = config.resolve_path(config.get("nhanes.csv"))
     if csv_path.exists():
         header, rows = read_csv(csv_path)
-        stats = ingest_nhanes_rows(ctx, sample_rows(rows, 200, 42), header)
+        stats = ingest_nhanes_rows(ctx, sample_rows(rows_in_split(rows, "train"), 200, 42), header)
         step("6a. Load 200 NHANES adults", stats["rows"] == 200, f"{stats['facts']} facts")
     else:
         step("6a. Load 200 NHANES adults", False, "CSV missing")

@@ -17,6 +17,7 @@ docker compose up -d                      # FalkorDB on localhost:6390, named vo
 uv venv .venv --python 3.11 && uv pip install --python .venv/bin/python -e ".[dev,router]"   # router: LiteLLM for free/local models
 cp .env.example .env                      # add ANTHROPIC_API_KEY for the LLM path (notes, backfill)
 .venv/bin/python scripts/build_nhanes_2017_2020.py --download   # public CDC data -> data/nhanes_2017_2020_adults.csv
+.venv/bin/python scripts/split_nhanes.py --check   # fixed train/valid/test split (ADR P2-014); evals use test only
 
 .venv/bin/python -m pytest -m "not slow"  # unit + graph (+ llm/spike when a key or cached responses exist)
 .venv/bin/python eval/run_eval.py         # writes eval/report.md; nonzero exit if any metric fails or cannot run

@@ -76,6 +76,12 @@ nhanes:
   csv: data/nhanes_2017_2020_adults.csv
   cycle_start: 2017-01-01
   cycle_end: 2020-03-31
+  # Fixed train / valid / test split by SEQN (ADR P2-014; scripts/split_nhanes.py). test = the evals only,
+  # valid = model / prompt / threshold selection, train = pytest fixtures, demos, the app.
+  split:
+    salt: a2a-nhanes-2017-2020-v1
+    ratios: {train: 0.70, valid: 0.15, test: 0.15}
+    file: config/splits/nhanes_2017_2020.csv
 
 eval:
   thresholds:

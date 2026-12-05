@@ -27,8 +27,9 @@ from accum import audit, config  # noqa: E402
 from accum.backfill import run_backfill  # noqa: E402
 from accum.context import Context  # noqa: E402
 from accum.firewall import load_masks  # noqa: E402
+from accum.ingest.structured.nhanes_split import eval_sample  # noqa: E402
 from accum.fixtures import load_patient, load_spec, match, put_documents  # noqa: E402
-from accum.ingest.structured.nhanes import NhanesMapper, _blank, load_mapping, read_csv, sample_rows  # noqa: E402
+from accum.ingest.structured.nhanes import NhanesMapper, _blank, load_mapping, read_csv  # noqa: E402
 from accum.ingest.unstructured.notes import NotesExtractor  # noqa: E402
 from accum.llm_cache import CacheMiss, LLMRefused, LLMUnavailable  # noqa: E402
 from accum.models import now_utc  # noqa: E402
@@ -96,7 +97,7 @@ class Runner:
             r_rt.note = r_zero.note = "NHANES CSV missing: run scripts/build_nhanes_2017_2020.py"
             return None
         header, rows = read_csv(csv_path)
-        sample = sample_rows(rows, self.args.nhanes_n or recipe["size"], recipe["seed"], recipe["strata"])
+        sample = eval_sample(rows, self.args.nhanes_n or recipe["size"], recipe, self.args.nhanes_split)  # ADR P2-014
         ctx = self.ctx("nhanes")
         t0 = time.perf_counter()
         ingest_nhanes_rows(ctx, sample, header)
@@ -128,7 +129,8 @@ class Runner:
         r_rt.status = "PASS" if pct >= self.t["nhanes_roundtrip_pct_within_1pct"] else "FAIL"
         r_zero.value = str(zeros)
         r_zero.status = "PASS" if zeros <= self.t["missing_as_zero_count"] else "FAIL"
-        ctx.evalstore.set_meta("nhanes_sample", {"n": len(sample), "seed": recipe["seed"], "strata": recipe["strata"]})
+        ctx.evalstore.set_meta("nhanes_sample", {"n": len(sample), "seed": recipe["seed"], "strata": recipe["strata"],
+                                                 "split": self.args.nhanes_split})
         return ctx
 
     def order_invariance(self, rows_out):
@@ -173,7 +175,7 @@ class Runner:
             r_fw.note = r_bias.note = "NHANES CSV missing"
             return
         header, rows = read_csv(csv_path)
-        sample = sample_rows(rows, self.args.nhanes_n or recipe["size"], recipe["seed"], recipe["strata"])
+        sample = eval_sample(rows, self.args.nhanes_n or recipe["size"], recipe, self.args.nhanes_split)  # ADR P2-014
         masks = load_masks(ROOT / "tests/fixtures/firewall_masks.yaml", load_mapping())
         details, leaks_total, ok = [], 0, True
         prod_facts = {f.fact_id: f for f in product.factstore.all_versions()}
@@ -328,7 +330,8 @@ class Runner:
             + (" --skip-llm" if self.args.skip_llm else "") + "`. "
             f"LLM: profile `{_p1_profile().name}`, `{_p1_profile().model_for('default')}` "
             f"(cache mode `{config.get('llm.cache_mode')}`). "
-            f"Embedder: `{config.get('embedder.model')}`. Thresholds from `config.yaml`.",
+            f"Embedder: `{config.get('embedder.model')}`. NHANES split: `{self.args.nhanes_split}` (ADR P2-014). "
+            "Thresholds from `config.yaml`.",
             "",
             f"**Overall: {'PASS' if not failed else 'FAIL'}**"
             + (f" ({len(failed)} metric(s) failed or not run)" if failed else ""),
@@ -357,6 +360,8 @@ def main(argv=None) -> int:
     ap.add_argument("--skip-llm", action="store_true", help="report LLM metrics as SKIPPED instead of NOT RUN")
     ap.add_argument("--stability-runs", type=int, default=3)
     ap.add_argument("--nhanes-n", type=int, default=None, help="override the sample size from the recipe")
+    ap.add_argument("--nhanes-split", choices=["test", "valid"], default="test",
+                    help="NHANES split to sample from (ADR P2-014): test for reported numbers, valid for selection")
     ap.add_argument("--keep", action="store_true", help="keep the eval graphs and workspace")
     return Runner(ap.parse_args(argv)).run()
 

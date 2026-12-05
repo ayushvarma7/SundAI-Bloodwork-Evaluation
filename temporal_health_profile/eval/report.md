@@ -1,12 +1,12 @@
 # Part 1 evaluation report
 
-Generated 2026-11-29 21:19 UTC by `python eval/run_eval.py`. LLM: `claude-opus-5-5` (cache mode `record`). Embedder: `BAAI/bge-small-en-v1.5`. Thresholds from `config.yaml`.
+Generated 2026-12-05 17:50 UTC by `python eval/run_eval.py`. LLM: profile `claude`, `claude-opus-5-5` (cache mode `record`). Embedder: `BAAI/bge-small-en-v1.5`. NHANES split: `test` (ADR P2-014). Thresholds from `config.yaml`.
 
 **Overall: FAIL** (5 metric(s) failed or not run)
 
 | Metric | Source test | Threshold | Value | Status |
 |---|---|---|---|---|
-| NHANES round-trip accuracy | N2 | 100.0% within 1% | 100.00% of 6220 values (200 adults, 6.6 s) | PASS |
+| NHANES round-trip accuracy | N2 | 100.0% within 1% | 100.00% of 6008 values (200 adults, 6.3 s) | PASS |
 | Missing-as-zero count | N3 | 0 | 0 | PASS |
 | Extraction precision / recall | E1 | >= 0.9 / >= 0.85 | - | NOT RUN |
 | Negation and family-history accuracy | E2, E3 | 100% on fixtures | - | NOT RUN |
@@ -15,7 +15,7 @@ Generated 2026-11-29 21:19 UTC by `python eval/run_eval.py`. LLM: `claude-opus-5
 | False-absent count | B3 | 0 | - | NOT RUN |
 | Schema sprawl (concepts per real concept) | D2 | <= 1.0 | 1.00 (5 concepts for 5 real, 20 phrasings) | PASS |
 | Extraction stability (Jaccard) | E7 | >= 0.9 | - | NOT RUN |
-| Firewall audit | F1-F3 | 0 leaks | 0 (lipid_actions: leaks=0, withheld=2754/2754, unmasked changed=0; glycemic_actions: leaks=0, withheld=2754/2754, unmasked changed=0) | PASS |
+| Firewall audit | F1-F3 | 0 leaks | 0 (lipid_actions: leaks=0, withheld=2658/2658, unmasked changed=0; glycemic_actions: leaks=0, withheld=2658/2658, unmasked changed=0) | PASS |
 | Bias audit | F4-F10 | all pass | F4 ok, F5 ok, F7 ok, F8 ok, F9 ok, F10 ok (F6 in test suite) | PASS |
 
 ## Notes
