@@ -84,9 +84,11 @@ def main() -> int:
         requested_by="part2:demo", reason="Distinguish Lyme arthritis from reactive arthritis")
     step("5a. Request tick_exposure (auto-approved, backfill queued)", res[0].status == "active")
     reports = run_queued(ctx, patients=["SYN-001"], strict=False)
-    if not has_credentials() and reports and reports[0].errors:
+    missing = (ctx.llm.missing_credentials() if hasattr(ctx.llm, "missing_credentials")
+               else [] if has_credentials() else ["ANTHROPIC_API_KEY"])
+    if missing and reports and reports[0].errors:
         step("5b. Backfill finds the June 2024 note and shows it in the past", None,
-             "needs ANTHROPIC_API_KEY (narrow LLM extraction); job recorded as incomplete")
+             f"needs {', '.join(missing)} (narrow LLM extraction); job recorded as incomplete")
     else:
         before = [x for x in ctx.views.as_known_at("SYN-001", t_before) if x.fact.concept_id == "c.tick_exposure"]
         after = [x for x in ctx.views.as_of("SYN-001", D(2024, 6, 5)) if x.fact.concept_id == "c.tick_exposure"]

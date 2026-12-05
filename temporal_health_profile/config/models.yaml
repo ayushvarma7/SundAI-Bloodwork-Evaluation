@@ -35,14 +35,27 @@ profiles:
     cache_dir: var/llm_cache/part2/local
     timeout: 300
     num_retries: 0
+  gemini:
+    backend: litellm
+    # Gemini free tier only, no local fallback (keeps the laptop cool). Key: GEMINI_API_KEY in .env.
+    # Ids checked against the models API on 2026-12-05: gemini-2.5-* now answers 404 for new users.
+    # Free-tier limits are a few requests per minute: num_retries lets the router back off on 429s.
+    tiers:
+      cheap:       [gemini/gemini-3.5-flash-lite]
+      doctor:      [gemini/gemini-3.5-flash]
+      adjudicator: [gemini/gemini-3.5-flash]
+    max_tokens: {cheap: 4000, doctor: 8000, adjudicator: 8000}   # thinking tokens count against these
+    cache_dir: var/llm_cache/part2/gemini
+    timeout: 120
+    num_retries: 3
   free:
     backend: litellm
     # Provider model ids change: check each provider's current model list before relying on these.
     # Keys: GROQ_API_KEY (console.groq.com), GEMINI_API_KEY (aistudio.google.com), in .env.
     tiers:
-      cheap:       [groq/llama-3.1-8b-instant, gemini/gemini-2.5-flash-lite, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
-      doctor:      [groq/llama-3.3-70b-versatile, gemini/gemini-2.5-flash, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
-      adjudicator: [gemini/gemini-2.5-flash, groq/llama-3.3-70b-versatile, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      cheap:       [groq/llama-3.1-8b-instant, gemini/gemini-3.5-flash-lite, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      doctor:      [groq/llama-3.3-70b-versatile, gemini/gemini-3.5-flash, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      adjudicator: [gemini/gemini-3.5-flash, groq/llama-3.3-70b-versatile, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
     max_tokens: {cheap: 2000, doctor: 4000, adjudicator: 4000}
     cache_dir: var/llm_cache/part2/free
     timeout: 120

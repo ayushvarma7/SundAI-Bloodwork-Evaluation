@@ -43,6 +43,14 @@ TICK = FieldProposal(name="tick_exposure", aliases=["tick bite", "tick contact"]
 LLM_ERRORS = (CacheMiss, LLMUnavailable, LLMRefused)
 
 
+def _p1_profile():
+    """The active Part 1 model profile (A2A_LLM_PROFILE / config.yaml llm.profile, ADR P2-013)."""
+    from accum.llm_cache import part1_profile_cfg
+    from accum.llm_router import resolve_profile
+
+    return resolve_profile(part1_profile_cfg(), required_tiers=("default",))
+
+
 @dataclass
 class Row:
     metric: str
@@ -318,7 +326,8 @@ class Runner:
             "",
             f"Generated {started.strftime('%Y-%m-%d %H:%M UTC')} by `python eval/run_eval.py"
             + (" --skip-llm" if self.args.skip_llm else "") + "`. "
-            f"LLM: `{config.get('llm.model')}` (cache mode `{config.get('llm.cache_mode')}`). "
+            f"LLM: profile `{_p1_profile().name}`, `{_p1_profile().model_for('default')}` "
+            f"(cache mode `{config.get('llm.cache_mode')}`). "
             f"Embedder: `{config.get('embedder.model')}`. Thresholds from `config.yaml`.",
             "",
             f"**Overall: {'PASS' if not failed else 'FAIL'}**"
@@ -335,7 +344,9 @@ class Runner:
             lines += [f"- **{r.metric}**: {r.note}" for r in notes]
         lines += ["", "Synthea is not ingested (optional source); any future Synthea data is excluded from reasoning "
                   "metrics by rule (F8).", ""]
-        out = ROOT / "eval" / "report.md"
+        prof = _p1_profile()
+        out = ROOT / "eval" / "report.md" if prof.backend == "anthropic" else ROOT / "var" / "eval" / prof.name / "report.md"
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text("\n".join(lines))
         print("\n".join(lines))
         return 1 if failed else 0

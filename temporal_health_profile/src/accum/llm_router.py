@@ -187,6 +187,9 @@ class LiteLLMBackend:
         self._factory = router_factory
         self._router = None
         self.network_calls = 0
+        from accum import config
+
+        config.settings()  # loads .env, so provider keys kept there (GEMINI_API_KEY, ...) are seen
 
     def _get_router(self):
         if self._router is None:

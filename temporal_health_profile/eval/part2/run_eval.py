@@ -46,6 +46,7 @@ from accum.context import Context  # noqa: E402
 from accum.firewall import Mask, load_masks  # noqa: E402
 from accum.ingest.structured.nhanes import NhanesMapper, _blank, load_mapping, read_csv, sample_rows  # noqa: E402
 from accum.llm_cache import CacheMiss, LLMUnavailable  # noqa: E402
+from accum.llm_router import resolve_profile  # noqa: E402
 from accum.models import now_utc  # noqa: E402
 from accum.pipeline import ingest_nhanes_rows  # noqa: E402
 from act.config_loader import CONFIG_DIR, load_config  # noqa: E402
@@ -775,8 +776,10 @@ class Runner:
         secs = time.perf_counter() - t0
         real = self.args.model == "real"
         failed = [r for r in rows if r.status == "FAIL" or (r.status == "NOT RUN" and real)]
+        prof = resolve_profile(self.fixture_cfg.models) if real else None
+        prof_models = {t: prof.model_for(t) for t in ("cheap", "doctor", "adjudicator")} if prof else {}
         model_desc = ("FAKE scripted model (tests/fixtures/part2/fake_llm_scripts; test doubles)" if not real else
-                      f"REAL model via the record/replay cache ({self.fixture_cfg.models.get('tiers')})")
+                      f"REAL model via the record/replay cache, profile `{prof.name}` ({prof_models})")
         lines = [
             "# Part 2 evaluation report",
             "",
@@ -787,6 +790,10 @@ class Runner:
             f"**Model: {model_desc}.**",
             "",
         ]
+        if prof and prof.backend != "anthropic":
+            lines += [f"> Profile `{prof.name}` runs free or local models. These numbers check the pipeline on real, "
+                      "imperfect model output (**plumbing**), **not clinical quality**, which needs the `claude` "
+                      "profile.", ""]
         if not real:
             lines += ["> These numbers come from the scripted fake model. They check the **mechanics** (routing, isolation, "
                       "verification, consolidation, the loop, write-back, the trigger), **not clinical quality**. Clinical "
@@ -836,6 +843,7 @@ class Runner:
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text("\n".join(lines))
         base = {"generated": started.isoformat(), "model": self.args.model, "nhanes_n": self.args.nhanes_n,
+                "profile": prof.name if prof else None, "profile_models": prof_models,
                 "tokens_per_run_by_depth": getattr(self, "tok", {}), "loop_passes": getattr(self, "passes", {}),
                 "false_alarm": getattr(self, "fa", {}), "note": "fake-model numbers measure mechanics, not quality"
                 if not real else "real model"}
@@ -849,10 +857,21 @@ def main(argv=None) -> int:
     ap.add_argument("--model", choices=["fake", "real"], default="fake")
     ap.add_argument("--nhanes-n", type=int, default=200, help="NHANES adults to sample (default 200)")
     ap.add_argument("--no-single", action="store_true", help="skip the single-doctor runs (that row is NOT RUN/FAIL)")
-    ap.add_argument("--report", default=str(EVAL_DIR / "report.md"))
-    ap.add_argument("--baselines", default=str(EVAL_DIR / "baselines.json"))
+    ap.add_argument("--report", default=None, help="default eval/part2/report.md; var/eval/part2/<profile>/ for "
+                                                  "a non-Claude profile, so the committed report stays Claude's")
+    ap.add_argument("--baselines", default=None)
     ap.add_argument("--keep", action="store_true", help="keep the temporary workspaces")
-    return Runner(ap.parse_args(argv)).run()
+    args = ap.parse_args(argv)
+    out_dir = EVAL_DIR
+    if args.model == "real":
+        prof = resolve_profile(load_config().models)
+        if prof.backend != "anthropic":
+            out_dir = ROOT / "var" / "eval" / "part2" / prof.name
+    args.report = args.report or str(out_dir / "report.md")
+    args.baselines = args.baselines or str(out_dir / "baselines.json")
+    Path(args.report).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.baselines).parent.mkdir(parents=True, exist_ok=True)
+    return Runner(args).run()
 
 
 if __name__ == "__main__":

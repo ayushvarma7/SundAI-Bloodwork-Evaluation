@@ -54,3 +54,13 @@ the extraction path, not its quality.
   cache key still differs through the model id.
 * The `free` profile's model ids are provider names that change over time. They were not called in this
   session (no keys). Ollama at the end of each chain keeps a run going if they fail.
+
+**Addendum (VibeCoded PR-003, 2026-12-05).**
+* A `gemini` profile (Gemini free tier only, no Ollama fallback) was added after the local profile overheated the
+  laptop. Model ids were checked against the Gemini models API: `gemini-2.5-*` is still listed but answers 404 for
+  new users, so the profile uses `gemini-3.5-flash-lite` (cheap) and `gemini-3.5-flash` (doctor, adjudicator).
+  Gemini 3.5's thinking tokens count against `max_tokens`, so the caps are 4000/8000/8000.
+* The LiteLLM backend loads `.env` before checking provider keys.
+* Real output found two defects the fake model could not: `scripts/demo_part2.py` read a registry method that
+  does not exist (every `--model real` step crashed), and the digest kept "X" and "X (abbr)" as two hypotheses.
+  Both are fixed and tested.

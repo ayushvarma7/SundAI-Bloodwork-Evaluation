@@ -79,7 +79,8 @@ def test_ollama_down_means_unavailable(tmp_path):
 @pytest.mark.unit
 def test_free_profile_without_keys_is_unavailable(monkeypatch, tmp_path):
     pytest.importorskip("litellm")
-    for k in ("GROQ_API_KEY", "GEMINI_API_KEY"):
+    config.settings()   # load .env first, so the deletions below stick
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     llm = CachedLLM(cache=LLMCache(tmp_path / "c"), profile="free")
     with pytest.raises(LLMUnavailable, match="GEMINI_API_KEY"):

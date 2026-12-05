@@ -16,8 +16,15 @@ from act.contracts import DigestItem
 BUCKET_ORDER = ["likely", "possible", "consider"]
 
 
-def norm_name(s: str) -> str:
+def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", (s or "").lower()).strip("_")
+
+
+def norm_name(s: str) -> str:
+    """Lower-case slug without parenthetical asides, so "Hypermobile Ehlers-Danlos syndrome (hEDS)" and
+    "Hypermobile Ehlers-Danlos Syndrome" merge (real models add abbreviations; found on the first Gemini run).
+    A name that is only a parenthetical keeps it."""
+    return _slug(re.sub(r"\([^)]*\)", " ", s or "")) or _slug(s)
 
 
 def action_key(cfg, a: dict) -> str:

@@ -241,3 +241,21 @@ def test_uncited_wellness_item_is_removed(mem_ctx, p2cfg):
     assert {(v["item_id"], v["reason"]) for v in viol} == {("wellness:going_well:0", "uncited")}
     apply_removals(plan, viol)
     assert [w["text"] for w in plan["wellness"]["going_well"]] == ["HbA1c is in range"]
+
+
+def test_invented_card_citation_is_kept_but_marked_unverified(lab_view, p2cfg, tmp_path):
+    """Found on the first real (gemma3:4b) run: a panel item cited `card:hydration-benefits`, a card that does not
+    exist. It must be caught as cite_unresolved, sent to patch, and if patch keeps it, stay in the plan marked
+    unverified (Q11: nothing silently dropped; the clinician sees the flag)."""
+    alt = alias(lab_view, "c.alt")
+    invented = item("lifestyle:diet", "lifestyle", "diet", ["card:hydration-benefits"], retest=None)
+    viol = Verifier(lab_view, p2cfg, mode="clinical", depth="full").verify(plan_of(copy.deepcopy(invented)))
+    assert [(v["reason"], v["detail"]) for v in viol] == [("cite_unresolved", "card:hydration-benefits")]
+    plan = plan_of(invented, item("test:alt", "repeat_test", "alt", [alt]))
+    fake = FakeLLM({"rules": [{"match": {"role": "patch"}, "respond": {
+        "replacements": [{"item_id": "lifestyle:diet", "cites": ["card:hydration-benefits"]}]}}]})
+    gw, _ = gateway(tmp_path, fake, p2cfg)
+    rep = verify_and_patch(lab_view, plan, gw, p2cfg, mode="clinical", depth="full")
+    items = {it["item_id"]: it for it in plan["items"]}
+    assert rep["unverified"] == {"lifestyle:diet": ["cite_unresolved"]}
+    assert items["lifestyle:diet"]["unverified"] == ["cite_unresolved"] and "unverified" not in items["test:alt"]

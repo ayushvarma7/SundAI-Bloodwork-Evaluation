@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 
 from accum import config  # noqa: E402
 from accum.context import Context  # noqa: E402
-from accum.llm_cache import CacheMiss, LLMUnavailable, has_credentials  # noqa: E402
+from accum.llm_cache import CacheMiss, LLMUnavailable  # noqa: E402
 from accum.part2_api import Part2API  # noqa: E402
 from act.contracts import HypothesisDecision, ItemDecision, ReviewDecision  # noqa: E402
 from act.feedback import writeback  # noqa: E402
@@ -49,6 +49,12 @@ results: list[tuple[str, str, str, float]] = []
 
 class Blocked(Exception):
     pass
+
+
+def make_real_llm(ctx, cfg) -> RealLLM:
+    """The demo's real-model client (active profile, ADR P2-013). The cache key carries the live registry version
+    (`Registry.version` is a property; R5)."""
+    return RealLLM(cfg.models, registry_version=lambda: ctx.registry.version)
 
 
 def step(name: str, ok: bool | None, detail: str = "", secs: float = 0.0) -> None:
@@ -94,8 +100,7 @@ class Demo:
         self.api = Part2API(self.ctx)
         self.cfg = fixture_cfg()
         self.real = args.model == "real"
-        self.real_llm = (RealLLM(self.cfg.models, registry_version=lambda: self.ctx.registry.registry_version())
-                         if self.real else None)
+        self.real_llm = make_real_llm(self.ctx, self.cfg) if self.real else None
         self.pipe = Pipeline(self.ctx, self.cfg, FakeLLM(), workdir=self.ws / "part2")   # model set per run
         self.export_dir = self.ws / "part2" / "exports" / "feedback"
         self.outs: dict[str, object] = {}           # label -> RunOutcome (for the isolation step)
@@ -104,8 +109,9 @@ class Demo:
 
     def llm_for(self, sid: str):
         if self.real:
-            if not has_credentials() and not self.args.allow_cache_only:
-                raise Blocked("--model real: no ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN set")
+            missing = self.real_llm.missing_credentials()
+            if missing and not self.args.allow_cache_only:
+                raise Blocked(f"--model real: profile {self.real_llm.profile.name!r} is missing {', '.join(missing)}")
             return self.real_llm
         return fake_for(sid)
 
@@ -166,7 +172,9 @@ class Demo:
                      f"{'|'.join(r['rule'].get('tests') or [])} {r['rule']['priority']} {r['rule'].get('retest_days')}d"
                      for r in out.pass0["rule_plan"]]
         panel_rows = [f"{i['key']}: {i['action_type']} {i['target']} {i.get('priority')} "
-                      f"{i.get('retest_days')}d cites={i.get('cites')}" for i in out.pass0["panel_plan"].get("items", [])]
+                      f"{i.get('retest_days')}d cites={i.get('cites')}"
+                      + (f" UNVERIFIED={i['unverified']}" if i.get("unverified") else "")
+                      for i in out.pass0["panel_plan"].get("items", [])]
         w = 46
         say("", f"{'PASS 0  rule plan':<{w}} | PASS 0  panel plan", "-" * w + "-+-" + "-" * 60)
         for i in range(max(len(rule_rows), len(panel_rows), 1)):
@@ -380,6 +388,8 @@ class Demo:
         if self.real:
             self.llm_for("eval")            # BLOCKED without a key, like the other steps
         cmd = [sys.executable, str(p), "--model", self.args.model]
+        if self.args.eval_nhanes_n is not None:
+            cmd += ["--nhanes-n", str(self.args.eval_nhanes_n)]
         r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=self.args.eval_timeout)
         lines = (r.stdout or "").splitlines()
         # the verdict, every failing metric row and the runtime line; stderr tail only on a crash
@@ -387,7 +397,7 @@ class Demo:
         tail = keep or lines[-8:]
         if r.returncode not in (0, 1):
             tail += (r.stderr or "").strip().splitlines()[-6:]
-        say(f"$ python eval/part2/run_eval.py --model {self.args.model}  -> exit {r.returncode}", *tail)
+        say(f"$ python eval/part2/run_eval.py {' '.join(cmd[2:])}  -> exit {r.returncode}", *tail)
         fails = [ln.split("|")[1].strip() for ln in keep if "| FAIL" in ln]
         if r.returncode != 0:
             return False, f"exit code {r.returncode}; failing metrics: {fails or 'see eval/part2/report.md'}"
@@ -401,11 +411,14 @@ def main() -> int:
     ap.add_argument("--allow-cache-only", action="store_true",
                     help="--model real without a key: try anyway, answering from the record/replay cache")
     ap.add_argument("--eval-timeout", type=int, default=1800)
+    ap.add_argument("--eval-nhanes-n", type=int, default=None,
+                    help="NHANES sample for step 7 (eval default 200; local models need a small one)")
     args = ap.parse_args()
 
     t_start = time.perf_counter()
     demo = Demo(args)
-    print(f"Part 2 demo  model={args.model}{' (scripted test doubles, zero tokens)' if args.model == 'fake' else ''}  "
+    prof = f" profile={demo.real_llm.profile.name} {demo.real_llm.profile.model_for('doctor')}" if demo.real else ""
+    print(f"Part 2 demo  model={args.model}{' (scripted test doubles, zero tokens)' if args.model == 'fake' else ''}{prof}  "
           f"store={demo.store_kind} namespace={demo.ns}  workspace={demo.ws.relative_to(ROOT)}")
     if demo.store_note:
         print(f"NOTE: {demo.store_note}")

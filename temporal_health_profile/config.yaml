@@ -23,10 +23,18 @@ llm:
       cache_dir: var/llm_cache/part1/local
       timeout: 300
       num_retries: 0
+    gemini:
+      backend: litellm
+      tiers:   # Gemini free tier only, no local fallback. Key: GEMINI_API_KEY in .env.
+        default: [gemini/gemini-3.5-flash]   # checked 2026-12-05; gemini-2.5-* is closed to new users
+      max_tokens: {default: 16000}
+      cache_dir: var/llm_cache/part1/gemini
+      timeout: 120
+      num_retries: 3
     free:
       backend: litellm
       tiers:   # provider ids change: check each provider's model list. Keys in .env.
-        default: [gemini/gemini-2.5-flash, groq/llama-3.3-70b-versatile, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+        default: [gemini/gemini-3.5-flash, groq/llama-3.3-70b-versatile, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
       max_tokens: {default: 8000}
       cache_dir: var/llm_cache/part1/free
       timeout: 120

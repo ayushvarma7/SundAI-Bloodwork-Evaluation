@@ -73,6 +73,7 @@ Which models answer is a profile in `config/models.yaml`, picked by `A2A_LLM_PRO
 |---|---|---|---|
 | `claude` | Haiku 5.5 / Sonnet 5.5 / Opus 5.5 through the Anthropic SDK | paid | `ANTHROPIC_API_KEY` |
 | `local` | `gemma3:4b` on Ollama through LiteLLM | free, offline | `ollama pull gemma3:4b` |
+| `gemini` | Gemini free tier only (no local model, nothing runs on this machine) | free | `GEMINI_API_KEY` |
 | `free` | Groq / Gemini free tiers, falling back to local Ollama | free | `GROQ_API_KEY`, `GEMINI_API_KEY` |
 
 ```bash

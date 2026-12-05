@@ -84,18 +84,18 @@ def render_exports(ws) -> None:
     else:
         st.markdown("_no accepted panel-only items yet_")
     if st.button(f"Draft and export candidates (at least {min_support} runs)", key="draft_candidates"):
-        from accum.llm_cache import has_credentials
         from accum.models import now_utc
         from act.feedback.rule_candidates import draft_candidates
         from act.llm.fake import FakeLLM
 
         llm = FakeLLM()
-        if has_credentials():
-            try:
-                from act.llm.client import RealLLM
-                llm = RealLLM(ws.cfg.models)
-            except Exception as ex:  # noqa: BLE001
-                st.warning(f"Real model unavailable ({ex}); using the fake model.")
+        try:
+            from act.llm.client import RealLLM
+            real = RealLLM(ws.cfg.models)
+            if real.available():        # the active profile (A2A_LLM_PROFILE) can answer: Claude, or a free model
+                llm = real
+        except Exception as ex:  # noqa: BLE001
+            st.warning(f"Real model unavailable ({ex}); using the fake model.")
         exported, rejected = draft_candidates(ws.candidates, ws.cfg, llm, min_support, now_utc().date().isoformat(),
                                               ws.export_dir)
         st.session_state["cand_result"] = {"exported": exported, "rejected": rejected}

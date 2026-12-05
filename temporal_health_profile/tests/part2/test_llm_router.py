@@ -63,6 +63,9 @@ GOOD = json.dumps({"draft_nonce": "ab12cd34ef56", "actions": [
 
 @pytest.fixture()
 def models():
+    from accum import config
+
+    config.settings()   # load .env now, so a test that deletes a provider key is not undone by a later load
     return copy.deepcopy(fixture_cfg().models)
 
 
@@ -205,7 +208,7 @@ def test_connection_failure_means_unavailable(models, tmp_path):
 @pytest.mark.unit
 def test_free_profile_reports_missing_provider_keys(models, monkeypatch, tmp_path):
     pytest.importorskip("litellm")
-    for k in ("GROQ_API_KEY", "GEMINI_API_KEY"):
+    for k in ("GROQ_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
         monkeypatch.delenv(k, raising=False)
     llm = RealLLM(models, profile="free", cache_dir=str(tmp_path / "c"))
     missing = llm.missing_credentials()
@@ -268,3 +271,48 @@ def test_live_ollama_returns_schema_valid_json_on_a_long_prompt(models, tmp_path
     jsonschema.validate(res.data, SCHEMA)
     assert res.model == "ollama_chat/gemma3:4b"
     assert res.usage["input_tokens"] > 4096
+
+
+# ------------------------------------------------------------------------------------------- entry points (PR-003)
+
+@pytest.mark.unit
+def test_demo_real_llm_builds_a_cache_key_with_the_registry_version(mem_ctx):
+    """scripts/demo_part2.py --model real crashed on its first model call: it read
+    `ctx.registry.registry_version()`, which does not exist (Registry.version is a property). The fake model never
+    builds a cache key, so only a real run could find it (found by the first local-profile demo run)."""
+    import importlib.util
+    from pathlib import Path
+
+    path = Path(__file__).resolve().parents[2] / "scripts" / "demo_part2.py"
+    spec = importlib.util.spec_from_file_location("demo_part2_under_test", path)
+    demo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(demo)
+    llm = demo.make_real_llm(mem_ctx, fixture_cfg())
+    key = llm.request_key(_req())
+    assert key["registry_version"] == mem_ctx.registry.version and isinstance(key["registry_version"], int)
+
+
+@pytest.mark.unit
+def test_gemini_profile_is_gemini_only_and_needs_its_key(models, monkeypatch, tmp_path):
+    """The `gemini` profile has no Ollama fallback (nothing runs locally) and reports GEMINI_API_KEY when absent."""
+    pytest.importorskip("litellm")
+    prof = resolve_profile(models, "gemini", required_tiers=("cheap", "doctor", "adjudicator"))
+    assert all(d.model.startswith("gemini/") for deps in prof.tiers.values() for d in deps)
+    assert prof.num_retries >= 1                                     # free-tier 429s are retried, not fatal
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GOOGLE_API_KEY", raising=False)
+    llm = RealLLM(models, profile="gemini", cache_dir=str(tmp_path / "c"))
+    assert "GEMINI_API_KEY" in llm.missing_credentials()               # LiteLLM also accepts GOOGLE_API_KEY
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    assert llm.missing_credentials() == []
+
+
+@pytest.mark.unit
+def test_backend_loads_dotenv_before_checking_keys(models, monkeypatch):
+    """Keys kept only in .env must be seen: the backend loads settings (and so .env) when it is built."""
+    from accum import config
+
+    calls = []
+    monkeypatch.setattr(config, "settings", lambda: calls.append(1) or {})
+    LiteLLMBackend(resolve_profile(models, "gemini"))
+    assert calls

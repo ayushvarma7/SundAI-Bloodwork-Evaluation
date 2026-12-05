@@ -319,3 +319,17 @@ def test_g6_no_disputes_template_mode_makes_no_call(cfg, view, tmp_path):
     item = by_key(out["items"])["test:hba1c"]
     assert item["person_text"] == template(item) and item["person_text_source"] == "template"
     assert len(item["person_text"].split()) <= 30
+
+
+@pytest.mark.unit
+def test_hypothesis_names_differing_only_by_an_abbreviation_merge():
+    """Found on the first real (Gemini) SYN-003 run: two doctors' "Hypermobile Ehlers-Danlos Syndrome" and
+    "Hypermobile Ehlers-Danlos syndrome (hEDS)" stayed two hypotheses, splitting the doctors' support."""
+    a = {"name": "Hypermobile Ehlers-Danlos Syndrome", "codes": {}}
+    b = {"name": "Hypermobile Ehlers-Danlos syndrome (hEDS)", "codes": {}}
+    assert dg.hyp_key(a) == dg.hyp_key(b) == "hyp:hypermobile_ehlers_danlos_syndrome"
+    # different conditions stay apart; a name that is only a parenthetical keeps its text
+    assert dg.hyp_key({"name": "Vascular Ehlers-Danlos syndrome (vEDS)"}) != dg.hyp_key(a)
+    assert dg.norm_name("(hEDS)") == "heds"
+    # a code still wins over the name
+    assert dg.hyp_key({"name": "anything (x)", "codes": {"icd10": "q79.6"}}) == "hyp:icd10:Q79.6"

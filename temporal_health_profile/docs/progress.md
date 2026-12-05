@@ -58,7 +58,7 @@ Last updated 2026-11-29. Same isolated environment (`.venv`, FalkorDB on 6390). 
 Part 2 test ran on the scripted fake model (designdoc2 10.3). The `llm`-marked real-model tests (D5, F10) are
 written and skip until a key or cached responses exist.
 
-Test run (`pytest -m "not slow"`, whole project, 2026-12-05): **287 passed, 26 skipped, 2 xfailed, 0 failed**
+Test run (`pytest -m "not slow"`, whole project, 2026-12-05): **292 passed, 26 skipped, 2 xfailed, 0 failed**
 (the 2 extra skips are the opt-in live Ollama tests). The 24 skips
 need the API key. The 2 xfails are the scenario conflicts in ADR P2-011 (left failing on purpose, not weakened).
 Protected rules-track files (`../backend/app/guideline`, `../rules`) are hashed before and after the session (X4):
@@ -83,7 +83,7 @@ unchanged.
 | P2-13 review UI | done (`app/pages/review.py`, `run_trail.py`, `registries.py`) | U1–U4 |
 | P2-14 feedback | done | E1–E7 + units |
 | P2-15 eval | built; **exits 1** on one row (below) | eval unit + slow test |
-| Model profiles (ADR P2-013) | done for Part 2 and Part 1 extraction: `claude` (default, native SDK), `local` (Ollama via LiteLLM), `free` (Groq/Gemini → Ollama); `A2A_LLM_PROFILE` picks one | test_llm_router (20 unit + 1 live), test_llm_router_part1 (6 unit + 1 live) |
+| Model profiles (ADR P2-013) | done for Part 2 and Part 1 extraction: `claude` (default, native SDK), `gemini` (free tier, verified), `local` (Ollama via LiteLLM), `free` (Groq/Gemini → Ollama); `A2A_LLM_PROFILE` picks one. Demo on `gemini`: steps 1, 2, 3, 5 PASS; step 4 waits on an owner decision (check wording) | test_llm_router (20 unit + 1 live), test_llm_router_part1 (6 unit + 1 live) |
 | Scenarios (10.2) | 7 of 8 meet every expectation; SYN-001 and SYN-002 each miss one (ADR P2-011) | test_p2_scenarios |
 
 Bugs found and fixed while building the tests (each guarded by a test): re-ask template crashed on literal JSON
