@@ -104,7 +104,9 @@ class CachedLLM:
         self._client_factory = client_factory or _default_client_factory
         self._client = None
         self.model = model or self.profile.model_for("default")
-        self.effort = effort or config.get("llm.effort", "medium")
+        # a litellm deployment's own reasoning_effort is what the call runs at, so it is what the key records (PR-008)
+        self.effort = (effort or (self.profile.effort_for("default") if self._backend is not None else None)
+                       or config.get("llm.effort", "medium"))
         self.mode = mode or config.get("llm.cache_mode", "record")
         self.network_calls = 0
 

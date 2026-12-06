@@ -70,7 +70,9 @@ profiles:
     # Calls run one at a time and are paced under the tokens/min limit (Pacer in accum/llm_router.py). Key: GROQ_API_KEY.
     tiers:
       cheap:       [{model: groq/openai/gpt-oss-20b, reasoning_effort: low}]
-      doctor:      [{model: groq/openai/gpt-oss-120b, reasoning_effort: medium}]
+      # doctor: low effort (medium spent ~2,000 reasoning tokens a call and hit gpt-oss-120b's 200k tokens/day cap);
+      # qwen takes over when that cap runs out (VibeCoded PR-008)
+      doctor:      [{model: groq/openai/gpt-oss-120b, reasoning_effort: low}, groq/qwen/qwen3.8-27b]
       adjudicator: [groq/qwen/qwen3.8-27b, {model: groq/openai/gpt-oss-120b, reasoning_effort: medium}]
     max_tokens: {cheap: 3000, doctor: 5000, adjudicator: 5000}
     cache_dir: var/llm_cache/part2/groq

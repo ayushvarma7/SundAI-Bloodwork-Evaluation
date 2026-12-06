@@ -122,3 +122,16 @@ def test_live_note_extraction_with_gemma(tmp_path, request):
         assert llm.network_calls >= 1 and facts
     finally:
         ctx.close()
+
+
+@pytest.mark.unit
+def test_litellm_profile_key_records_the_deployment_reasoning_effort(monkeypatch):
+    """PR-008: Part 1 keys a litellm call by its deployment's reasoning_effort (groq: medium, same as llm.effort, so
+    existing keys stay valid); a profile without one falls back to llm.effort."""
+    from accum.llm_cache import CachedLLM
+
+    groq = CachedLLM(profile="groq", router_factory=lambda spec: None)
+    assert groq.effort == "medium"
+    assert groq.request_for(system="s", user="u", schema={})["effort"] == "medium"
+    local = CachedLLM(profile="local", router_factory=lambda spec: None)
+    assert local.effort == config.get("llm.effort")

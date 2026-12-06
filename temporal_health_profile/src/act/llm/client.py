@@ -94,7 +94,7 @@ class RealLLM:
 
     def request_key(self, req: LLMRequest) -> dict:
         rv = self.registry_version() if callable(self.registry_version) else self.registry_version
-        return {"model": self.model_for(req.tier), "effort": self.profile.effort.get(req.tier),
+        return {"model": self.model_for(req.tier), "effort": self.profile.effort_for(req.tier),
                 "prompt_version": req.prompt_version, "registry_version": rv, "system": req.system,
                 "blocks": req.blocks, "schema": req.schema}
 

@@ -375,3 +375,35 @@ def test_groq_failed_to_validate_json_wording_is_also_invalid_output(models, tmp
     llm2 = RealLLM(models, profile="groq", router_factory=lambda spec: FakeRouter(None, [body_only]),
                    cache_dir=str(tmp_path / "c2"))
     assert llm2.call(_req()).error == "invalid_json"
+
+
+# ------------------------------------------------------------------------- effort in the cache key (PR-008)
+
+@pytest.mark.unit
+def test_effort_for_prefers_the_deployment_reasoning_effort(models):
+    p = resolve_profile(models, "groq")
+    assert p.effort_for("doctor") == "low"            # the deployment's own reasoning_effort
+    assert p.effort_for("cheap") == "low"
+    assert p.effort_for("adjudicator") == "medium"    # qwen sets none: the profile's effort map
+    claude = resolve_profile(models, "claude")
+    assert {t: claude.effort_for(t) for t in ("cheap", "doctor", "adjudicator")} == models["effort"]
+
+
+@pytest.mark.unit
+def test_changing_only_a_deployments_reasoning_effort_changes_the_cache_key(models, tmp_path):
+    keys = {}
+    for effort in ("low", "medium"):
+        m = copy.deepcopy(models)
+        m["profiles"]["groq"]["tiers"]["doctor"][0]["reasoning_effort"] = effort
+        llm = RealLLM(m, profile="groq", router_factory=lambda spec: FakeRouter(spec, []), cache_dir=str(tmp_path))
+        keys[effort] = llm.cache.key_for(llm.request_key(_req()))
+        assert llm.request_key(_req())["effort"] == effort
+    assert keys["low"] != keys["medium"]    # a medium answer is never replayed for a low call
+
+
+@pytest.mark.unit
+def test_groq_doctor_tier_is_low_effort_with_a_qwen_fallback(models):
+    p = resolve_profile(models, "groq")
+    assert [d.model for d in p.tiers["doctor"]] == ["groq/openai/gpt-oss-120b", "groq/qwen/qwen3.8-27b"]
+    assert p.tiers["doctor"][0].params["reasoning_effort"] == "low"
+    assert {"doctor#0": ["doctor#1"]} in router_spec(p)["fallbacks"]

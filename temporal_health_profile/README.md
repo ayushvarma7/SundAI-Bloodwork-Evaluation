@@ -87,6 +87,10 @@ A2A_LLM_PROFILE=local .venv/bin/python -m pytest -m llm            # LLM tests o
 Free-model answers are cached under `var/llm_cache/` (gitignored), apart from the committed Claude cache. They
 test the plumbing; clinical quality needs the `claude` profile. Unit tests always run on the default profile.
 
+On a free tier, one Part 2 eval is 77 pipeline runs, 64 of them single-doctor variants that only feed the "panel vs
+best single doctor" row. Add `--no-single` to run 13 instead:
+`A2A_LLM_PROFILE=groq .venv/bin/python eval/part2/run_eval.py --model real --no-single`.
+
 ## Part 2: call to action
 
 ```

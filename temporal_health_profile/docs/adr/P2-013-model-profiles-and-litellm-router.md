@@ -81,3 +81,9 @@ the extraction path, not its quality.
 * (VibeCoded PR-007) A provider's server-side JSON-schema rejection (Groq: HTTP 400 "Failed to generate JSON",
   `json_validate_failed`) is returned as an invalid output (`invalid_json`, uncached, the provider's message as
   `raw`), like unparseable JSON. The pipeline repairs or abstains. Other 400s still raise.
+* (VibeCoded PR-008) **Effort in the cache key.** The key's `effort` is `Profile.effort_for(tier)`: the primary
+  deployment's own `reasoning_effort` when it sets one, else the profile's `effort` map. Before, a deployment's
+  `reasoning_effort` was sent to the model but not keyed, so changing it would have replayed answers made at the old
+  effort. Claude keys are unchanged (plain model-id deployments); Groq keys changed only for the doctor tier. The
+  `groq` doctor tier runs at `low` effort with `qwen/qwen3.8-27b` as fallback: at `medium` the 60 doctor calls of one
+  eval spent ~2,000 output tokens each and exhausted gpt-oss-120b's 200k tokens/day free cap.

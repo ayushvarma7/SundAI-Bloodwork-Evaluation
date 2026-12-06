@@ -58,6 +58,15 @@ class Profile:
         except (KeyError, IndexError):
             raise ProfileError(f"profile {self.name!r} has no deployment for tier {tier!r}") from None
 
+    def effort_for(self, tier: str) -> str | None:
+        """The reasoning effort a call on this tier runs at, for the cache key (VibeCoded PR-008): the primary
+        deployment's own `reasoning_effort` when it sets one, else the profile's `effort` map. Claude deployments are
+        plain model ids, so for them this is exactly `effort.get(tier)`."""
+        deps = self.tiers.get(tier) or []
+        if deps and deps[0].params.get("reasoning_effort") is not None:
+            return deps[0].params["reasoning_effort"]
+        return self.effort.get(tier)
+
 
 def selected_name(cfg: dict, override: str | None = None) -> str:
     return override or os.environ.get(PROFILE_ENV) or cfg.get("profile") or DEFAULT_PROFILE
