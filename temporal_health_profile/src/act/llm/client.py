@@ -47,6 +47,7 @@ class LLMResult:
     latency_ms: float = 0.0
     error: str | None = None
     raw: str | None = None
+    reasoning: str | None = None   # the model's reasoning, when the provider returns it (VibeCoded PR-009)
 
 
 class LLMClient(Protocol):
@@ -107,7 +108,7 @@ class RealLLM:
             hit = self.cache.get(key)
             if hit is not None:
                 return LLMResult(hit["data"], hit.get("served_model", model), hit["usage"], cache_hit=True,
-                                 latency_ms=(time.perf_counter() - t0) * 1000)
+                                 latency_ms=(time.perf_counter() - t0) * 1000, reasoning=hit.get("reasoning"))
             if self.mode == "replay":
                 raise CacheMiss(f"no cached Part 2 LLM response for {req.role} (key {key[:12]})")
         missing = self.missing_credentials()
@@ -116,17 +117,19 @@ class RealLLM:
                                  f"{', '.join(missing)}")
         if self._backend is not None:
             self.network_calls += 1
-            data, usage, raw, served = self._backend.complete_json(
+            data, usage, raw, served, reasoning = self._backend.complete_json(
                 tier=req.tier, system=req.system, user=req.blocks, schema=req.schema,
                 max_tokens=int(self.profile.max_tokens.get(req.tier, 6000)))
-            payload = {"data": data, "usage": usage, "served_model": served}
+            # role, doctor_id and reasoning are for reading the log (scripts/show_reasoning.py), not part of the key
+            payload = {"data": data, "usage": usage, "served_model": served, "reasoning": reasoning,
+                       "role": req.role, "doctor_id": req.meta.get("doctor_id")}
         else:
             data, usage, raw = self._call(req, model)
-            served, payload = model, {"data": data, "usage": usage}
+            served, payload, reasoning = model, {"data": data, "usage": usage}, None
         if self.mode != "off" and data is not None:
             self.cache.put(key, key_req, payload)
         return LLMResult(data, served, usage, latency_ms=(time.perf_counter() - t0) * 1000,
-                         error=None if data is not None else "invalid_json", raw=raw)
+                         error=None if data is not None else "invalid_json", raw=raw, reasoning=reasoning)
 
     def _get_client(self):
         if self._client is None:

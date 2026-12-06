@@ -181,7 +181,7 @@ class CachedLLM:
         """Same contract as _call: a dict, or the same error types (RuntimeError on truncation, ValueError when the
         reply is not a JSON object)."""
         self.network_calls += 1
-        data, _usage, raw, served = self._backend.complete_json(
+        data, _usage, raw, served, _reasoning = self._backend.complete_json(
             tier="default", system=system, user=user, schema=schema,
             max_tokens=int(self.profile.max_tokens.get("default", 16000)))
         if data is None and raw == "truncated at max_tokens":

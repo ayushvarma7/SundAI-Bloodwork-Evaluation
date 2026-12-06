@@ -91,6 +91,11 @@ On a free tier, one Part 2 eval is 77 pipeline runs, 64 of them single-doctor va
 best single doctor" row. Add `--no-single` to run 13 instead:
 `A2A_LLM_PROFILE=groq .venv/bin/python eval/part2/run_eval.py --model real --no-single`.
 
+Model log: `scripts/show_reasoning.py --profile groq --case SYN-006 --step doctor` prints each live answer with the
+model's reasoning, when the provider returns it (Groq gpt-oss does; qwen does not). `--summary` gives calls and tokens
+per step and model. Per run, the same reasoning is in `runs.sqlite` (`calls.reasoning`) and in the app under Run trail
+→ Prompt viewer.
+
 ## Part 2: call to action
 
 ```

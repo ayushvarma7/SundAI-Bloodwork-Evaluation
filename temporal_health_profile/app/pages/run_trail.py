@@ -115,6 +115,9 @@ def render_prompts(ws, rv: RunView) -> None:
             st.code(b if isinstance(b, str) else pretty(b), language=None)
     with st.expander("Response"):
         st.code(c.get("response") or "", language=None)
+    if c.get("reasoning"):   # VibeCoded PR-009: only providers that return it (Groq gpt-oss); never shown to a model
+        with st.expander("Model reasoning"):
+            st.code(c["reasoning"], language=None)
 
 
 def render_trail(ws, rv: RunView) -> None:

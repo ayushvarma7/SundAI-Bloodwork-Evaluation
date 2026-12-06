@@ -19,7 +19,7 @@ import threading
 import time
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 PROFILE_ENV = "A2A_LLM_PROFILE"
 DEFAULT_PROFILE = "claude"
@@ -174,6 +174,29 @@ def parse_json(text: str) -> dict | None:
         except json.JSONDecodeError:
             return None
     return None
+
+
+class Completion(NamedTuple):
+    """What LiteLLMBackend.complete_json returns. `reasoning` is the model's own reasoning text when the provider
+    returns it (Groq gpt-oss: `message.reasoning`), else None (VibeCoded PR-009). It is logged, never prompted."""
+    data: dict | None
+    usage: dict
+    raw: str | None
+    served: str
+    reasoning: str | None = None
+
+
+def reasoning_text(message: Any) -> str | None:
+    """The reasoning a provider returned with a message: LiteLLM's `reasoning_content`, else the provider's
+    `reasoning` field, else the text of `thinking_blocks`."""
+    for attr in ("reasoning_content", "reasoning"):
+        v = getattr(message, attr, None)
+        if isinstance(v, str) and v.strip():
+            return v
+    blocks = getattr(message, "thinking_blocks", None) or []
+    text = "\n\n".join(b.get("thinking", "") if isinstance(b, dict) else str(getattr(b, "thinking", "") or "")
+                        for b in blocks).strip()
+    return text or None
 
 
 def normalize_usage(u: Any) -> dict:
@@ -357,8 +380,8 @@ class LiteLLMBackend:
             return False
 
     def complete_json(self, *, tier: str, system: str, user: str | list[str], schema: dict,
-                      max_tokens: int | None = None) -> tuple[dict | None, dict, str | None, str]:
-        """Returns (data or None, usage, raw text, model that answered)."""
+                      max_tokens: int | None = None) -> Completion:
+        """Returns a Completion: data or None, usage, raw text, the model that answered, its reasoning (or None)."""
         primary = self.profile.model_for(tier)
         text_user = user if isinstance(user, str) else "\n\n".join(user)
         native_schema = self.supports_schema(primary)
@@ -387,7 +410,8 @@ class LiteLLMBackend:
             except Exception as ex:  # noqa: BLE001
                 if _json_generation_failed(ex):
                     # same contract as invalid JSON: no data, the provider's message (with failed_generation) as raw
-                    return None, normalize_usage({}), f"provider rejected the JSON: {str(ex)[:2000]}", primary
+                    return Completion(None, normalize_usage({}), f"provider rejected the JSON: {str(ex)[:2000]}",
+                                      primary)
                 if _unavailable(ex):
                     from accum.llm_cache import LLMUnavailable
 
@@ -406,6 +430,7 @@ class LiteLLMBackend:
         hidden = getattr(resp, "_hidden_params", None) or {}
         served = hidden.get("litellm_model_name") or getattr(resp, "model", None) or primary
         usage = normalize_usage(getattr(resp, "usage", None) or {})
+        reasoning = reasoning_text(choice.message)
         if getattr(choice, "finish_reason", None) == "length":
-            return None, usage, "truncated at max_tokens", served
-        return parse_json(raw), usage, raw, served
+            return Completion(None, usage, "truncated at max_tokens", served, reasoning)
+        return Completion(parse_json(raw), usage, raw, served, reasoning)

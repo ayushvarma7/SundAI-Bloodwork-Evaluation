@@ -87,3 +87,10 @@ the extraction path, not its quality.
   effort. Claude keys are unchanged (plain model-id deployments); Groq keys changed only for the doctor tier. The
   `groq` doctor tier runs at `low` effort with `qwen/qwen3.8-27b` as fallback: at `medium` the 60 doctor calls of one
   eval spent ~2,000 output tokens each and exhausted gpt-oss-120b's 200k tokens/day free cap.
+* (VibeCoded PR-009) **Model log.** `LiteLLMBackend.complete_json` returns a `Completion` named tuple with the
+  model's reasoning (`message.reasoning_content`, else `message.reasoning`, else `thinking_blocks`; Groq gpt-oss
+  returns it even with a `json_schema` response format, Groq qwen returns none). New Part 2 cache entries keep
+  `reasoning`, `role` and `doctor_id` beside the answer (not in the key); the run store has a nullable
+  `calls.reasoning` column, added to existing stores with `ALTER TABLE` (rows stay append-only). The reasoning is
+  model output for people to read: it never enters another prompt, so Q1/Q2 isolation is unchanged. Readers:
+  `scripts/show_reasoning.py`, and the app's Run trail → Prompt viewer. The `claude` path does not record thinking yet.

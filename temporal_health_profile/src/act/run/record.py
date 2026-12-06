@@ -18,7 +18,7 @@ TABLES = {
     "calls": ("call_id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, role TEXT, doctor_id TEXT, pass_no INTEGER, "
               "model TEXT, prompt_version TEXT, prompt_hash TEXT, system TEXT, blocks TEXT, meta TEXT, response TEXT, "
               "tokens_in INTEGER, tokens_out INTEGER, cached_tokens INTEGER, latency_ms REAL, cache_hit INTEGER, "
-              "error TEXT, at TEXT, at_ns INTEGER"),
+              "error TEXT, at TEXT, at_ns INTEGER, reasoning TEXT"),
     "plans": "plan_id TEXT PRIMARY KEY, run_id TEXT, pass_no INTEGER, kind TEXT, body TEXT NOT NULL, at TEXT NOT NULL",
     "alerts": ("rule_id TEXT NOT NULL, snapshot_id TEXT NOT NULL, person_id TEXT, body TEXT, at TEXT, at_ns INTEGER, "
                "PRIMARY KEY (rule_id, snapshot_id)"),
@@ -26,6 +26,8 @@ TABLES = {
     "trigger_state": "seq INTEGER PRIMARY KEY AUTOINCREMENT, last_event_id INTEGER NOT NULL, at TEXT NOT NULL",
     "markers": "seq INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, name TEXT, at_ns INTEGER",
 }
+
+ADDED_COLUMNS = [("calls", "reasoning", "TEXT")]   # VibeCoded PR-009: the model's reasoning, when returned
 
 
 def sha(text: str) -> str:
@@ -42,6 +44,11 @@ class RunStore:
                             f"BEGIN SELECT RAISE(ABORT, '{name} is append-only'); END")
             self.db.execute(f"CREATE TRIGGER IF NOT EXISTS {name}_no_delete BEFORE DELETE ON {name} "
                             f"BEGIN SELECT RAISE(ABORT, '{name} is append-only'); END")
+        # columns added after a store was first created (old rows read NULL; no row is changed)
+        for table, col, decl in ADDED_COLUMNS:
+            have = {r[1] for r in self.db.execute(f"PRAGMA table_info({table})")}
+            if col not in have:
+                self.db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {decl}")
         self.db.commit()
 
     # ------------------------------------------------------------------ runs
@@ -88,20 +95,21 @@ class RunStore:
         with self.db:
             cur = self.db.execute(
                 "INSERT INTO calls (run_id, role, doctor_id, pass_no, model, prompt_version, prompt_hash, system, blocks, "
-                "meta, response, tokens_in, tokens_out, cached_tokens, latency_ms, cache_hit, error, at, at_ns) "
-                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "meta, response, tokens_in, tokens_out, cached_tokens, latency_ms, cache_hit, error, at, at_ns, "
+                "reasoning) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (run_id, req.role, req.meta.get("doctor_id"), int(req.meta.get("pass_no", 0)), res.model,
                  req.prompt_version, sha(text)[:16], req.system, json.dumps(req.blocks),
                  json.dumps({k: v for k, v in req.meta.items() if k not in ("manifest_facts",)}, default=str),
                  res.raw if res.raw is not None else json.dumps(res.data), int(u.get("input_tokens", 0)),
                  int(u.get("output_tokens", 0)), int(u.get("cache_read_input_tokens", 0)), res.latency_ms,
-                 int(res.cache_hit), res.error, now_utc().isoformat(), time.time_ns()))
+                 int(res.cache_hit), res.error, now_utc().isoformat(), time.time_ns(),
+                 getattr(res, "reasoning", None)))
         return int(cur.lastrowid)
 
     def calls(self, run_id: str | None = None) -> list[dict]:
         cols = ["call_id", "run_id", "role", "doctor_id", "pass_no", "model", "prompt_version", "prompt_hash", "system",
                 "blocks", "meta", "response", "tokens_in", "tokens_out", "cached_tokens", "latency_ms", "cache_hit",
-                "error", "at", "at_ns"]
+                "error", "at", "at_ns", "reasoning"]
         q = f"SELECT {', '.join(cols)} FROM calls" + (" WHERE run_id=?" if run_id else "") + " ORDER BY call_id"
         out = []
         for r in self.db.execute(q, (run_id,) if run_id else ()).fetchall():
