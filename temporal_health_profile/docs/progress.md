@@ -124,6 +124,6 @@ Step 7 now PASSes too (2026-12-07, after PR-012): all 7 steps pass on the fake m
    `tests/fixtures/llm_cache/part2/`) and `eval/part2/run_eval.py --model real`. Run SYN-003 three times uncached for
    the stability check (10.4).
 3. Rules team: ADR P2-001. The 12 of 30 real rules that can't fire (unmapped composite variables such as
-   `prediabetes`, `risk_factor`, `on_statin`) are **deferred** by the owner (2026-12-07). The `*` and pathway
-   questions are still open.
+   `prediabetes`, `risk_factor`, `on_statin`) are **deferred** by the owner (2026-12-07), and so is the `*` wildcard
+   question (2026-12-08, ADR P2-002). The other questions to the rules team (ADR P2-001 section 4) are still open.
 4. ADR P2-012 open items (NHANES reference ranges, cycle-precision windows); ADR P2-009 card versions.

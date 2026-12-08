@@ -134,8 +134,8 @@ That is 12 of 30 rules. The remaining 18 (including `GLY_SAFETY`, the `DM_RANGE_
 
 **Deferred (owner, 2026-12-07; VibeCoded PR-011).** Nothing rules-related changes for now: the rules track is
 meant to be messy. The 12 rules stay unable to fire in Part 2. Their composite variables stay unmapped in
-`config/variables.yaml`, and `load_config()` keeps warning at startup. The open questions on `*` and `pathway`
-below are unchanged.
+`config/variables.yaml`, and `load_config()` keeps warning at startup. The `*` question (open question 3 below,
+and ADR P2-002) was deferred too, on 2026-12-08 (VibeCoded PR-014). The other open questions below are unchanged.
 
 ### 1.6 Meaning of `pathway`
 
@@ -232,7 +232,7 @@ can be deleted once nothing refers to it.
 2. **A path argument.** Could `load_rules(rules_dir=None)` and `evaluate_rules(env, rules=None)` take an optional
    table? The shim would then drop its `RULES_DIR` override.
 3. **`*` in `tests`.** We read it as "test optional" (notes.md) and the merge key skips it. Confirm it never means
-   "any test".
+   "any test". *Deferred by the owner, 2026-12-08 (VibeCoded PR-014; see ADR P2-002).*
 4. **Blood pressure.** Your `sbp`/`dbp` are the **mean** of a panel's readings; Part 2 uses the latest reading in
    180 days. Which do you intend for the rules?
 5. **Composites.** Should Part 2 build `prediabetes`, `glycemia_normal`, `risk_factor`, `cv_risk_factor`,

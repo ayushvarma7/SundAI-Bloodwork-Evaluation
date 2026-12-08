@@ -1,6 +1,6 @@
 # ADR P2-002: Seat and triage conditions, and the `*` wildcard in consolidation
 
-Status: accepted (evaluator) · open (wildcard scope, needs a human decision) · 2026-11-29 · designdoc2 5.7, P2-5,
+Status: accepted (evaluator) · wildcard scope deferred by the owner 2026-12-08 (VibeCoded PR-014) · 2026-11-29 · designdoc2 5.7, P2-5,
 P2-11
 
 ## 1. Seat and triage conditions
@@ -71,3 +71,9 @@ create a conflict the final loop has to route. Options for the human:
 3. Keep the spec as written and accept the extra conflicts.
 
 The rules team should also confirm `*` never means "any test" (ADR P2-001, open question 3).
+
+**Deferred (owner, 2026-12-08; VibeCoded PR-014).** This is rules-related, and nothing rules-related changes for
+now (the owner's decision of 2026-12-07; see ADR P2-011 and P2-001). Consolidation keeps the spec reading described
+above, so option 3 is what runs: a `(family, *)` rule item links to any panel item of the same family, and the
+occasional extra `incompatible` conflict this creates is accepted and routed by the final loop. Tests C4 and C5
+still hold (symmetric, nothing dropped).
