@@ -259,3 +259,73 @@ def test_invented_card_citation_is_kept_but_marked_unverified(lab_view, p2cfg, t
     items = {it["item_id"]: it for it in plan["items"]}
     assert rep["unverified"] == {"lifestyle:diet": ["cite_unresolved"]}
     assert items["lifestyle:diet"]["unverified"] == ["cite_unresolved"] and "unverified" not in items["test:alt"]
+
+
+# ----------------------------------------------------------------------------- PR-013: stale person text
+
+
+def _referral_plan(view):
+    from act.llm_track.person_text import template
+
+    it = item("visit:genetic_counselling", "referral", "genetic_counselling", [alias(view, "c.hba1c")],
+              priority="routine", retest=None, text=None)
+    it["person_text"] = template(it)            # what the panel adjudicator writes for a referral
+    return plan_of(it)
+
+
+def _patch_to_no_action(view, with_text: str | None = None):
+    rep = {"item_id": "visit:genetic_counselling", "action_type": "no_action", "target": "genetic_counselling",
+           "priority": "routine", "retest_days": None, "why": "referral already on record",
+           "cites": [alias(view, "c.hba1c")]}
+    if with_text:
+        rep["person_text"] = with_text
+    return FakeLLM({"rules": [{"match": {"role": "patch"}, "respond": {"replacements": [rep]}}]})
+
+
+def test_pr013_patch_that_changes_the_action_regenerates_the_person_text(lab_view, p2cfg, tmp_path):
+    """Live SYN-002 on Groq (PR-012): a blocked referral was patched to no_action, but kept the referral's text."""
+    plan = _referral_plan(lab_view)
+    assert plan["items"][0]["person_text"] == "Your clinician suggests seeing a genetic counselling specialist."
+    gw, _ = gateway(tmp_path, _patch_to_no_action(lab_view), p2cfg)
+    rep = verify_and_patch(lab_view, plan, gw, p2cfg, mode="wellness", depth="small", run_critic=False)
+    [it] = plan["items"]
+    assert rep["patched"] == ["visit:genetic_counselling"] and rep["unverified"] == {}
+    assert it["action_type"] == "no_action"
+    assert it["person_text"] == "Nothing needs to be done about genetic counselling right now."
+    assert it["family"] == p2cfg.family("no_action")
+    assert it["item_id"] == it["key"] == "visit:genetic_counselling"          # ids stay stable
+    assert "person_text regenerated after the action changed" in it["notes"]
+
+
+def test_pr013_patch_that_writes_its_own_text_keeps_it(lab_view, p2cfg, tmp_path):
+    plan = _referral_plan(lab_view)
+    own = "Your counselling visit is already arranged; nothing more is needed now."
+    gw, _ = gateway(tmp_path, _patch_to_no_action(lab_view, with_text=own), p2cfg)
+    verify_and_patch(lab_view, plan, gw, p2cfg, mode="wellness", depth="small", run_critic=False)
+    assert plan["items"][0]["person_text"] == own
+
+
+def test_pr013_verifier_flags_text_left_from_another_action(lab_view, p2cfg):
+    from act.llm_track.person_text import template
+
+    v = Verifier(lab_view, p2cfg, mode="clinical", depth="full")
+    cite = [alias(lab_view, "c.hba1c")]
+    stale = item("x", "no_action", "genetic_counselling", cite, priority="routine", retest=None,
+                 text="Your clinician suggests seeing a genetic counselling specialist.")
+    own = item("y", "no_action", "genetic_counselling", cite, priority="routine", retest=None)
+    own["person_text"] = template(own)
+    written = item("z", "no_action", "genetic_counselling", cite, priority="routine", retest=None,
+                   text="Your counselling visit is already arranged.")
+    reasons = {(x["item_id"], x["reason"]) for x in v.verify(plan_of(stale, own, written))}
+    assert ("x", "stale_person_text") in reasons
+    assert not {r for r in reasons if r[0] in ("y", "z") and r[1] == "stale_person_text"}
+
+
+def test_pr013_patch_that_echoes_the_old_text_is_regenerated_too(lab_view, p2cfg, tmp_path):
+    """What the Groq patch model actually did: changed the action, returned the old referral text unchanged."""
+    plan = _referral_plan(lab_view)
+    echoed = plan["items"][0]["person_text"]
+    gw, _ = gateway(tmp_path, _patch_to_no_action(lab_view, with_text=echoed), p2cfg)
+    rep = verify_and_patch(lab_view, plan, gw, p2cfg, mode="wellness", depth="small", run_critic=False)
+    assert plan["items"][0]["person_text"] == "Nothing needs to be done about genetic counselling right now."
+    assert rep["unverified"] == {} and len(rep["rounds"]) == 2           # one patch call, no second round needed

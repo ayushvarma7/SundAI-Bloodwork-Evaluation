@@ -8,6 +8,7 @@ import re
 from accum.models import utc
 from act.context.matcher import hpo_codes
 from act.llm_track.digest import hyp_key, norm_name
+from act.llm_track.person_text import stale_template
 
 NO_CITE_OK = {"no_action", "ask_patient"}
 QUICK_OK = {"lifestyle", "monitor", "no_action"}
@@ -81,6 +82,10 @@ class Verifier:
         hits = banned_hits(it.get("person_text") or "", cfg.banned, self.mode)
         if hits:
             out.append({"item_id": iid, "reason": "banned_phrase", "detail": hits, "fix": "patch"})
+        stale = stale_template(it)
+        if stale:
+            out.append({"item_id": iid, "reason": "stale_person_text", "fix": "patch",
+                        "detail": f"person_text is the {stale} template, but the action is {it.get('action_type')}"})
         at = it.get("action_type")
         screening_cited = any(c.startswith("card:") and (self.card_ids.get(c[5:]) or {}).get("domain") == "screening"
                               for c in cites)

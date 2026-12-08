@@ -7,8 +7,8 @@ def humanize(target: str) -> str:
     return (target or "").replace("_", " ").strip() or "this"
 
 
-def template(item: dict) -> str:
-    at, t, rd = item.get("action_type"), humanize(item.get("target")), item.get("retest_days")
+def _templates(item: dict) -> dict[str, str]:
+    t, rd = humanize(item.get("target")), item.get("retest_days")
     when = f" in about {rd} days" if rd else ""
     return {
         "repeat_test": f"Please repeat the {t} test{when} so your clinician can compare results.",
@@ -21,4 +21,22 @@ def template(item: dict) -> str:
         "urgent_care": "Please seek care today.",
         "ask_patient": f"Your care team has a question for you about {t}.",
         "no_action": f"Nothing needs to be done about {t} right now.",
-    }.get(at, f"Please talk through {t} with your clinician.")
+    }
+
+
+def template(item: dict) -> str:
+    return _templates(item).get(item.get("action_type"),
+                                f"Please talk through {humanize(item.get('target'))} with your clinician.")
+
+
+def stale_template(item: dict) -> str | None:
+    """The action type whose template the item's person_text is, when that is not the item's own action type: text
+    left over from before the action changed (VibeCoded PR-013). None when the text is the item's own template or
+    not a template at all (model-written text is not judged here)."""
+    text = (item.get("person_text") or "").strip()
+    if not text:
+        return None
+    for at, tpl in _templates(item).items():
+        if at != item.get("action_type") and text == tpl:
+            return at
+    return None

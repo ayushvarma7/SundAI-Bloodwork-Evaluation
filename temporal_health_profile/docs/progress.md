@@ -58,7 +58,7 @@ Last updated 2026-11-29. Same isolated environment (`.venv`, FalkorDB on 6390). 
 Part 2 test ran on the scripted fake model (designdoc2 10.3). The `llm`-marked real-model tests (D5, F10) are
 written and skip until a key or cached responses exist.
 
-Test run (`pytest -m "not slow"`, whole project, 2026-12-07): **346 passed, 26 skipped, 1 xfailed, 0 failed**
+Test run (`pytest -m "not slow"`, whole project, 2026-12-07): **350 passed, 26 skipped, 1 xfailed, 0 failed**
 (the 2 extra skips are the opt-in live Ollama tests). The 24 skips
 need the API key. The 1 xfail is SYN-001's scenario conflict in ADR P2-011 (left failing on purpose, not weakened).
 Protected rules-track files (`../backend/app/guideline`, `../rules`) are hashed before and after the session (X4):
@@ -93,7 +93,8 @@ braces; the final adjudicator prompt leaked which position was the rule (conflic
 snapshot counted as "no change"; a double re-run could drop the panel position; triage sent rare clusters to the
 quick pass; HbA1c drift was measured on mmol/mol (affine unit, false RCV trend); questions to the person were not
 free in test ranking; snapshot ids hashed a random per-ingestion run id (cache could never replay); review
-rule-outs and confirms triggered runs; uncited wellness statements passed verification.
+rule-outs and confirms triggered runs; uncited wellness statements passed verification; a patched item kept the
+person-facing text of its old action, so a blocked referral still read "suggests seeing a specialist" (PR-013).
 
 ## Eval (`eval/part2/run_eval.py --model fake --nhanes-n 200`, NHANES test split since ADR P2-014)
 

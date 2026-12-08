@@ -10,6 +10,7 @@ from act import prompt_files
 from act.llm.client import LLMRequest
 from act.llm_track.critic import critic
 from act.llm_track.panel_adjudicator import _fact_contents
+from act.llm_track.person_text import stale_template, template
 from act.llm_track.verify import Verifier, apply_removals
 
 SCHEMA = {"type": "object", "additionalProperties": False, "required": ["replacements"],
@@ -58,10 +59,22 @@ def patch_once(view, plan: dict, violations: list[dict], gw, cfg, *, pass_no: in
         if loc is None or rep["item_id"] not in by_item:
             continue
         coll, i = loc
-        new = copy.deepcopy(plan[coll][i])
+        old = plan[coll][i]
+        new = copy.deepcopy(old)
         for k, v in rep.items():
             if k in EDITABLE:
                 new[k] = v
+        if coll == "items" and (new.get("action_type"), new.get("target")) != (old.get("action_type"), old.get("target")):
+            # the action changed: text and family written for the old action no longer apply (PR-013). item_id and key
+            # stay as they are, because supporters, resolution notes and reports refer to them; consolidation
+            # recomputes the family from action_type when it matches.
+            new["family"] = cfg.family(new.get("action_type"))
+            # live (Groq, SYN-002): the patch model echoed the old referral text back unchanged, so "missing" is
+            # not enough; also regenerate when the text is unchanged or is another action's template
+            text = rep.get("person_text")
+            if not text or text == old.get("person_text") or stale_template(new):
+                new["person_text"] = template(new)
+                new.setdefault("notes", []).append("person_text regenerated after the action changed")
         new.setdefault("notes", []).append(f"patched (pass {pass_no})")
         plan[coll][i] = new
         changed.append(rep["item_id"])
