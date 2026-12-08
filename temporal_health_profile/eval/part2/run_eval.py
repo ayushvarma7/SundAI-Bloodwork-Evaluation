@@ -74,9 +74,10 @@ ROUTING_TYPES = {"depth", "mode", "seat", "seat_doctor", "alert_before_llm", "ru
 # no rule can fire. The eval therefore runs NHANES adults at the end of the first cycle year.
 NHANES_VALID_AT = datetime(2017, 12, 31, 12, tzinfo=timezone.utc)
 AGE_BANDS = [(18, 39, "18-39"), (40, 59, "40-59"), (60, 200, "60+")]
-# The two KNOWN scenario/rules-track conflicts (ADR P2-011, tests/part2/test_p2_scenarios.py). They are counted as
-# misses in recall like any other miss; this list only labels them in the report.
-KNOWN_CONFLICT = {("SYN-001", "rule_entry", "DM_RANGE_A1C"), ("SYN-002", "cites_concept", None)}
+# The KNOWN scenario/rules-track conflict (ADR P2-011, tests/part2/test_p2_scenarios.py), deferred by the owner. It
+# is counted as a miss in recall like any other miss; this list only labels it in the report. (SYN-002's conflict
+# was resolved by VibeCoded PR-012.)
+KNOWN_CONFLICT = {("SYN-001", "rule_entry", "DM_RANGE_A1C")}
 
 
 @dataclass

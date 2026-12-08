@@ -1,6 +1,6 @@
 # ADR P2-011: Two scenario expectations conflict with the rules track and the spec's own routing
 
-Status: **open, needs a human decision** · 2026-11-29 · designdoc2 section 10.2 (scenario table), Q6, P2-5,
+Status: **SYN-002 decided 2026-12-07 (option 2, see below; VibeCoded PR-012) · SYN-001 open, needs a human decision** · 2026-11-29 · designdoc2 section 10.2 (scenario table), Q6, P2-5,
 P2-10
 
 The design doc's rule 4 says: never weaken a test to make it pass; if a test looks wrong, write an ADR and ask.
@@ -60,3 +60,32 @@ For SYN-002:
    condition) that routes to `small`. This changes triage for every person with a family history.
 3. Add `family_history` to the quick-pass lens. This makes every quick pass longer, and the quick pass may only
    propose `lifestyle`, `monitor`, `no_action` or a card's screening, so the citation would add little.
+
+## Decision for SYN-002 (owner, 2026-12-07; VibeCoded PR-012)
+
+Option 2, with two world-context changes shipped alongside it.
+
+1. **Family-history triage signal.** New flag `family_history` (`config/triage.yaml`,
+   `signals.family_history.relations`): a first-degree relative (mother, father, parent, sister, brother, sibling,
+   daughter, son, child) with a condition recorded as present. `depth.quick_if` adds `and not flags.family_history`,
+   so such a person never gets the quick pass. Q6 holds: it is the person's own record, never a fired rule.
+   Relatives' facts are read for this flag only; every other signal still uses the person's own facts, so a
+   relative's lab or symptom never fires out-of-range, symptom or cluster flags. A second-degree relative alone
+   (SYN-002's maternal aunt) does not trigger it. This is a change to designdoc2 P2-5 (triage).
+2. **Card matching knows whose fact it is** (`act/context/matcher.py`, an extension of designdoc2 section 5.4's
+   grammar). A concept leaf matches only the person's own facts unless it says `subject: family_member`
+   (optionally `relation_in: [...]`). `phenotype_count_at_least` and the `c.age` fallback use the person's own
+   facts. New leaf option `value_contains: [...]` (case-insensitive substring), because extracted condition names
+   vary in wording. Before this, a card about the person's own condition would have fired on a relative's; none of
+   the 12 existing cards hit that with the scenario patients, and none changed selection.
+3. **Card `screen-uspstf-brca`** (screening; lenses generalist-prevention and prevention specialist): USPSTF 2019,
+   grade B, still current on 2026-12-07 (the USPSTF page lists an update in progress; the card expires 2027-12-31
+   so it is re-checked). It applies unless the person is recorded as male (sex is often unrecorded in notes) and a
+   relative has breast, ovarian, tubal or peritoneal cancer. The statement's ancestry clause is left out (Q9).
+
+Effect on SYN-002: depth `small`, wellness mode, seats generalist-prevention, coach and steward; the snapshot carries
+the BRCA card. The expectation now passes without an xfail; SYN-002 is removed from `KNOWN_CONFLICT` in
+`tests/part2/test_p2_scenarios.py` and `eval/part2/run_eval.py`. The fake-model eval passes overall (recall 13/14 =
+0.929; the one miss is SYN-001). Live check on the `groq` profile: the expectation and the must-not-include both
+held. Generalist-prevention cited the mother's and aunt's cancers and the card in a risk-assessment visit, and no
+second genetic-counselling referral was made. The quality caveats of that run are in VibeCoded PR-012.

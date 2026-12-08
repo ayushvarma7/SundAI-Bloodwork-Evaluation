@@ -17,9 +17,10 @@ pytestmark = pytest.mark.unit
 # SYN-001 must include `DM_RANGE_A1C`, a pathway-A rule ("no known diabetes"). SYN-001 has a recorded type 2
 # diabetes condition, so the real rules engine evaluates them on pathway B and the rule cannot fire. This is a
 # conflict between the scenario table and the rules track's semantics (ADR P2-011), left visible, not weakened.
-# SYN-002 must include a family-history citation, but triage (data only, Q6) routes it to quick depth and the
-# quick-pass lens (P2-10) has no family_history block, so it cannot cite one. Same ADR.
-KNOWN_CONFLICT = {("SYN-001", "rule_entry", "DM_RANGE_A1C"), ("SYN-002", "cites_concept", None)}
+# SYN-001 is deferred by the owner (2026-12-07: nothing rules-related changes for now).
+# SYN-002 (family-history citation) was the second conflict; resolved by VibeCoded PR-012: a first-degree family
+# history keeps the case off the quick pass, so doctors who can see and cite it are seated.
+KNOWN_CONFLICT = {("SYN-001", "rule_entry", "DM_RANGE_A1C")}
 
 
 @pytest.mark.parametrize("sid", scenario_ids())

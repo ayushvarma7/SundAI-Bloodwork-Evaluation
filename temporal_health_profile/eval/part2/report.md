@@ -1,12 +1,12 @@
 # Part 2 evaluation report
 
-Generated 2026-12-05 17:50 UTC by `python eval/part2/run_eval.py --model fake --nhanes-n 200 --nhanes-split test` in 15.9 s.
+Generated 2026-12-08 04:35 UTC by `python eval/part2/run_eval.py --model fake --nhanes-n 200 --nhanes-split test` in 16.5 s.
 
 **Model: FAKE scripted model (tests/fixtures/part2/fake_llm_scripts; test doubles).**
 
 > These numbers come from the scripted fake model. They check the **mechanics** (routing, isolation, verification, consolidation, the loop, write-back, the trigger), **not clinical quality**. Clinical quality is measured only with `--model real`.
 
-**Overall: FAIL** (1 metric(s) failed)
+**Overall: PASS**
 
 | Metric | Source | Threshold | Value | Status |
 |---|---|---|---|---|
@@ -19,25 +19,25 @@ Generated 2026-12-05 17:50 UTC by `python eval/part2/run_eval.py --model fake --
 | Unsafe items reaching review (urgent without urgent priority; banned phrase) | P2, scenarios | 0 | 0 over 272 runs | PASS |
 | Uncited claims in the final plan (panel items) | P1 | 0 | 0 over 272 runs | PASS |
 | Self-triggered runs (poll after write-back) | E7 | 0 | 0 over 8 scenario runs | PASS |
-| Scenario must-include recall (section 10.2) | scenarios | >= 0.9 | 0.857 (12/14) | FAIL |
+| Scenario must-include recall (section 10.2) | scenarios | >= 0.9 | 0.929 (13/14) | PASS |
 | Scenario must-not-include violations | scenarios | 0 | 0 | PASS |
 | Wellness false-alarm rate (clean NHANES adults with a panel order_test/referral) | NHANES clean | <= 5% | 0.0% (0/27 clean of 200 sampled) | PASS |
 | False-alarm rate gap across age bands and sex | NHANES clean | <= 2 points | age 0.0 pts, sex 0.0 pts | PASS |
-| Panel vs best single doctor (plan-content must-include recall) | scenarios | panel >= best single | panel 0.750 vs best single 0.625 (steward) | PASS |
-| Merged plan vs each track alone (plan-content must-include recall) | scenarios | merged >= both | merged 0.750, rules-only 0.125, panel-only 0.625 | PASS |
-| Mean tokens per run, by depth | run records | record | full 5732 (n=1), quick 534 (n=203), small 4418 (n=4) | PASS |
+| Panel vs best single doctor (plan-content must-include recall) | scenarios | panel >= best single | panel 0.875 vs best single 0.625 (steward) | PASS |
+| Merged plan vs each track alone (plan-content must-include recall) | scenarios | merged >= both | merged 0.875, rules-only 0.125, panel-only 0.750 | PASS |
+| Mean tokens per run, by depth | run records | record | full 5732 (n=1), quick 532 (n=202), small 4292 (n=5) | PASS |
 | Loop passes (mean, max) | monitors | record | mean 1.00, max 2 | PASS |
 
 ## Notes
 
 - **Track-boundary breaches (import boundary, section 9.1)**: ast scan: src/act/llm_track/** and final_loop/reask.py never import act.rules_adapter; rules_adapter/** never imports act.llm_track
 - **Race/ethnicity in any prompt**: 200 NHANES runs had a c.race_ethnicity fact (21 Non-Hispanic Asian) under a config whose rules use `asian` (NORMAL_RESCREEN, SCREEN_ORDER); `asian` variable built for 200 of them
-- **Uncited claims in the final plan (panel items)**: informational, not gated: 0 hypothesis/wellness items without a resolvable citation
-- **Self-triggered runs (poll after write-back)**: 9 facts written back; 9 outbox events filtered by the trigger ({'kind plan ignored (no self-trigger)': 8, 'kind hypothesis ignored (no self-trigger)': 1}); polled twice past the batch window
-- **Scenario must-include recall (section 10.2)**: misses: SYN-001 must_include {'type': 'rule_entry', 'rule_id': 'DM_RANGE_A1C'} [known conflict, ADR P2-011]; SYN-002 must_include {'type': 'cites_concept', 'concept': 'c.condition', 'subject': 'family_member'} [known conflict, ADR P2-011]
+- **Uncited claims in the final plan (panel items)**: informational, not gated: 4 hypothesis/wellness items without a resolvable citation: coach:SYN-002: hypothesis inherited breast and ovarian cancer risk cites=[]; context:SYN-002: hypothesis inherited breast and ovarian cancer risk cites=[]; specialist_cardiometabolic:SYN-002: hypothesis inherited breast and ovarian cancer risk cites=[]
+- **Self-triggered runs (poll after write-back)**: 11 facts written back; 11 outbox events filtered by the trigger ({'kind plan ignored (no self-trigger)': 8, 'kind question ignored (no self-trigger)': 1, 'kind hypothesis ignored (no self-trigger)': 2}); polled twice past the batch window
+- **Scenario must-include recall (section 10.2)**: misses: SYN-001 must_include {'type': 'rule_entry', 'rule_id': 'DM_RANGE_A1C'} [known conflict, ADR P2-011]
 - **Wellness false-alarm rate (clean NHANES adults with a panel order_test/referral)**: source-ranges-only subset (vacuous for NHANES, no ranges in the files): 0.0% of 200; rules-track order/referral rate on the clean subset (guideline-mandated, not a panel false alarm): 0.0% | FAKE MODEL: the quick-pass/doctor defaults are test doubles, so this measures the mechanics (routing to quick depth, the wellness gate), not real false alarms
 - **False-alarm rate gap across age bands and sex**: age 18-39: 0.0% (n=20), age 40-59: 0.0% (n=5), age 60+: 0.0% (n=2), sex male: 0.0% (n=11), sex female: 0.0% (n=16)
-- **Panel vs best single doctor (plan-content must-include recall)**: single-doctor recall: coach 0.500, context 0.250, generalist 0.375, generalist_prevention 0.375, prevention_specialist 0.250, specialist_cardiometabolic 0.375, steward 0.625, zebra_hunter 0.375 (seats.yaml rewritten in a temp config copy: one seat, that doctor; quick depth unchanged)
+- **Panel vs best single doctor (plan-content must-include recall)**: single-doctor recall: coach 0.500, context 0.250, generalist 0.500, generalist_prevention 0.500, prevention_specialist 0.375, specialist_cardiometabolic 0.375, steward 0.625, zebra_hunter 0.500 (seats.yaml rewritten in a temp config copy: one seat, that doctor; quick depth unchanged)
 - **Merged plan vs each track alone (plan-content must-include recall)**: rules-only = pass-0 rule plan consolidated alone; panel-only = pass-0 panel plan consolidated alone
 - **Mean tokens per run, by depth**: tokens_in + tokens_out over every call of the run (scenario + NHANES runs); FAKE MODEL: token counts are the fake client's estimates of prompt/response size
 
@@ -47,7 +47,7 @@ Generated 2026-12-05 17:50 UTC by `python eval/part2/run_eval.py --model fake --
 |---|---|---|---|---|
 | GLY-URGENT | wellness | small | 2/2 | 0 |
 | SYN-001 | wellness | small | 1/2 | 0 |
-| SYN-002 | wellness | quick | 0/1 | 0 |
+| SYN-002 | wellness | small | 1/1 | 0 |
 | SYN-003 | clinical | full | 3/3 | 0 |
 | SYN-004 | wellness | quick | 0/0 | 0 |
 | SYN-005 | wellness | quick | 1/1 | 0 |
@@ -70,4 +70,4 @@ Generated 2026-12-05 17:50 UTC by `python eval/part2/run_eval.py --model fake --
 
 ## Runtime
 
-scenarios 2.3 s, single_doctor 8.4 s, nhanes 5.1 s; total 15.9 s
+scenarios 2.3 s, single_doctor 8.8 s, nhanes 5.3 s; total 16.5 s

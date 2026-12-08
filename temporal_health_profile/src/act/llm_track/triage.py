@@ -97,6 +97,11 @@ def triage(facts: list[dict], concepts: dict[str, dict], cards: list[str], basel
     unexplained = (len(codes) >= int(uc["min_findings"]) and top >= float(uc["min_rare_score"])
                    and span >= int(uc["persist_days"]))
     cm = set(sig.get("cardiometabolic_concepts", []))
+    # family history (PR-012): relatives' facts are read for this flag only; every other signal above uses the
+    # person's own facts (ev), so a relative's lab or symptom never makes the person's flags fire.
+    rel = {str(r).strip().lower() for r in (sig.get("family_history") or {}).get("relations", [])}
+    family = [f for f in facts if f.get("subject") == "family_member" and f.get("assertion") == "present"
+              and f.get("kind") not in INFERRED and str(f.get("relation") or "").strip().lower() in rel]
     flags = {
         "any_out_of_range": bool(latest_oor),
         "confirmed_abnormal": bool(confirmed),
@@ -106,6 +111,7 @@ def triage(facts: list[dict], concepts: dict[str, dict], cards: list[str], basel
         "unexplained_cluster": unexplained,
         "cardiometabolic_signal": bool((latest_oor | beyond | confirmed) & cm),
         "has_goals": any(f["concept_id"] == "c.goal" and f.get("assertion") == "present" for f in ev),
+        "family_history": bool(family),
     }
     env = {"flags": flags}
     clinical = evaluate(cfg_triage["mode"]["clinical_if"], env)

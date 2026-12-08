@@ -4,10 +4,17 @@ Grammar: all / any / not, and leaves:
   {concept, assertion}                 a fact for the concept exists with that assertion
   {concept, value_in}                  a present fact's value is in the list (dict values: any string field)
   {concept, attr, value_in}            a present fact's value[attr] or attributes[attr] is in the list
+  {concept, value_contains}            a present fact's value contains one of the strings (case-insensitive;
+                                       dict values: any string field). For free-text names that vary in wording
   {concept, op, value, unit?}          numeric comparison (c.age falls back to c.date_of_birth at valid_at)
   within_days: N                       restricts any concept leaf to facts with valid_from in the last N days
   {season_in: [months]}                the snapshot's valid_at month
   {phenotype_count_at_least: N}        N or more distinct present findings carrying an HPO code (ADR P2-004)
+Whose fact (VibeCoded PR-012, ADR P2-011): a concept leaf matches only the person's own facts, unless it says
+  subject: family_member              then only relatives' facts, optionally narrowed by
+  relation_in: [mother, sister, ...]  the fact's relation (case-insensitive)
+so a card about the person's own condition never fires on a relative's. Phenotype counts use the person's own
+findings only.
 Missing facts never match. Returns (matched, number of leaves matched) for specificity ordering.
 """
 from __future__ import annotations
@@ -53,20 +60,35 @@ def hpo_codes(f: dict, concepts: dict[str, dict]) -> list[str]:
     return out
 
 
+def _subject(f: dict) -> str:
+    return f.get("subject") or "patient"
+
+
+def _whose(cond: dict, facts: list[dict]) -> list[dict]:
+    """The facts a leaf may look at: the person's own, or relatives' when the leaf says subject: family_member."""
+    want = cond.get("subject", "patient")
+    out = [f for f in facts if _subject(f) == want]
+    if want == "family_member" and cond.get("relation_in"):
+        rel = {str(r).strip().lower() for r in cond["relation_in"]}
+        out = [f for f in out if str(f.get("relation") or "").strip().lower() in rel]
+    return out
+
+
 def _leaf(cond: dict, facts: list[dict], at: datetime, concepts: dict) -> bool:
     if "season_in" in cond:
         return at.month in [int(m) for m in cond["season_in"]]
     if "phenotype_count_at_least" in cond:
-        codes = {c for f in facts if f.get("assertion") == "present" for c in hpo_codes(f, concepts)}
+        codes = {c for f in facts if f.get("assertion") == "present" and _subject(f) == "patient"
+                 for c in hpo_codes(f, concepts)}
         return len(codes) >= int(cond["phenotype_count_at_least"])
     cid = cond["concept"]
-    cands = [f for f in facts if f["concept_id"] == cid]
+    cands = [f for f in _whose(cond, facts) if f["concept_id"] == cid]
     if "within_days" in cond:
         lo = at - timedelta(days=int(cond["within_days"]))
         cands = [f for f in cands if f.get("valid_from") and lo <= utc(f["valid_from"]) <= at]
     if "op" in cond:
-        if cid == "c.age" and not cands and "within_days" not in cond:
-            a = age_at(facts, at)
+        if cid == "c.age" and not cands and "within_days" not in cond and cond.get("subject", "patient") == "patient":
+            a = age_at([f for f in facts if _subject(f) == "patient"], at)
             return a is not None and _OPS[cond["op"]](a, float(cond["value"]))
         for f in cands:
             v = f.get("value")
@@ -94,6 +116,14 @@ def _leaf(cond: dict, facts: list[dict], at: datetime, concepts: dict) -> bool:
             else:
                 vals = _strings(f.get("value"))
             if any(s.strip().lower() in wanted for s in vals):
+                return True
+        return False
+    if "value_contains" in cond:
+        needles = [str(x).strip().lower() for x in cond["value_contains"]]
+        for f in cands:
+            if f.get("assertion") != "present":
+                continue
+            if any(n in s.lower() for s in _strings(f.get("value")) for n in needles):
                 return True
         return False
     if "assertion" in cond:

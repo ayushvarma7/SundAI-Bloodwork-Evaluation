@@ -1,0 +1,24 @@
+card_id: screen-uspstf-brca
+version: 1
+type: soft
+domain: screening
+lenses: [generalist_prevention, prevention_specialist]
+# VibeCoded PR-012 (ADR P2-011). Matches a relative's cancer, never the person's own (subject: family_member).
+# The 2019 statement also names ancestry; that clause is left out on purpose (Q9: race and ethnicity never reach a
+# prompt). The USPSTF page lists an update in progress: re-check before expires_at.
+applies_when:
+  all:
+    - {not: {concept: c.sex, value_in: [male]}}      # women; sex is often unrecorded in notes, so only a recorded male excludes
+    - {concept: c.condition, subject: family_member,
+       value_contains: [breast cancer, breast carcinoma, ovarian cancer, ovarian carcinoma, fallopian tube cancer,
+                        tubal cancer, peritoneal cancer]}
+text: >
+  USPSTF: women with a family history of breast, ovarian, tubal or peritoneal cancer should have a brief familial
+  risk assessment. If it is positive, offer genetic counselling, then genetic testing if counselling supports it.
+  Not advised routinely for women without such a history.
+effect: "family history of these cancers: risk assessment, then counselling if positive (not a repeat referral)"
+source: "USPSTF BRCA-Related Cancer: Risk Assessment, Genetic Counseling, and Genetic Testing (2019), grade B"
+url: https://www.uspreventiveservicestaskforce.org/uspstf/recommendation/brca-related-cancer-risk-assessment-genetic-counseling-and-genetic-testing
+evidence_grade: B
+valid_from: 2023-01-01
+expires_at: 2027-12-31

@@ -14,6 +14,6 @@ rules:
       needs: []
       blind_spots: []
       wellness: null
-# Triage routes SYN-002 to quick depth (nothing out of range, no new symptoms), and the quick-pass lens has no
-# family-history block, so no quick-pass output can cite a family-history fact (ADR P2-011). The default fake
-# quick pass is used; the doctor rule above applies when the scenario is forced to small depth.
+# A first-degree family history (her mother) keeps SYN-002 off the quick pass (triage flag family_history,
+# VibeCoded PR-012), so it runs at small depth and the doctor rule above applies. Before PR-012 it went to the quick
+# pass, whose lens has no family-history block (ADR P2-011).
