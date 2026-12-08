@@ -1,6 +1,7 @@
 """Part 2 review page (designdoc2 P2-13): a clinician reviews one consolidated plan and submits decisions.
 
-Urgent alerts banner; entries grouped by label with priority, timing, text, citations (opening the source fact
+Urgent alerts banner; a retraction banner when the plan cites a fact retracted since the run (PR-010, with a note on
+each affected entry and hypothesis); entries grouped by label with priority, timing, text, citations (opening the source fact
 and span); per entry accept / edit / reject (reason required) / defer; hypotheses confirm / rule out / keep open;
 fact corrections, added findings, field requests, rule flags, card feedback, added actions; release to person;
 submit. A "Person view preview" mode shows exactly what the person would see.
@@ -21,6 +22,7 @@ from act.review.decisions import (CORRECTION_KINDS, HYP_DECISIONS, ITEM_DECISION
                                   PERSON_SECTIONS, RunView, build_decision, delivery_status, empty_state,
                                   hypothesis_ids, load_run, merged_alias, person_preview, submit,
                                   validate_state)
+from act.review.retraction_impact import APPROVED, describe, run_findings  # noqa: E402
 from act.review.ui_common import citation, get_workspace, pick_run, seed_button  # noqa: E402
 
 LABEL_TITLES = {"guideline+panel": "Guideline and panel agree", "guideline": "Guideline only",
@@ -121,6 +123,30 @@ def render_banner(ws, rv: RunView) -> None:
         st.error("URGENT ALERTS (already sent before any doctor ran)\n\n" + "\n\n".join(f"- {x}" for x in lines))
 
 
+def retraction_notes(ws, rv: RunView) -> dict[tuple[str, str], list]:
+    """(item kind, item id) -> findings: plan items that cite a fact retracted since the run (PR-010)."""
+    out: dict[tuple[str, str], list] = {}
+    for f in run_findings(ws.ctx, rv):
+        out.setdefault((f.item_kind, f.item_id), []).append(f)
+    return out
+
+
+def render_retraction_banner(notes: dict) -> None:
+    if not notes:
+        return
+    findings = [f for fs in notes.values() for f in fs]
+    facts = sorted({describe(f.retraction) for f in findings})
+    approved = sum(f.level == APPROVED for f in findings)
+    st.error(f"RETRACTED EVIDENCE: {len(notes)} item(s) in this plan cite a fact that has been retracted since the run"
+             + (f" ({approved} already approved)" if approved else "") + ".\n\n"
+             + "\n\n".join(f"- {x}" for x in facts))
+
+
+def render_retraction_note(notes: dict, kind: str, item_id: str) -> None:
+    for f in notes.get((kind, item_id), []):
+        st.error(f"Cites {describe(f.retraction)}" + (f" · reviewed: **{f.decision}**" if f.decision else ""))
+
+
 def render_rule_item(ws, rv, r: dict, alias: dict, eid: str) -> None:
     badge = " · `team judgment`" if r["team_judgment"] else ""
     st.markdown(f"**Guideline {r['rule_id']}**{badge} · priority **{r['priority']}** · retest "
@@ -153,10 +179,11 @@ def render_panel_item(ws, rv, p: dict, alias: dict, eid: str) -> None:
         citation(ws, rv.person_id, c, alias, key=f"cite_{eid}_{c}")
 
 
-def render_entry(ws, rv, cfg, ent: dict, alias: dict) -> None:
+def render_entry(ws, rv, cfg, ent: dict, alias: dict, notes: dict | None = None) -> None:
     eid = ent["entry_id"]
     with st.container(border=True):
         st.markdown(f"#### {ent['display_priority'].upper()} · `{eid}`")
+        render_retraction_note(notes or {}, "entry", eid)
         for r in ent["rules"]:
             render_rule_item(ws, rv, r, alias, eid)
         for p in ent["panel"]:
@@ -183,7 +210,7 @@ def render_entry(ws, rv, cfg, ent: dict, alias: dict) -> None:
         _err(f"item:{eid}")
 
 
-def render_hypotheses(ws, rv, plan: dict, alias: dict) -> None:
+def render_hypotheses(ws, rv, plan: dict, alias: dict, notes: dict | None = None) -> None:
     hyps = plan.get("hypotheses", [])
     st.subheader("Hypotheses")
     if not hyps:
@@ -194,6 +221,7 @@ def render_hypotheses(ws, rv, plan: dict, alias: dict) -> None:
         with st.container(border=True):
             st.markdown(f"**{h.get('name')}** · bucket `{h.get('bucket')}` · support {h.get('support', 0)} of "
                         f"{h.get('of', 0)} doctors" + (" · **can't miss**" if h.get("cant_miss") else ""))
+            render_retraction_note(notes or {}, "hypothesis", str(hid or h.get("name")))
             if h.get("why"):
                 st.markdown(f"> {h['why']}")
             for c in h.get("for") or []:
@@ -295,6 +323,8 @@ def render_person_preview(ws, rv: RunView, state: dict | None) -> None:
 def render_review(ws, rv: RunView) -> None:
     cfg, plan = ws.cfg, rv.plan_dict
     alias = merged_alias(rv)
+    notes = retraction_notes(ws, rv)
+    render_retraction_banner(notes)
     refresh_errors(plan, rv.run_id)
     ordered = order_entries(cfg, rv.plan.entries)
     dview = {d["entry_id"]: d for d in doctor_view(rv.plan.model_copy(update={"entries": ordered}), cfg)}
@@ -304,10 +334,10 @@ def render_review(ws, rv: RunView) -> None:
             continue
         st.subheader(f"{LABEL_TITLES[label]} ({len(ents)})")
         for ent in ents:
-            render_entry(ws, rv, cfg, ent, alias)
+            render_entry(ws, rv, cfg, ent, alias, notes)
     if not plan.get("entries"):
         st.info("This plan has no entries.")
-    render_hypotheses(ws, rv, plan, alias)
+    render_hypotheses(ws, rv, plan, alias, notes)
     render_extras(ws, rv, alias)
     st.subheader("Submit")
     st.session_state.setdefault("reviewer_id", "clinician")

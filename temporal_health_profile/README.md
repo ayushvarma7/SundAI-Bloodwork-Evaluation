@@ -96,6 +96,12 @@ model's reasoning, when the provider returns it (Groq gpt-oss does; qwen does no
 per step and model. Per run, the same reasoning is in `runs.sqlite` (`calls.reasoning`) and in the app under Run trail
 → Prompt viewer.
 
+Retraction check: `scripts/retraction_impact.py [--person SYN-001] [--json]` lists every recommendation and
+hypothesis that cites a fact retracted since its run ("entered in error", or a corrected wrong value), with the
+clinician's decision about each, worst first (approved, then unreviewed, then declined). It exits 1 when anything
+approved cites a retracted fact. The Review page shows the same as a red banner and a note on each affected item.
+Read-only: it follows the ids already stored (plan citations, review decisions, written-back facts).
+
 ## Part 2: call to action
 
 ```
