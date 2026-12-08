@@ -132,6 +132,11 @@ rule METSYN can never fire: variable waist_high unmapped
 That is 12 of 30 rules. The remaining 18 (including `GLY_SAFETY`, the `DM_RANGE_*` family, `LDL_SEVERE`,
 `TG_SEVERE`, the kidney and BP rules) can fire.
 
+**Deferred (owner, 2026-12-07; VibeCoded PR-011).** Nothing rules-related changes for now: the rules track is
+meant to be messy. The 12 rules stay unable to fire in Part 2. Their composite variables stay unmapped in
+`config/variables.yaml`, and `load_config()` keeps warning at startup. The open questions on `*` and `pathway`
+below are unchanged.
+
 ### 1.6 Meaning of `pathway`
 
 `schemas/rule_table.schema.md`: **A = no known diabetes, B = known diabetes**, `any` = both. Their engine

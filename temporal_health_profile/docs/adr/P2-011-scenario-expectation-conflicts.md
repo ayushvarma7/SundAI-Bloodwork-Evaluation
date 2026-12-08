@@ -1,6 +1,6 @@
 # ADR P2-011: Two scenario expectations conflict with the rules track and the spec's own routing
 
-Status: **SYN-002 decided 2026-12-07 (option 2, see below; VibeCoded PR-012) · SYN-001 open, needs a human decision** · 2026-11-29 · designdoc2 section 10.2 (scenario table), Q6, P2-5,
+Status: **SYN-002 decided 2026-12-07 (option 2, see below; VibeCoded PR-012) · SYN-001 deferred by the owner 2026-12-07 (see below; VibeCoded PR-011)** · 2026-11-29 · designdoc2 section 10.2 (scenario table), Q6, P2-5,
 P2-10
 
 The design doc's rule 4 says: never weaken a test to make it pass; if a test looks wrong, write an ADR and ask.
@@ -60,6 +60,15 @@ For SYN-002:
    condition) that routes to `small`. This changes triage for every person with a family history.
 3. Add `family_history` to the quick-pass lens. This makes every quick pass longer, and the quick pass may only
    propose `lifestyle`, `monitor`, `no_action` or a card's screening, so the citation would add little.
+
+## Decision for SYN-001: deferred (owner, 2026-12-07; VibeCoded PR-011)
+
+The owner decided that nothing rules-related changes for now: the rules track is meant to be messy. Both SYN-001
+options touch rules (the expected rule id, or the fixture rule table), so SYN-001 is **deferred, not resolved**. It
+stays a known conflict: the scenario test still xfails with this ADR's name, and every other expectation and scan
+must still pass. The eval keeps counting it as a miss, so scenario must-include recall is 13/14 = 0.929 at best
+while it is deferred. Nothing was weakened: the expectation, the threshold (0.9), the fixtures and the rules files
+are unchanged.
 
 ## Decision for SYN-002 (owner, 2026-12-07; VibeCoded PR-012)
 

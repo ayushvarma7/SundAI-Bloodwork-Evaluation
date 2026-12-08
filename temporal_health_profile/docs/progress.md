@@ -86,7 +86,7 @@ unchanged.
 | P2-15 eval | built; **exits 1** on one row (below) | eval unit + slow test |
 | Model profiles (ADR P2-013) | done for Part 2 and Part 1 extraction: `claude` (default, native SDK), `gemini` (free tier, verified), `colab` (gemma4:12b on a free Colab GPU), `groq` (free tier, paced), `local` (Ollama via LiteLLM), `free` (Groq/Gemini → Ollama); `A2A_LLM_PROFILE` picks one. Demo on `gemini`: steps 1, 2, 3, 5 PASS; step 4 waits on an owner decision (check wording) | test_llm_router (20 unit + 1 live), test_llm_router_part1 (6 unit + 1 live) |
 | NHANES split (ADR P2-014) | done: train 6,287 / valid 1,298 / test 1,380 by SEQN hash; evals read `test` only, fixtures/demos/app `train` | test_nhanes_split (8) |
-| Scenarios (10.2) | 7 of 8 meet every expectation; SYN-001 misses one (ADR P2-011, open). SYN-002 fixed by PR-012 (family-history triage signal, family-aware card matching, USPSTF BRCA card) | test_p2_scenarios, test_family_history (15) |
+| Scenarios (10.2) | 7 of 8 meet every expectation; SYN-001 misses one (ADR P2-011, deferred by the owner). SYN-002 fixed by PR-012 (family-history triage signal, family-aware card matching, USPSTF BRCA card) | test_p2_scenarios, test_family_history (15) |
 
 Bugs found and fixed while building the tests (each guarded by a test): re-ask template crashed on literal JSON
 braces; the final adjudicator prompt leaked which position was the rule (conflict id); a pass that cut a child
@@ -102,7 +102,7 @@ Every zero-tolerance row is 0 (isolation, track boundary, race/ethnicity, missin
 items, uncited claims, self-triggers, must-not violations). Panel 0.750 ≥ best single doctor 0.625; merged 0.750 ≥
 rules-only 0.125 and panel-only 0.625. Since PR-012 (2026-12-07) the eval **passes overall**: scenario
 must-include recall 0.929 (13/14), panel 0.875 ≥ best single doctor 0.625, merged 0.875. The one miss is SYN-001 (ADR
-P2-011, open). Fake-model numbers measure mechanics, not clinical quality.
+P2-011, deferred by the owner). Fake-model numbers measure mechanics, not clinical quality.
 
 ## Baselines (fake model; `eval/part2/baselines.json`)
 - Tokens per run (estimated by the fake, chars/4): quick 542 (n=203), small 4,418 (n=4), full 5,732 (n=1).
@@ -117,11 +117,13 @@ with the ferritin trend; field activation + backfill and a candidate rule passin
 Step 7 now PASSes too (2026-12-07, after PR-012): all 7 steps pass on the fake model. ~22 s per run.
 
 ## What is needed to finish Part 2
-1. **ADR P2-011, SYN-001** (expects a pathway-A rule for a diagnosed person): still open. SYN-002 was decided and
-   fixed by PR-012; the eval and demo already exit 0 with SYN-001 as the one counted miss.
+1. **ADR P2-011, SYN-001** (expects a pathway-A rule for a diagnosed person): **deferred** by the owner
+   (2026-12-07: nothing rules-related changes for now). SYN-002 was decided and fixed by PR-012; the eval and demo
+   exit 0 with SYN-001 as the one counted miss.
 2. Put `ANTHROPIC_API_KEY` in `.env`, review the scenario expectations, then `pytest -m llm` (records
    `tests/fixtures/llm_cache/part2/`) and `eval/part2/run_eval.py --model real`. Run SYN-003 three times uncached for
    the stability check (10.4).
-3. Rules team: ADR P2-001 open questions (12 of 30 real rules can't fire because composite variables such as
-   `prediabetes`, `risk_factor`, `on_statin` are unmapped; `*` semantics; pathway).
+3. Rules team: ADR P2-001. The 12 of 30 real rules that can't fire (unmapped composite variables such as
+   `prediabetes`, `risk_factor`, `on_statin`) are **deferred** by the owner (2026-12-07). The `*` and pathway
+   questions are still open.
 4. ADR P2-012 open items (NHANES reference ranges, cycle-precision windows); ADR P2-009 card versions.
