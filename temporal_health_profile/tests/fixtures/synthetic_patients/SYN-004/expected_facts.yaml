@@ -1,0 +1,21 @@
+# Golden labels for SYN-004 (units and imprecise time).
+patient_id: SYN-004
+documents:
+  - {id: d1, file: notes/2025-06-10_clinic_note.txt, doc_type: clinic_note, authored_at: 2025-06-10, received_at: "2025-06-10T17:00:00Z"}
+facts:
+  - {doc: d1, concept: c.date_of_birth, assertion: present, value: "1970-05-20", evidence: "1970-05-20",
+     precision: day, kind: demographic}
+  - {doc: d1, concept: c.night_sweats, assertion: present, evidence: "Night sweats since March",
+     valid_from: 2025-03-01, precision: month}
+  - {doc: d1, concept: c.illness_episode, assertion: present, value: {name: shingles},
+     evidence: "shingles a few years ago", valid_from: 2020-06-10, valid_to: 2023-06-10, precision: approximate}
+  - {doc: d1, concept: c.tobacco_smoking, assertion: present, value: {status: current, product: cigarettes},
+     evidence: "Smoked cigarettes from age 20 until 2019", valid_from: 1990-05-20, valid_to: 2020-01-01, precision: year}
+  - {doc: d1, concept: c.tobacco_smoking, assertion: present, value: {status: former},
+     evidence: "none since", valid_from: 2020-01-01, precision: year, optional: true}
+  - {doc: d1, concept: c.glucose, assertion: present, value: 6.1, unit: mmol/L, evidence: "fasting glucose 6.1 mmol/L", attributes: {fasting: true},
+     valid_from: 2025-06-10, valid_to: 2025-06-11, precision: day}
+  - {doc: d1, concept: c.creatinine, assertion: present, value: 88, unit: umol/L, evidence: "creatinine 88 µmol/L",
+     valid_from: 2025-06-10, valid_to: 2025-06-11, precision: day}
+  - {doc: d1, provisional: {names: [tick exposure, tick bite, tick bites, tick], kind: event},
+     assertion: absent, evidence: "No known tick bites", precision: approximate, llm_only: true}

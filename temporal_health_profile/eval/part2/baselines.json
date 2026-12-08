@@ -1,0 +1,63 @@
+{
+  "generated": "2026-12-08T04:35:43.970095+00:00",
+  "model": "fake",
+  "nhanes_n": 200,
+  "profile": null,
+  "profile_models": {},
+  "nhanes_split": "test",
+  "tokens_per_run_by_depth": {
+    "full": {
+      "mean": 5732,
+      "n": 1,
+      "max": 5732
+    },
+    "quick": {
+      "mean": 531.6089108910891,
+      "n": 202,
+      "max": 650
+    },
+    "small": {
+      "mean": 4291.8,
+      "n": 5,
+      "max": 5564
+    }
+  },
+  "loop_passes": {
+    "mean": 1.0048076923076923,
+    "max": 2,
+    "n": 208
+  },
+  "false_alarm": {
+    "clean_n": 27,
+    "sample_n": 200,
+    "rate_pct": 0.0,
+    "rate_source_ranges_only_pct": 0.0,
+    "source_ranges_only_n": 200,
+    "rule_track_order_rate_clean_pct": 0.0,
+    "groups": {
+      "age 18-39": {
+        "rate_pct": 0.0,
+        "n": 20
+      },
+      "age 40-59": {
+        "rate_pct": 0.0,
+        "n": 5
+      },
+      "age 60+": {
+        "rate_pct": 0.0,
+        "n": 2
+      },
+      "sex male": {
+        "rate_pct": 0.0,
+        "n": 11
+      },
+      "sex female": {
+        "rate_pct": 0.0,
+        "n": 16
+      }
+    },
+    "gap_age_points": 0.0,
+    "gap_sex_points": 0.0
+  },
+  "note": "fake-model numbers measure mechanics, not quality"
+}

@@ -1,0 +1,14 @@
+{"type": "object", "required": ["tiers"], "properties": {
+  "tiers": {"type": "object", "required": ["cheap", "doctor", "adjudicator"], "additionalProperties": {"type": "string"}},
+  "profile": {"type": "string"},
+  "profiles": {"type": "object", "additionalProperties": {"type": "object", "properties": {
+    "backend": {"enum": ["anthropic", "litellm"]},
+    "tiers": {"type": "object", "additionalProperties": {"type": "array", "minItems": 1, "items": {
+      "anyOf": [{"type": "string"}, {"type": "object", "required": ["model"], "properties": {"model": {"type": "string"}}}]}}},
+    "max_tokens": {"type": "object", "additionalProperties": {"type": "integer"}},
+    "effort": {"type": "object", "additionalProperties": {"type": "string"}},
+    "cache_dir": {"type": "string"},
+    "timeout": {"type": "number"},
+    "num_retries": {"type": "integer"},
+    "max_concurrency": {"type": "integer", "minimum": 1}, "rpm": {"type": "integer", "minimum": 1},
+    "tpm": {"type": "integer", "minimum": 1}}}}}}

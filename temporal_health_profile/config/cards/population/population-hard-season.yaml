@@ -1,0 +1,16 @@
+card_id: population-hard-season
+version: 1
+type: hard
+domain: population
+lenses: []
+applies_when:
+  all:
+    - {season_in: [6, 7, 8]}
+text: >
+  Deterministic season flag for rule variables (summer). Used only if variables.yaml references it.
+effect: "none unless a rule variable uses it"
+source: "Calendar"
+url: null
+evidence_grade: null
+valid_from: 2023-01-01
+expires_at: 2028-01-01

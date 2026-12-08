@@ -1,0 +1,21 @@
+signals:
+  out_of_range:       {use_source_reference_range: true}
+  confirmed_abnormal: {min_occurrences: 2, within_days: 365}
+  rcv:                {z: 1.96, trend_min_points: 3}
+  new_symptoms:       {since: last_run}
+  # min_rare_score: 0.35 in the doc is unreachable with Jaccard against real HPO annotation lists (ADR P2-005).
+  unexplained_cluster: {min_findings: 3, min_rare_score: 0.15, persist_days: 90}
+  cardiometabolic_concepts: [c.hba1c, c.glucose, c.ldl_c, c.triglycerides, c.hdl_c, c.uacr]
+  # A first-degree relative with a condition recorded as present keeps the case off the quick pass, which has no
+  # family-history block and may not refer (VibeCoded PR-012, ADR P2-011). Data only (Q6): the person's own record.
+  family_history:     {relations: [mother, father, parent, sister, brother, sibling, daughter, son, child]}
+mode:
+  clinical_if: "flags.confirmed_abnormal or flags.new_symptoms or flags.unexplained_cluster or flags.rcv_clinical"
+  mixed_if:    "mode_clinical and flags.has_goals"
+  else: wellness
+depth:
+  quick_if: "not flags.any_out_of_range and not flags.any_rcv and not flags.new_symptoms and not flags.family_history"
+  full_if:  "flags.unexplained_cluster or flags.new_symptoms or (flags.confirmed_abnormal and flags.rcv_clinical)"
+  else: small
+gap_concepts: [c.travel, c.tick_exposure, c.goal, c.exercise, c.sleep]
+symptom_concepts: [c.symptom, c.chest_pain, c.joint_pain, c.night_sweats, c.rash, c.breast_lump]

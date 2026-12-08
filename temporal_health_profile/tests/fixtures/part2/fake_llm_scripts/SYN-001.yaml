@@ -1,0 +1,19 @@
+# SYN-001: HbA1c 7.4 % with known type 2 diabetes, LDL 3.6 mmol/L. Two doctors propose repeating HbA1c.
+rules:
+  - match: {role: doctor, doctor_id: generalist_prevention}
+    respond: &a1c
+      draft_nonce: "${nonce}"
+      doctor_id: "${doctor_id}"
+      hypotheses: []
+      actions:
+        - {aid: a1, action_type: repeat_test, target: hba1c, target_detail: null, priority: moderate, retest_days: 84,
+           why: "HbA1c above the reference range on the latest panel", cites: ["${f:c.hba1c}"], supports: []}
+      needs: []
+      blind_spots: []
+      wellness: {going_well: [], watching: [{text: "HbA1c is above the laboratory range", cites: ["${f:c.hba1c}"]}], work_on: []}
+  - match: {role: doctor, doctor_id: steward}
+    respond: *a1c
+  - match: {role: doctor, doctor_id: generalist}
+    respond: *a1c
+  - match: {role: doctor, doctor_id: specialist_cardiometabolic}
+    respond: *a1c

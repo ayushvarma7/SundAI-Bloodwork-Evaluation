@@ -1,0 +1,6 @@
+DEVICE EXPORT: Oura ring
+Patient: SYN-005 (synthetic record)
+Date: 2025-09-01
+
+Oura readiness score: 62
+HRV (RMSSD): 34 ms

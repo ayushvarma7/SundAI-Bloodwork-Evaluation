@@ -1,0 +1,2 @@
+timing_tolerance_steps: 0      # positions in RETEST_DAYS
+priority_tolerance_levels: 0

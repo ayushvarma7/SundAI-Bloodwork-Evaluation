@@ -1,0 +1,49 @@
+# 20 phrasings of 5 real (unseeded) concepts, as an extractor would draft them (test D2).
+# Pass: at most 5 concepts are created; the rest become aliases (rejected with a pointer) or review items.
+real_concepts: [readiness score, heart rate variability, sleep score, step count, resting heart rate]
+proposals:
+  # readiness
+  - proposal: {name: Oura readiness score, kind: measurement, value_type: {value: number}, canonical_unit: "{score}",
+               description: "Daily readiness score from an Oura ring, 0 to 100."}
+  - proposal: {name: readiness score, kind: measurement, value_type: {value: number}, canonical_unit: "{score}",
+               description: "Wearable-derived daily readiness score from 0 to 100."}
+  - proposal: {name: daily readiness, kind: measurement, value_type: {value: number}, canonical_unit: "{score}",
+               description: "Daily readiness score reported by a wearable ring, scale 0-100."}
+  - proposal: {name: readiness, kind: measurement, value_type: {value: number}, canonical_unit: "{score}",
+               description: "Readiness score from a consumer wearable device."}
+  # HRV
+  - proposal: {name: heart rate variability, kind: measurement, value_type: {value: number}, canonical_unit: ms,
+               description: "Heart rate variability (RMSSD) in milliseconds from a wearable device."}
+  - proposal: {name: HRV, kind: measurement, value_type: {value: number}, canonical_unit: ms,
+               description: "Heart rate variability measured as RMSSD in ms."}
+  - proposal: {name: HRV RMSSD, kind: measurement, value_type: {value: number}, canonical_unit: ms,
+               description: "Root mean square of successive differences of heartbeat intervals, in milliseconds."}
+  - proposal: {name: nightly heart rate variability, kind: measurement, value_type: {value: number}, canonical_unit: ms,
+               description: "Average heart rate variability during sleep, RMSSD in ms."}
+  # sleep score
+  - proposal: {name: sleep score, kind: measurement, value_type: {value: number}, canonical_unit: "{score}",
+               description: "Nightly sleep quality score from a wearable, 0 to 100."}
+  - proposal: {name: Oura sleep score, kind: measurement, value_type: {value: number}, canonical_unit: "{score}",
+               description: "Sleep score from an Oura ring, 0-100."}
+  - proposal: {name: nightly sleep score, kind: measurement, value_type: {value: number}, canonical_unit: "{score}",
+               description: "Wearable-derived score for last night's sleep quality from 0 to 100."}
+  - proposal: {name: sleep quality score, kind: measurement, value_type: {value: number}, canonical_unit: "{score}",
+               description: "Score summarising sleep quality from a sleep tracker."}
+  # steps
+  - proposal: {name: step count, kind: measurement, value_type: {value: number}, canonical_unit: "{steps}",
+               description: "Number of steps walked in a day, from a phone or wearable."}
+  - proposal: {name: daily steps, kind: measurement, value_type: {value: number}, canonical_unit: "{steps}",
+               description: "Steps per day counted by a wearable device."}
+  - proposal: {name: steps, kind: measurement, value_type: {value: number}, canonical_unit: "{steps}",
+               description: "Daily step count from an activity tracker."}
+  - proposal: {name: steps per day, kind: measurement, value_type: {value: number}, canonical_unit: "{steps}",
+               description: "Number of steps taken per day measured by a pedometer or wearable."}
+  # resting heart rate
+  - proposal: {name: resting heart rate, kind: measurement, value_type: {value: number}, canonical_unit: /min,
+               description: "Resting heart rate in beats per minute from a wearable."}
+  - proposal: {name: RHR, kind: measurement, value_type: {value: number}, canonical_unit: /min,
+               description: "Resting heart rate, beats per minute."}
+  - proposal: {name: lowest resting heart rate, kind: measurement, value_type: {value: number}, canonical_unit: /min,
+               description: "Lowest resting heart rate overnight in beats per minute from a wearable ring."}
+  - proposal: {name: resting pulse, kind: measurement, value_type: {value: number}, canonical_unit: /min,
+               description: "Resting pulse rate in beats per minute."}

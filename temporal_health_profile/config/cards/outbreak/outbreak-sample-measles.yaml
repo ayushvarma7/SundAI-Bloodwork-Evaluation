@@ -1,0 +1,17 @@
+card_id: outbreak-sample-measles
+version: 1
+type: soft
+domain: outbreak
+lenses: [context, generalist]
+applies_when:
+  all:
+    - {concept: c.residence, value_in: [TX, Texas, NM, New Mexico]}
+text: >
+  SAMPLE notice for demonstration (synthetic): a regional measles outbreak is active. Consider measles in
+  anyone with fever and rash, and check vaccination status.
+effect: "raises likelihood of measles when fever and rash are present"
+source: "Synthetic sample notice for the hackathon demo (not a real alert)"
+url: null
+evidence_grade: null
+valid_from: 2026-01-01
+expires_at: 2027-01-31

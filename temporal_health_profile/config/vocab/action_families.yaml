@@ -1,0 +1,14 @@
+families:
+  test:       [repeat_test, order_test]
+  visit:      [diagnostic_visit, referral]
+  lifestyle:  [lifestyle]
+  monitor:    [monitor]
+  medication: [medication_review]
+  urgent:     [urgent_care]
+  question:   [ask_patient]
+  none:       [no_action]
+incompatible:                  # family pairs that conflict on the same target
+  - [none, test]
+  - [none, visit]
+  - [monitor, urgent]
+unknown_family: unknown        # unmapped action types: never auto-matched, logged to the vocabulary queue

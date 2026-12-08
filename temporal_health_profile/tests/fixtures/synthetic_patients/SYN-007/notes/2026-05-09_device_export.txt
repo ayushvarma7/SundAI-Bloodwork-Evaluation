@@ -1,0 +1,3 @@
+Wearable export (synthetic), generated 2026-05-09
+2026-05-09 ride: 100 km, 250 min, hard intensity
+2026-05-09 sleep duration: 6.4 h

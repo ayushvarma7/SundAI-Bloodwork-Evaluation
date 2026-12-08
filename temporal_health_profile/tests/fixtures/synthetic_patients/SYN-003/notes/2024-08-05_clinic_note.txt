@@ -1,0 +1,6 @@
+CLINIC NOTE
+Date: 2024-08-05
+Patient: SYN-003 (synthetic record)
+
+Another right shoulder dislocation in July.
+Beighton score 7/9 on re-examination.

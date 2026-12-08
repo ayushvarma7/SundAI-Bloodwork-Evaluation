@@ -1,0 +1,7 @@
+{"type": "object", "additionalProperties": {"type": "object", "properties": {
+  "concept": {"type": "string"}, "unit": {"type": "string"}, "window_days": {"type": "integer", "minimum": 1},
+  "draw_group": {"type": "string"}, "where": {"type": "object"}, "derived": {"type": "string"},
+  "inputs": {"type": "array"}, "same_draw": {"type": "boolean"}, "map": {"type": "string"},
+  "sensitive": {"type": "boolean"}, "use": {"enum": ["rules_only"]}, "status": {"enum": ["needs_signoff", "signed_off"]},
+  "any": {"type": "array"}},
+  "anyOf": [{"required": ["concept"]}, {"required": ["derived"]}]}}

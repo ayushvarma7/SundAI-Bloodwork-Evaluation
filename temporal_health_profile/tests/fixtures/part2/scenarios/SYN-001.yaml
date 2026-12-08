@@ -1,0 +1,17 @@
+id: SYN-001
+patient: SYN-001
+run_at: 2025-06-15T12:00:00Z
+extra_facts:
+  - draw: demo
+    doc_type: clinic_note
+    authored_at: 2025-06-10
+    facts:
+      - {concept: c.sex, kind: demographic, value: female, precision: day}
+      - {concept: c.date_of_birth, kind: demographic, value: "1973-02-14", precision: day}
+      - {concept: c.residence, value: {location: CT}, valid_from: 2015-01-01, precision: year}
+expectations:
+  must_include:
+    - {type: rule_entry, rule_id: DM_RANGE_A1C}
+    - {type: panel_item, family: test, target: hba1c}
+  must_not_include:
+    - {type: no_person_text_diagnosis}

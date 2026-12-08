@@ -1,0 +1,10 @@
+.venv/
+.env
+var/
+data/nhanes_raw/
+data/*.csv
+__pycache__/
+*.pyc
+.pytest_cache/
+data/hpo_raw/
+*.egg-info/

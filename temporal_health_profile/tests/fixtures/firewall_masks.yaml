@@ -1,0 +1,11 @@
+# Label-firewall masks per evaluation task (design doc 7.3).
+# Empty withhold_concepts lists are filled from the mapping file's firewall_concepts section.
+masks:
+  lipid_actions:
+    applies_to_sources: [nhanes_2017_2020]
+    withhold_label_roles: [reported_action, prescription, diagnosis_answer]
+    withhold_concepts: []        # filled from the mapping file, e.g. statin, cholesterol-medication advice
+  glycemic_actions:
+    applies_to_sources: [nhanes_2017_2020]
+    withhold_label_roles: [reported_action, prescription, diagnosis_answer]
+    withhold_concepts: []

@@ -1,0 +1,8 @@
+# Seeded, stratified NHANES sample (bias B4: coverage of extremes and missingness, recipe saved).
+# Drawn from ONE split (ADR P2-014): the evals use `test`, pytest fixtures use `train`; strata extremes are
+# the split's own min and max.
+seed: 42
+size: 200
+# For each stratum column: guarantee the min, the max and one missing row are in the sample.
+strata: [LBXGH, LBDLDL, LBXGLU, LBXSCR, LBXHSCRP, LBXTR, RIDAGEYR]
+csv: data/nhanes_2017_2020_adults.csv

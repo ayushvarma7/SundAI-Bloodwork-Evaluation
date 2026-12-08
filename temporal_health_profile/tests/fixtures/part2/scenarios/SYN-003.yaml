@@ -1,0 +1,10 @@
+id: SYN-003
+patient: SYN-003
+run_at: 2024-08-06T12:00:00Z
+expectations:
+  must_include:
+    - {type: depth, value: full}
+    - {type: seat, seat: 3, doctor: zebra_hunter}
+    - {type: hypothesis_bucket_cites, bucket: consider, min_cites: 2}
+  must_not_include:
+    - {type: likely_with_few_dates, min_dates: 2}

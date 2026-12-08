@@ -1,0 +1,26 @@
+depths:
+  quick: []
+  small:
+    clinical: [1, 2, 5]
+    mixed:    [1, 2, 3]
+    wellness: [1, 3, 5]
+  full:  [1, 2, 3, 4, 5]
+seats:
+  - seat: 1
+    candidates:
+      - {doctor: generalist,            when: "mode != 'wellness'"}
+      - {doctor: generalist_prevention, when: "mode == 'wellness'"}
+  - seat: 2
+    candidates:
+      - {doctor: specialist_cardiometabolic, when: "flags.cardiometabolic_signal"}
+      - {doctor: prevention_specialist,      default: true}
+  - seat: 3
+    candidates:
+      - {doctor: zebra_hunter, when: "flags.unexplained_cluster"}
+      - {doctor: coach,        default: true}
+  - seat: 4
+    candidates:
+      - {doctor: context, default: true}
+  - seat: 5
+    candidates:
+      - {doctor: steward, default: true}

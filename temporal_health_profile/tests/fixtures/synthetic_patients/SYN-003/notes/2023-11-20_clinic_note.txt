@@ -1,0 +1,6 @@
+CLINIC NOTE
+Date: 2023-11-20
+Patient: SYN-003 (synthetic record)
+
+Reports chronic widespread pain for more than a year.
+Exam: skin hyperextensibility over the forearms. Continues to bruise easily.

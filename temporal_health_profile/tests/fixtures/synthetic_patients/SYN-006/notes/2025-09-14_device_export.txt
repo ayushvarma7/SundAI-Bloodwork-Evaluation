@@ -1,0 +1,4 @@
+Wearable export (synthetic), generated 2025-09-14
+2025-09-13 run: 10.2 km, 58 min, moderate intensity
+2025-09-13 sleep duration: 7.2 h
+2025-09-14 sleep duration: 7.0 h

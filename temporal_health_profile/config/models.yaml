@@ -1,0 +1,97 @@
+# Model IDs are configuration, never hard-coded (section 12). Minimum cacheable prefix is 512 tokens on all
+# three (ADR P2-006). Haiku 5.5 has no server-side refusal fallback.
+tiers:
+  cheap:       claude-haiku-5-5      # quick pass, critic
+  doctor:      claude-sonnet-5-5     # seated doctors, re-asks
+  adjudicator: claude-opus-5-5       # panel adjudicator, patch, final adjudicator, rule-candidate drafting
+effort:
+  cheap: low
+  doctor: medium
+  adjudicator: medium
+max_tokens: {cheap: 4000, doctor: 6000, adjudicator: 8000}
+min_cacheable_tokens: 512
+cache_mode: record                   # record | replay | off  (Part 1 record/replay cache)
+cache_dir: tests/fixtures/llm_cache/part2
+
+# ---------------------------------------------------------------------------------------------------------------
+# Model profiles (accum/llm_router.py). The A2A_LLM_PROFILE env var picks one; otherwise `profile:` below.
+#   claude  native Anthropic SDK with the tiers above (effort, prompt caching, structured outputs). Paid.
+#   local   Ollama on this machine through LiteLLM. Free, offline. `ollama pull <model>` first.
+#   free    free cloud tiers through LiteLLM, falling back to local Ollama when a call fails (rate limit, outage).
+# A tier is a list of deployments tried in order: a LiteLLM model string, or {model: ..., <litellm params>}.
+# Answers from litellm profiles are cached under var/ (gitignored), never in the committed Claude cache.
+# Synthetic and public data only (designdoc2 rule 5): free cloud tiers may keep prompts.
+profile: claude
+profiles:
+  claude:
+    backend: anthropic
+  local:
+    backend: litellm
+    tiers:
+      cheap:       [{model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      doctor:      [{model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      adjudicator: [{model: ollama_chat/gemma3:4b, num_ctx: 16384}, {model: ollama_chat/mistral, num_ctx: 16384}]
+    max_tokens: {cheap: 2000, doctor: 3000, adjudicator: 3000}
+    cache_dir: var/llm_cache/part2/local
+    max_concurrency: 1   # one generation at a time: keeps the laptop cool
+    timeout: 300
+    num_retries: 0
+  gemini:
+    backend: litellm
+    # Gemini free tier only, no local fallback (keeps the laptop cool). Key: GEMINI_API_KEY in .env.
+    # Ids checked against the models API on 2026-12-05: gemini-2.5-* now answers 404 for new users.
+    # Free-tier limits are a few requests per minute: num_retries lets the router back off on 429s.
+    tiers:
+      cheap:       [gemini/gemini-3.5-flash-lite]
+      doctor:      [gemini/gemini-3.5-flash]
+      adjudicator: [gemini/gemini-3.5-flash]
+    max_tokens: {cheap: 4000, doctor: 8000, adjudicator: 8000}   # thinking tokens count against these
+    cache_dir: var/llm_cache/part2/gemini
+    max_concurrency: 1
+    timeout: 120
+    num_retries: 3
+  colab:
+    backend: litellm
+    # A 12B model on a free Colab T4 (scripts/colab_ollama_cell.py prints OLLAMA_API_BASE=<tunnel URL> for .env).
+    # Nothing runs on the laptop. gemma4:12b needs Ollama >= 0.30.9; gemma3:12b is the fallback (registry, 2026-12-05).
+    tiers:
+      cheap:       [{model: ollama_chat/gemma4:12b, num_ctx: 16384}, {model: ollama_chat/gemma3:12b, num_ctx: 16384}]
+      doctor:      [{model: ollama_chat/gemma4:12b, num_ctx: 16384}, {model: ollama_chat/gemma3:12b, num_ctx: 16384}]
+      adjudicator: [{model: ollama_chat/gemma4:12b, num_ctx: 16384}, {model: ollama_chat/gemma3:12b, num_ctx: 16384}]
+    max_tokens: {cheap: 3000, doctor: 6000, adjudicator: 6000}
+    cache_dir: var/llm_cache/part2/colab
+    max_concurrency: 2   # matches OLLAMA_NUM_PARALLEL in scripts/colab_ollama_cell.py
+    timeout: 600
+    num_retries: 1
+  groq:
+    backend: litellm
+    # Groq free tier, checked on the owner's key 2026-12-05: 1,000 requests/day and 8,000 tokens/min PER MODEL;
+    # Groq serves no Llama models any more. Different models have separate buckets, so the tiers use different models.
+    # Calls run one at a time and are paced under the tokens/min limit (Pacer in accum/llm_router.py). Key: GROQ_API_KEY.
+    tiers:
+      cheap:       [{model: groq/openai/gpt-oss-20b, reasoning_effort: low}]
+      # doctor: low effort (medium spent ~2,000 reasoning tokens a call and hit gpt-oss-120b's 200k tokens/day cap);
+      # qwen takes over when that cap runs out (VibeCoded PR-008)
+      doctor:      [{model: groq/openai/gpt-oss-120b, reasoning_effort: low}, groq/qwen/qwen3.8-27b]
+      adjudicator: [groq/qwen/qwen3.8-27b, {model: groq/openai/gpt-oss-120b, reasoning_effort: medium}]
+    max_tokens: {cheap: 3000, doctor: 5000, adjudicator: 5000}
+    cache_dir: var/llm_cache/part2/groq
+    timeout: 120
+    num_retries: 3
+    max_concurrency: 1
+    rpm: 25
+    tpm: 7000
+  free:
+    backend: litellm
+    # Provider model ids change: check each provider's current model list before relying on these.
+    # Keys: GROQ_API_KEY (console.groq.com), GEMINI_API_KEY (aistudio.google.com), in .env.
+    tiers:
+      cheap:       [{model: groq/openai/gpt-oss-20b, reasoning_effort: low}, gemini/gemini-3.5-flash-lite, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      doctor:      [{model: groq/openai/gpt-oss-120b, reasoning_effort: medium}, gemini/gemini-3.5-flash, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+      adjudicator: [groq/qwen/qwen3.8-27b, gemini/gemini-3.5-flash, {model: ollama_chat/gemma3:4b, num_ctx: 16384}]
+    max_tokens: {cheap: 2000, doctor: 4000, adjudicator: 4000}
+    cache_dir: var/llm_cache/part2/free
+    max_concurrency: 1
+    tpm: 7000
+    timeout: 120
+    num_retries: 1

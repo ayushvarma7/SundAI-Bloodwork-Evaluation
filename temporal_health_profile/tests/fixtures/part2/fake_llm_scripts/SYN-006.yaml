@@ -1,0 +1,30 @@
+# SYN-006: healthy runner; ferritin falling over four panels, all within range.
+rules:
+  - match: {role: doctor, doctor_id: coach}
+    respond:
+      draft_nonce: "${nonce}"
+      doctor_id: "${doctor_id}"
+      hypotheses: []
+      actions:
+        - {aid: a1, action_type: lifestyle, target: iron_intake, target_detail: "iron-rich foods on a vegetarian diet",
+           priority: routine, retest_days: null, why: "steady ferritin fall while training", cites: ["${fs:c.ferritin}"], supports: []}
+      needs: []
+      blind_spots: []
+      wellness:
+        going_well: [{text: "HbA1c and LDL have been steady and in range for 18 months", cites: ["${fs:c.hba1c}"]}]
+        watching: [{text: "Ferritin has fallen at every test since early 2024, still within range", cites: ["${fs:c.ferritin}"]}]
+        work_on: [{text: "Include iron-rich foods while training for the half marathon", cites: ["${f:c.goal}", "${f:c.ferritin}"]}]
+  - match: {role: doctor, doctor_id: steward}
+    respond:
+      draft_nonce: "${nonce}"
+      doctor_id: "${doctor_id}"
+      hypotheses: []
+      actions:
+        - {aid: a1, action_type: monitor, target: ferritin, target_detail: null, priority: routine, retest_days: 180,
+           why: "recheck at the next routine panel; trend beyond own variation", cites: ["${fs:c.ferritin}"], supports: []}
+      needs: []
+      blind_spots: []
+      wellness:
+        going_well: []
+        watching: [{text: "Ferritin has fallen at every test since early 2024, still within range", cites: ["${fs:c.ferritin}"]}]
+        work_on: []

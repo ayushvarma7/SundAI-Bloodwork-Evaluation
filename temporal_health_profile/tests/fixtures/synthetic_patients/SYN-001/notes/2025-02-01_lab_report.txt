@@ -1,0 +1,7 @@
+LABORATORY REPORT
+Patient: SYN-001 (synthetic record)
+Collected: 2025-02-01
+
+Test: LDL cholesterol (calculated)
+Result: 3.6 mmol/L
+Reference range: <3.0 mmol/L

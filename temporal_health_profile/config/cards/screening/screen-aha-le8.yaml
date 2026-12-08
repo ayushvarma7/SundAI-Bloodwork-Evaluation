@@ -1,0 +1,17 @@
+card_id: screen-aha-le8
+version: 1
+type: soft
+domain: screening
+lenses: [generalist_prevention, coach, quick_pass]
+applies_when:
+  all:
+    - {concept: c.age, op: ">=", value: 20}
+text: >
+  AHA Life's Essential 8: diet, physical activity, nicotine exposure, sleep, weight, blood lipids, blood
+  glucose and blood pressure together describe cardiovascular health.
+effect: "frames wellness feedback around the eight metrics"
+source: "AHA Life's Essential 8 (Lloyd-Jones et al., Circulation 2022)"
+url: https://doi.org/10.1161/CIR.0000000000001078
+evidence_grade: null
+valid_from: 2023-01-01
+expires_at: 2028-01-01
